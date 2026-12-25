@@ -1,0 +1,112 @@
+---
+description: Nối mọi đỉnh với tổng giá nhỏ nhất. Mỗi bước, trong các cạnh đi ra khỏi vùng đã nối, lấy cạnh rẻ nhất.
+---
+
+## Vấn đề
+
+Có 6 tòa nhà cần chung một mạng. Mỗi cặp tòa kéo cáp được thì có một giá. Không cần cáp nối thẳng mọi cặp, chỉ cần từ tòa nào cũng **tới được** mọi tòa khác, có thể đi vòng qua tòa ở giữa. Kéo thế nào cho rẻ nhất?
+
+Thử hết thì không ổn: chỉ 20 tòa, nối được mọi cặp, đã có 20¹⁸ cách nối.
+
+## Hình dung
+
+Vùng đã nối màu xanh lá. Các cạnh xanh dương là những đoạn cáp đi từ vùng đó ra ngoài. Trước khi bấm bước tiếp, hãy đoán đoạn nào được chọn.
+
+<Viz name="prim" />
+
+## Cơ chế
+
+**Cây khung** (spanning tree) là một bộ cạnh nối đủ mọi đỉnh mà không có vòng. V đỉnh thì luôn cần đúng **V - 1** cạnh. Cây khung có tổng giá nhỏ nhất gọi là **cây khung nhỏ nhất**, viết tắt là MST.
+
+Vì sao không có vòng? Có vòng thì bỏ đi một cạnh trên vòng, mọi đỉnh vẫn tới được nhau, mà rẻ hơn.
+
+**Thuật toán Prim:**
+
+1. Bắt đầu với một đỉnh bất kỳ. Đó là vùng đã nối.
+2. Nhìn mọi cạnh có **một đầu trong vùng, một đầu ngoài vùng**. Gọi chúng là biên.
+3. Lấy cạnh **rẻ nhất** ở biên. Đỉnh ở đầu ngoài nhập vào vùng.
+4. Lặp lại tới khi mọi đỉnh đã vào.
+
+**Đây là tham lam. Vì sao đúng?** Dùng lập luận đổi chỗ. Giả sử có một cây khung nhỏ nhất không dùng cạnh rẻ nhất ở biên, gọi là cạnh e. Thêm e vào cây đó thì tạo ra một vòng. Vòng này đã đi từ trong vùng ra ngoài qua e, nên phải quay về qua một cạnh biên khác, mà cạnh đó không rẻ hơn e. Bỏ nó, giữ e: vẫn nối đủ, và không đắt hơn. Vậy chọn e không bao giờ hỏng.
+
+**Chọn đỉnh đầu nào cũng được.** Thứ tự kéo cáp khác nhau, nhưng tổng giá cuối cùng như nhau.
+
+**Tìm cạnh rẻ nhất ở biên bằng gì?** Có hai cách:
+
+- **Dùng heap:** mỗi khi một đỉnh nhập vào, đẩy các cạnh của nó vào heap. Lấy ra cạnh nào mà đầu kia đã ở trong vùng thì bỏ qua.
+- **Dùng mảng:** với mỗi đỉnh ngoài vùng, nhớ giá rẻ nhất để kéo từ vùng tới nó. Mỗi bước quét cả mảng tìm số nhỏ nhất. Không cần heap, và rất hợp khi cặp đỉnh nào cũng có cạnh.
+
+## Code C#
+
+**Prim và Dijkstra gần như là một.** Cùng một vòng lặp, cùng một heap, cùng cách bỏ qua đỉnh đã chốt. Chỉ khác con số dùng làm độ ưu tiên.
+
+<div class="pair">
+  <Sample file="prim" region="prim-line" label="Prim: cạnh này giá bao nhiêu" />
+  <Sample file="prim" region="dijkstra-line" label="Dijkstra: từ đầu tới đây hết bao nhiêu" />
+</div>
+
+Khác một dòng, nhưng trả lời hai câu hỏi khác hẳn nhau:
+
+- **Dijkstra:** từ nhà tôi tới từng nơi, đi đường nào ngắn nhất?
+- **Prim:** cả thành phố nối lại với nhau, tốn ít cáp nhất là bao nhiêu?
+
+Lấy ba tòa: 0-1 giá 2, 1-2 giá 2, 0-2 giá 3. Dijkstra từ 0 dùng cạnh 0-2, vì 3 nhỏ hơn 2 + 2. Tổng cáp là 5. Prim dùng 0-1 và 1-2, tổng chỉ có 4. Đổi lại, từ 0 tới 2 phải đi quãng đường dài 4.
+
+Phần còn lại của Prim bạn có thể tự ghép từ khung Dijkstra ở bài trước.
+
+## Độ phức tạp
+
+| Cách | Thời gian | Hợp với |
+|---|---|---|
+| Dùng heap | O(E log V) | Đồ thị thưa |
+| Dùng mảng, quét tìm nhỏ nhất | O(V²) | Đồ thị dày |
+
+Đồ thị **dày** là khi số cạnh gần với V². Lúc đó dùng heap tốn O(V² log V), chậm hơn cách quét mảng.
+
+## Dấu hiệu nhận biết
+
+- "Nối **tất cả** với chi phí nhỏ nhất": cáp, ống nước, đường sá.
+- Cạnh đi được **hai chiều**, và mỗi cạnh chỉ trả tiền một lần.
+- Không quan tâm đường đi giữa hai điểm cụ thể dài bao nhiêu.
+
+**Trông giống mà không phải:** "đường ngắn nhất từ A tới B". Cây khung nhỏ nhất không bảo đảm điều đó, như ví dụ ba tòa ở trên. Hãy dùng Dijkstra.
+
+## Lỗi hay gặp
+
+### Cộng dồn quãng đường
+
+Quen tay viết `tổng + giá` như Dijkstra. Code vẫn chạy, vẫn ra một con số, chỉ là sai. Với Prim, độ ưu tiên là giá của **riêng cạnh đó**.
+
+### Cộng tiền trước khi kiểm tra
+
+Trong heap có những cạnh dẫn tới tòa đã nối từ trước. Phải bỏ qua chúng **trước**, rồi mới cộng giá. Làm ngược lại là trả tiền cho những đoạn cáp không hề kéo.
+
+### Quên kiểm tra đã nối đủ chưa
+
+Heap rỗng mà vùng chưa đủ V đỉnh thì đồ thị bị rời, không có cây khung nào. Thử ca đặc biệt ở hình trên.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Nối 8 tòa nhà bằng cây khung nhỏ nhất. Cần mấy đoạn cáp?"
+  options={['7', '8', 'Tùy giá cáp']}
+  answer={0}
+>
+  Cây khung của V đỉnh luôn có đúng V - 1 cạnh. Giá chỉ quyết định là những cạnh nào.
+</Quiz>
+
+<Quiz
+  question="Vùng đã nối là 0 và 1. Các cạnh: 0-1 giá 1, 0-2 giá 5, 1-3 giá 4, 2-3 giá 2. Prim chọn cạnh nào tiếp theo?"
+  options={['2-3', '1-3', '0-2']}
+  answer={1}
+>
+  Cạnh 2-3 rẻ nhất nhưng cả hai đầu đều ở ngoài vùng, nên chưa được xét. Ở biên có 0-2 và 1-3, chọn 1-3.
+</Quiz>
+
+<Quiz
+  question="Tăng giá mọi cạnh thêm 10. Cây khung nhỏ nhất có đổi không?"
+  options={['Có thể đổi, như với Dijkstra', 'Cây cũ vẫn là nhỏ nhất', 'Không còn cây khung nào']}
+  answer={1}
+>
+  Cây khung nào cũng có đúng V - 1 cạnh, nên tổng của cây nào cũng tăng như nhau. Đường ngắn nhất thì khác, vì các đường có số cạnh khác nhau.
+</Quiz>
