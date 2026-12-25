@@ -45,8 +45,15 @@ export type BarsRow = {
   bars: (Moving & { value: number })[];
   arrows: { from: number; to: number }[];
 };
-/** Lưới hàng và cột, `cells[r][c]`. null là ô trống. */
-export type GridRow = { kind: 'grid'; id: string; label: string; cells: (Cell | null)[][] };
+/** Lưới hàng và cột, `cells[r][c]`. null là ô trống. Không đặt tên thì hàng và cột ghi 0, 1, 2... */
+export type GridRow = {
+  kind: 'grid';
+  id: string;
+  label: string;
+  cells: (Cell | null)[][];
+  rowNames?: string[];
+  colNames?: string[];
+};
 /** Trục số: trước `l` là không được, sau `r` là được, đoạn [l, r] chưa biết. */
 export type LineRow = {
   kind: 'line';

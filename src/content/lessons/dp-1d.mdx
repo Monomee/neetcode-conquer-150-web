@@ -1,0 +1,153 @@
+---
+description: Đệ quy đúng nhưng tính lại cùng một thứ hàng nghìn lần. Ghi đáp án ra bảng, và bài toán lũy thừa thành bài toán một vòng lặp.
+---
+
+## Vấn đề
+
+`Fib(40)` viết bằng đệ quy tốn hơn 300 triệu lời gọi. Mà tính tay thì bạn chỉ cần 39 phép cộng. Máy làm gì suốt thời gian đó? Nó tính `Fib(20)` hơn mười nghìn lần, lần nào cũng từ đầu, lần nào cũng ra 6765.
+
+Đệ quy không sai. Nó chỉ **hay quên**.
+
+## Hình dung
+
+Rê chuột vào một nút để thấy mọi chỗ khác hỏi cùng câu hỏi đó. Rồi bấm "Có ghi nhớ" xem còn lại bao nhiêu lời gọi.
+
+<Viz name="dp-1d" />
+
+## Cơ chế
+
+**Quy hoạch động** (dynamic programming, viết tắt DP) là chia bài toán thành các bài toán con, mỗi bài con chỉ tính **một lần**, rồi cất đáp án để dùng lại. Dùng được khi có đủ hai điều:
+
+- **Bài con lặp lại:** cùng một câu hỏi được hỏi nhiều lần.
+- **Đáp án lớn ghép từ đáp án nhỏ:** biết đáp án tốt nhất của các bài con là đủ để ra đáp án tốt nhất của bài lớn.
+
+**Bốn câu hỏi.** Trả lời hết trước khi viết code:
+
+1. **Trạng thái là gì?** Viết thành câu: "`dp[i]` là ... khi ...". Viết không ra câu thì chưa hiểu bài.
+2. **Chuyển thế nào?** `dp[i]` tính từ những ô nào? Thường là hỏi: *lựa chọn cuối cùng là gì?*
+3. **Trường hợp đầu?** Ô nào biết ngay đáp án, không cần tính?
+4. **Đáp án ở đâu?** Ô cuối, hay ô lớn nhất trong cả bảng?
+
+**Bốn bước, từ dễ tới gọn.** Đừng nhảy thẳng tới bước cuối:
+
+1. **Đệ quy** cho đúng, chưa cần nhanh.
+2. **Ghi nhớ** (memoization): thêm một mảng, hỏi mảng trước khi tính. Từ lũy thừa xuống O(n) mà chỉ thêm hai dòng.
+3. **Bảng** (tabulation): bỏ đệ quy, điền từ ô nhỏ tới ô lớn. Khỏi lo tràn call stack.
+4. **Chỉ giữ vài biến:** nếu `dp[i]` chỉ nhìn về hai ô trước thì khỏi giữ cả bảng.
+
+**Trạng thái "kết thúc tại i".** Với nhiều bài về dãy, câu "đáp án tốt nhất trong i phần tử đầu" **không** nối tiếp được, vì không biết phần tử cuối có được dùng hay không. Hãy đổi thành: "đáp án tốt nhất của những đoạn **kết thúc đúng tại i**". Giờ thì biết chắc phần tử cuối là ai, và nối thêm được. Đổi lại, đáp án là số lớn nhất trong **cả bảng**, không phải ô cuối.
+
+## Code C#
+
+**Tách số nguyên.** Tách n thành ít nhất hai số dương sao cho tích lớn nhất. Lựa chọn cuối cùng: phần j được tách ra. Phần còn lại hoặc để nguyên, hoặc tách tiếp.
+
+<Viz name="dp-1d-break" code />
+
+<div class="pair">
+
+**Bước 2: ghi nhớ.** Giống hệt bản đệ quy, thêm một dòng hỏi và một dòng cất.
+
+`int?` là `int` có thể mang giá trị `null`, để phân biệt "chưa tính" với "tính rồi, ra 0".
+
+<Sample file="dp-1d" region="memo" />
+
+</div>
+
+<div class="pair">
+
+**Bước 3: bảng.** Thứ tự điền phải đảm bảo: lúc tính `dp[i]` thì mọi ô nó cần đã có số.
+
+<Sample file="dp-1d" region="table" />
+
+</div>
+
+<div class="pair">
+
+**Bước 4: chỉ giữ vài biến.** Dãy Tribonacci, mỗi số bằng tổng ba số trước. Ba biến cứ trượt dần tới.
+
+Phép gán nhiều biến cùng lúc của C# tính hết vế phải trước, nên không cần biến tạm.
+
+<Sample file="dp-1d" region="tribonacci" />
+
+</div>
+
+<div class="pair">
+
+**Trạng thái kết thúc tại i.** Tìm đoạn tăng liên tiếp dài nhất. Để ý `best` được cập nhật ở mọi vị trí.
+
+<Sample file="dp-1d" region="ending" />
+
+</div>
+
+## Độ phức tạp
+
+Luôn tính bằng: **số trạng thái × công cho mỗi trạng thái**.
+
+| Bài | Số trạng thái | Công mỗi trạng thái | Tổng |
+|---|---|---|---|
+| Fibonacci | n | O(1) | O(n) |
+| Tách số | n | O(n), thử mọi j | O(n²) |
+
+Bộ nhớ bằng số trạng thái phải giữ. Bản ghi nhớ tốn thêm call stack sâu O(n).
+
+## Dấu hiệu nhận biết
+
+- "Có bao nhiêu cách", "ít nhất", "nhiều nhất", "có làm được không".
+- Ở mỗi bước có vài lựa chọn, và lựa chọn này ảnh hưởng tới phần còn lại.
+- Viết đệ quy ra thấy cùng tham số xuất hiện nhiều lần.
+
+**Trông giống mà không dùng được:** đề bắt **liệt kê** mọi cách. DP chỉ gộp được khi cần một con số. Liệt kê thì quay lui.
+
+## Lỗi hay gặp
+
+### Mảng thiếu một ô
+
+Trạng thái chạy từ 0 tới n thì có n + 1 ô.
+
+<div class="pair">
+  <Sample file="dp-1d" region="size-wrong" label="Sai: IndexOutOfRangeException" />
+  <Sample file="dp-1d" region="size-right" label="Sửa: n + 1 ô" />
+</div>
+
+### Dùng 0 để đánh dấu chưa tính
+
+Nếu đáp án thật cũng có thể là 0 thì ô đó mãi mãi trông như chưa tính, và bạn quay lại bản lũy thừa mà không hay. Dùng `int?`, hoặc -1 khi đáp án không bao giờ âm.
+
+<div class="pair">
+  <Sample file="dp-1d" region="unset-wrong" label="Sai: kết quả đúng nhưng vẫn chậm" />
+  <Sample file="dp-1d" region="unset-right" label="Sửa: null chỉ có một nghĩa" />
+</div>
+
+### Tối ưu bộ nhớ quá sớm
+
+Bản vài biến rất khó dò lỗi, vì các số cũ đã mất. Viết bản bảng, chạy đúng, rồi mới rút gọn.
+
+## Tự kiểm tra
+
+<Quiz
+  question="dp[i] chỉ phụ thuộc dp[i - 1] và dp[i - 3]. Cần giữ ít nhất mấy số trước đó?"
+  options={['2', '3', 'Cả bảng']}
+  answer={1}
+>
+  Dù không dùng `dp[i - 2]` ở bước này, bước sau nó sẽ là `dp[i - 3]`. Nên phải giữ đủ ba.
+</Quiz>
+
+<Quiz
+  question="dp[i] là đáp án tốt nhất của các đoạn kết thúc đúng tại i. Đáp án cả bài nằm ở đâu?"
+  options={['dp[n - 1]', 'Số lớn nhất trong cả bảng dp', 'dp[0]']}
+  answer={1}
+>
+  Đoạn tốt nhất có thể kết thúc ở bất cứ đâu. `dp[n - 1]` chỉ nói về các đoạn kết thúc ở phần tử cuối.
+</Quiz>
+
+<Quiz
+  question="Vì sao Fib(5) có ghi nhớ còn 9 lời gọi chứ không phải 6?"
+  options={[
+    'Vì vẫn phải gọi để biết là đã có đáp án',
+    'Vì có hai giá trị bị tính lại',
+    'Vì memo bị xóa giữa chừng',
+  ]}
+  answer={0}
+>
+  Mỗi giá trị chỉ được **tính** một lần, nhưng vẫn được **hỏi** nhiều lần. Những lời gọi thừa đó trả về ngay.
+</Quiz>
