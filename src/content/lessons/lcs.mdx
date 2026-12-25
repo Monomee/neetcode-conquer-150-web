@@ -1,0 +1,118 @@
+---
+description: So hai chuỗi bằng một bảng, hàng là chuỗi này, cột là chuỗi kia. Khớp thì đi chéo, không khớp thì bỏ bớt một ký tự.
+---
+
+## Vấn đề
+
+Bạn sửa một file. Git chỉ ra đúng những dòng đã thêm và đã xóa. Làm sao nó biết dòng nào là "vẫn còn đó", khi mọi thứ phía dưới đều đã bị đẩy lệch đi?
+
+Nó tìm phần chung dài nhất giữa hai bản, giữ nguyên thứ tự. Phần còn lại là chỗ thay đổi. Mà một chuỗi 30 ký tự đã có hơn một tỷ cách chọn ra một phần, nên không thể thử hết.
+
+## Hình dung
+
+Rê chuột vào các ô. Các ô được tô là đường lần ngược về đầu, ô xanh lá là chỗ hai ký tự khớp nhau.
+
+<Viz name="lcs" />
+
+## Cơ chế
+
+**Dãy con** (subsequence) lấy ra bằng cách xóa bớt ký tự, giữ thứ tự, **không cần liền nhau**. **Đoạn con** (substring) thì phải **liền nhau**. Với "banhmi": "bami" là dãy con, "anh" vừa là đoạn con vừa là dãy con.
+
+**Trạng thái:** `dp[i, j]` nói về **i ký tự đầu** của s và **j ký tự đầu** của t. Phần đầu như vậy gọi là **tiền tố** (prefix).
+
+**Nhìn vào ký tự cuối của hai tiền tố.** Chỉ có hai trường hợp:
+
+- **Khớp nhau:** cho chúng cặp với nhau. Phần còn lại là hai tiền tố ngắn hơn một ký tự ở **cả hai** bên, tức là ô **chéo**.
+- **Khác nhau:** chúng không thể cùng nằm ở cuối phần chung. Vậy bỏ được ít nhất một trong hai. Bỏ ký tự của s là ô **trên**, bỏ ký tự của t là ô **trái**. Thử cả hai, giữ kết quả tốt hơn.
+
+**Vì sao khớp thì cứ lấy, không phải đắn đo?** Lập luận đổi chỗ: có một đáp án tốt nhất nào đó không ghép hai ký tự cuối này với nhau. Khi đó nhiều nhất một trong hai đang được ghép với ký tự khác. Bỏ cặp ấy đi, ghép hai ký tự cuối lại, số cặp không giảm. Vậy lấy luôn không bao giờ thiệt.
+
+**Hàng 0 và cột 0** là khi một chuỗi còn rỗng. Bảng vì vậy có kích thước (m + 1) × (n + 1).
+
+**Truy vết.** Bảng chỉ cho con số. Muốn biết phần chung **là gì** thì đi ngược từ góc dưới phải: ô khớp thì ghi ký tự lại rồi đi chéo, ô không khớp thì đi về phía đã cho kết quả tốt hơn. Các ký tự hiện ra theo thứ tự từ cuối về đầu.
+
+**Cả một họ bài toán dùng chung cái bảng này.** Khung giống hệt nhau: hai tiền tố, nhìn ký tự cuối. Chỉ thay câu trả lời cho ba chỗ: viền là gì, khớp thì làm gì, không khớp thì làm gì. Khi gặp bài hai chuỗi, hãy viết ba câu đó ra trước.
+
+## Code C#
+
+**Xóa ít nhất.** Được xóa ký tự ở cả hai chuỗi. Hỏi phải xóa ít nhất bao nhiêu để chúng giống nhau. Ở đây `dp[i, j]` là số ký tự phải xóa.
+
+<Viz name="lcs-delete" code />
+
+Ba câu trả lời cho bài này:
+
+- **Viền:** chuỗi kia rỗng thì phải xóa hết chuỗi này, tốn i hoặc j.
+- **Khớp:** giữ cả hai, không tốn gì, chép ô chéo.
+- **Không khớp:** xóa một bên, tốn 1, cộng với ô trên hoặc ô trái.
+
+## Độ phức tạp
+
+| Cách | Thời gian | Bộ nhớ |
+|---|---|---|
+| Thử mọi dãy con | Cỡ 2^m × n | O(m) |
+| Bảng đầy đủ | O(m × n) | O(m × n) |
+| Chỉ giữ hai hàng | O(m × n) | O(n) |
+
+Hai chuỗi dài 1.000 thì bảng có một triệu ô, chạy trong chớp mắt. Dài 100.000 thì thành 10 tỷ ô, phải tìm cách khác.
+
+## Dấu hiệu nhận biết
+
+- Đề cho **hai chuỗi** hoặc hai mảng, hỏi về chuyện biến cái này thành cái kia, hay phần giống nhau.
+- Phải **giữ thứ tự** nhưng được bỏ qua ký tự.
+- Độ dài mỗi chuỗi cỡ vài trăm tới vài nghìn.
+
+**Trông giống mà khác:** phần chung phải **liền nhau**. Lúc đó hai ký tự khác nhau là đứt, ô thành 0, và đáp án là số lớn nhất trong cả bảng chứ không ở góc.
+
+## Lỗi hay gặp
+
+### Lệch chỉ số
+
+`i` là **số ký tự** đã xét, không phải vị trí. Ký tự thứ i nằm ở `s[i - 1]`.
+
+<div class="pair">
+  <Sample file="lcs" region="index-wrong" label="Sai: vượt mảng ở ô cuối" />
+  <Sample file="lcs" region="index-right" label="Sửa: lùi lại một" />
+</div>
+
+### Quên điền viền
+
+Mảng mới trong C# toàn số 0. Với bài tìm phần chung thì 0 là đúng, nên dễ quen tay. Với bài đếm số ký tự phải xóa thì sai.
+
+<div class="pair">
+  <Sample file="lcs" region="border-wrong" label="Sai: a với b ra 1 thay vì 2" />
+  <Sample file="lcs" region="border-right" label="Sửa: rỗng thì xóa hết bên kia" />
+</div>
+
+### Khớp mà vẫn cộng
+
+Với bài xóa, khớp là **không tốn gì**. Với bài đếm phần chung, khớp là **thêm một**. Chép công thức từ bài này sang bài khác mà không nghĩ lại là sai ngay.
+
+## Tự kiểm tra
+
+<Quiz
+  question="s = 'game', t = 'gem'. Phần chung dài nhất, không cần liền nhau, dài mấy?"
+  options={['1', '2', '3']}
+  answer={1}
+>
+  Là "gm" hoặc "ge". Không lấy được cả ba, vì m và e đứng ngược thứ tự ở hai chuỗi.
+</Quiz>
+
+<Quiz
+  question="Hai ký tự cuối khác nhau. Vì sao không cần thử thêm ô chéo, tức là bỏ cả hai?"
+  options={[
+    'Vì ô trên và ô trái đã tính cả trường hợp đó',
+    'Vì bỏ cả hai là không được phép',
+    'Vì ô chéo chưa được điền',
+  ]}
+  answer={0}
+>
+  Bỏ ký tự của s trước, rồi từ ô trên lại bỏ tiếp ký tự của t. Đường đó đi qua ô chéo rồi.
+</Quiz>
+
+<Quiz
+  question="Chuỗi dài 5 và 8 ký tự. Bảng có mấy ô, và đáp án ở đâu?"
+  options={['40 ô, ở [4, 7]', '54 ô, ở [5, 8]', '54 ô, ở [0, 0]']}
+  answer={1}
+>
+  Thêm một hàng và một cột cho chuỗi rỗng: 6 × 9 = 54. Đáp án là khi đã xét hết cả hai chuỗi.
+</Quiz>
