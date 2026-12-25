@@ -1,0 +1,131 @@
+---
+description: Phần tử mới nổi lên, phần tử cuối chìm xuống. Vì sao cả hai chỉ tốn O(log n), và vì sao tìm k số lớn nhất lại dùng min-heap.
+---
+
+## Vấn đề
+
+Heap giữ số nhỏ nhất ở gốc. Nhưng thêm một số rất nhỏ thì nó phải lên gốc. Lấy gốc ra thì phải tìm người thay. Nếu mỗi lần như vậy phải dựng lại cả cây thì heap chẳng hơn gì mảng.
+
+May là luật của heap chỉ nói về cha và con, nên chỉ cần sửa **một đường** từ trên xuống dưới.
+
+## Hình dung
+
+Bấm để thêm và lấy ra. Mỗi lần đổi chỗ diễn ra cùng lúc trên cây và trong mảng.
+
+<Viz name="heap-push-pop" />
+
+## Cơ chế
+
+**Thêm: nổi lên.** Đặt số mới vào **cuối mảng**, để cây vẫn kín. Chỗ duy nhất có thể phạm luật là giữa nó và cha. Nhỏ hơn cha thì đổi chỗ, rồi so tiếp với cha mới. Dừng khi không nhỏ hơn cha, hoặc đã lên tới gốc.
+
+**Lấy ra: chìm xuống.** Gốc đi rồi thì chỗ trống nằm ở trên cùng, còn cây lại phải bớt đi ô **cuối**. Vậy đưa luôn phần tử cuối lên gốc. Nó thường quá lớn, nên cho chìm xuống: đổi chỗ với **con nhỏ hơn**, lặp lại tới khi không lớn hơn con nào.
+
+**Vì sao phải là con nhỏ hơn?** Con được chọn sẽ lên làm cha của con kia. Chọn con lớn hơn thì cha mới lại lớn hơn con còn lại, phạm luật ngay.
+
+**Vì sao là O(log n)?** Mỗi lần đổi chỗ đi được một tầng. Cây kín có n nút chỉ cao khoảng log n tầng. Một triệu phần tử thì nhiều nhất 20 lần đổi.
+
+**Giữ k số lớn nhất: dùng min-heap.** Chỗ này nghe ngược tai, nên đi chậm một chút. Hãy tưởng tượng một đội chỉ có k ghế, giữ k người giỏi nhất từng gặp. Có người mới tới, cần hỏi ai? Hỏi người **yếu nhất trong đội**. Người mới hơn người đó thì thay chỗ, không thì về.
+
+Người bị hỏi mỗi lần là số **nhỏ nhất** của nhóm, nên nhóm phải là **min**-heap. Heap chỉ chứa k phần tử nên mỗi lần thêm bớt tốn O(log k). Cả n số tốn O(n log k), và chỉ nhớ k số.
+
+## Code C#
+
+**Ghép các đoạn dây.** Nối hai đoạn tốn bằng tổng độ dài của chúng. Tìm tổng chi phí nhỏ nhất để nối tất cả thành một. Đoạn nào nối sớm thì bị tính lại nhiều lần, nên luôn nối hai đoạn **ngắn nhất** trước.
+
+<Viz name="heap-push-pop-ropes" code />
+
+<div class="pair">
+
+**Tự viết MinHeap.** Khi làm bài cứ dùng `PriorityQueue`. Nhưng nên tự viết một lần, vì người phỏng vấn hay hỏi bên trong nó làm gì.
+
+Hai vòng `while` là phần cốt lõi: một vòng đi lên theo cha, một vòng đi xuống theo con nhỏ hơn.
+
+<Sample file="heap-push-pop" region="min-heap" />
+
+</div>
+
+<div class="pair">
+
+**Max-heap trong C#.** Không có lớp riêng. Truyền bộ so sánh đảo ngược để số lớn ra trước.
+
+Cách khác là đưa ưu tiên `-x`. Gọn hơn, nhưng `-int.MinValue` bị tràn và vẫn là số âm.
+
+<Sample file="heap-push-pop" region="max-heap" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Thêm | O(log n), thường ít hơn vì hay dừng sớm | O(1) |
+| Lấy số nhỏ nhất ra | O(log n) | O(1) |
+| Giữ k số lớn nhất trong n số | O(n log k) | O(k) |
+| Ghép n đoạn dây | O(n log n) | O(n) |
+
+## Dấu hiệu nhận biết
+
+- "k phần tử lớn nhất" mà k nhỏ hơn n nhiều, hoặc dữ liệu đến dần và không giữ hết được.
+- Mỗi bước lấy thứ nhỏ nhất, xử lý, rồi có thể trả lại thứ mới vào.
+- Nhiều nguồn, mỗi lần chọn nguồn có giá trị nhỏ nhất.
+
+**Trông giống mà không cần:** chỉ lấy **một** số lớn nhất, một lần. Một vòng lặp với biến `max` là O(n) và không cần bộ nhớ.
+
+## Lỗi hay gặp
+
+### Chỉ so với con trái
+
+<div class="pair">
+  <Sample file="heap-push-pop" region="child-wrong" label="Sai: 9, 5, 2 thành 5, 9, 2" />
+  <Sample file="heap-push-pop" region="child-right" label="Sửa: chọn con nhỏ hơn trước" />
+</div>
+
+### So sánh bằng phép trừ
+
+`b - a` tràn số khi hai số cách nhau quá xa, và dấu của kết quả bị lật. Lúc đó số nhỏ lại ra trước số lớn.
+
+<div class="pair">
+  <Sample file="heap-push-pop" region="compare-wrong" label="Sai: hỏng với số rất lớn" />
+  <Sample file="heap-push-pop" region="compare-right" label="Sửa: dùng CompareTo" />
+</div>
+
+### Dùng max-heap để giữ k số lớn nhất
+
+Với max-heap giới hạn k phần tử, lúc cần loại bớt bạn chỉ lấy ra được số **lớn nhất**, tức là loại đúng người giỏi nhất đội. Hãy tự hỏi: khi chật chỗ, tôi muốn đuổi ai? Người đó phải ở gốc.
+
+## Trong Unity
+
+- **Sự kiện theo thời gian:** thay vì mỗi frame duyệt mọi bộ đếm giờ, cất chúng vào heap theo thời điểm nổ. Mỗi frame chỉ cần nhìn gốc.
+- **Tìm đường A\*:** danh sách các ô đang chờ xét là một heap, vì mỗi bước cần lấy ô có vẻ gần đích nhất.
+
+`PriorityQueue` có từ .NET 6, nên nhiều phiên bản Unity chưa có. Lớp `MinHeap` ở trên là thứ bạn chép vào dự án.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Vì sao lấy gốc ra lại đưa phần tử CUỐI lên, mà không cho con nhỏ hơn của gốc lên thẳng?"
+  options={[
+    'Vì phần tử cuối luôn nhỏ nhất',
+    'Vì như vậy cây vẫn kín, cất được trong mảng',
+    'Vì C# chỉ xóa được ở cuối List',
+  ]}
+  answer={1}
+>
+  Cho con lên thì chỗ trống trôi xuống một lá nào đó, có thể ở giữa tầng cuối, làm mảng bị thủng. Lấy phần tử cuối thì cây luôn kín.
+</Quiz>
+
+<Quiz
+  question="Tìm 10 số lớn nhất trong 1 tỷ số đọc từ file. Heap cần chứa bao nhiêu số?"
+  options={['1 tỷ', '10', 'Khoảng 30']}
+  answer={1}
+>
+  Min-heap 10 phần tử. Mỗi số mới chỉ cần so với gốc, là số nhỏ nhất trong 10 số đang giữ.
+</Quiz>
+
+<Quiz
+  question="Thêm vào min-heap một số lớn hơn mọi số đang có. Cần mấy lần đổi chỗ?"
+  options={['0', '1', 'log n']}
+  answer={0}
+>
+  Nó đứng ở cuối, và cha nó không lớn hơn nó. Dừng ngay sau một lần so sánh.
+</Quiz>
