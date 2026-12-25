@@ -93,12 +93,13 @@ Bộ điều khiển dùng chung cho bài chạy từng bước: chạy/dừng, 
 1. `samples/Lessons/<id>.cs`: mỗi đoạn code hiện trên web nằm trong một `#region ten`, kể cả code sai ở mục Lỗi hay gặp. Dòng cần sáng lên khi chạy hình thì thêm `//# nhan` ở cuối, web tự bỏ phần này. Dòng trong cặp Sai/Sửa nên dài tối đa khoảng 52 ký tự, chú thích dài thì để ở dòng trên.
 2. `samples/Tests/<id>.cs`: so với cách làm đơn giản trên input ngẫu nhiên, và chứng minh code sai thật sự sai.
 3. `src/viz/<id>.ts`: `kind` là `steps` (nhập dữ liệu rồi chạy), `actions` (bấm thao tác) hoặc `direct` (kéo đoạn, hình đổi ngay). Thêm `<id>.test.ts` so khung cuối với cách làm đơn giản. `viz.test.ts` tự kiểm tra các luật chung: vừa khung 360 px, có lời ở mọi bước, nhãn dòng code có thật.
-4. `src/content/lessons/<id>.mdx`: dùng `<Viz name code />`, `<Sample file region label />`, `<Quiz question options answer>`, và `<div class="pair">` cho cặp Sai/Sửa. Mục "Làm bài" do khuôn trang tự thêm.
+4. `src/content/lessons/<id>.mdx`: dùng `<Viz name code />`, `<Sample file region label />`, `<Quiz question options answer>`, và `<div class="pair">` cho hai thứ đứng cạnh nhau (cặp Sai/Sửa, lời và code, hai đoạn văn). Trong mục Hình dung, hình đặt cuối cùng. Mục "Làm bài" do khuôn trang tự thêm.
 
 ## 7. Thiết kế
 
 - Cảm giác một cuốn sổ tay kỹ thuật dễ đọc: nền phẳng, nhiều khoảng trắng, hình là nhân vật chính. Có sáng và tối.
-- Cột chữ khoảng 70 ký tự, chữ 17–18 px, giãn dòng 1,7 cho dấu tiếng Việt. Minh họa được rộng hơn cột chữ.
+- Chữ 17–18 px, giãn dòng 1,7 cho dấu tiếng Việt. Đoạn văn dài giữ khoảng 70–80 ký tự mỗi dòng.
+- Màn hình rộng thì dàn hai cột cho hết bề ngang, không để chữ dồn một bên: Vấn đề, Hình dung, Cơ chế ở bên trái và hình đứng yên bên phải; Độ phức tạp cạnh Dấu hiệu nhận biết; ba câu hỏi xếp ngang. Màn hẹp thì một cột theo đúng thứ tự mục 5.
 - Màu trong minh họa mang cùng một nghĩa ở **mọi** bài và luôn kèm ký hiệu, không chỉ dựa vào màu:
 
 | Nghĩa | Màu | Ký hiệu |

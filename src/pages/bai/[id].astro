@@ -3,6 +3,7 @@ import type { MDXInstance } from 'astro';
 import LessonRow from '../../components/LessonRow.astro';
 import ProblemRow from '../../components/ProblemRow.astro';
 import Quiz from '../../components/Quiz.astro';
+import Sections from '../../components/Sections.astro';
 import Sample from '../../components/Sample.astro';
 import Viz from '../../components/Viz.astro';
 import Base from '../../layouts/Base.astro';
@@ -27,13 +28,15 @@ const { step, lessons, problems, next } = lessonContext(id);
 const others = lessons.filter((other) => other !== id);
 ---
 
-<Base title={`${title} | NeetCode 150`} description={frontmatter.description} wide>
+<Base title={`${title} | NeetCode 150`} description={frontmatter.description}>
   <article>
     <p class="where">
       <a href={url(`lo-trinh/#${stepAnchor(step)}`)}>Bước {step.id}: {step.title}</a>
     </p>
     <h1>{title}</h1>
-    <Content components={{ Quiz, Sample, Viz }} />
+    <Sections>
+      <Content components={{ Quiz, Sample, Viz }} />
+    </Sections>
 
     <h2 id="lam-bai">Làm bài</h2>
     <div class="practice">
@@ -54,9 +57,11 @@ const others = lessons.filter((other) => other !== id);
               </>
             )}
             <p>Bài tập của cụm, link mở ở tab mới:</p>
-            {problems.map((problem) => (
-              <ProblemRow id={problem} />
-            ))}
+            <div class="problems">
+              {problems.map((problem) => (
+                <ProblemRow id={problem} />
+              ))}
+            </div>
           </>
         ) : (
           <p>Cụm này không có bài tập riêng.</p>
@@ -81,21 +86,81 @@ const others = lessons.filter((other) => other !== id);
 </Base>
 
 <style is:global>
-  article > * {
-    max-width: 38rem;
+  article {
+    font-size: 1.125rem;
   }
 
-  article > :is(.viz, .pair) {
-    max-width: none;
-  }
-
-  article > .sample {
-    max-width: 46rem;
+  article .sample {
     margin-block: 1.25rem;
   }
 
-  .viz:not(:has(.with-code)) {
-    max-width: 46rem !important;
+  article :is(.viz, .pair) .sample {
+    margin: 0;
+  }
+
+  .problems {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    column-gap: 3rem;
+  }
+
+  @media (min-width: 75rem) {
+    .learn {
+      display: grid;
+      grid-template: auto auto 1fr / repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+    }
+
+    .learn > section,
+    .learn [data-part='hinh-dung'] > :first-child {
+      grid-column: 1;
+    }
+
+    .learn [data-part='hinh-dung'] {
+      display: contents;
+    }
+
+    /* Hình đứng yên bên phải trong lúc đọc phần cơ chế. */
+    .learn .look {
+      grid-area: 1 / 2 / span 3;
+      align-self: start;
+      position: sticky;
+      top: 1rem;
+      margin-top: 2.5rem;
+    }
+
+    .learn .viz {
+      margin-block: 0;
+    }
+
+    /* Hai mục ngắn đứng cạnh nhau. */
+    article {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+    }
+
+    article > * {
+      grid-column: 1 / -1;
+    }
+
+    article > [data-part='do-phuc-tap'] {
+      grid-column: 1;
+    }
+
+    article > [data-part='dau-hieu-nhan-biet'] {
+      grid-column: 2;
+    }
+
+    [data-part='tu-kiem-tra'] {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 3rem;
+    }
+
+    [data-part='tu-kiem-tra'] > h2 {
+      grid-column: 1 / -1;
+    }
   }
 
   article h3 {
@@ -115,7 +180,6 @@ const others = lessons.filter((other) => other !== id);
 
   article table {
     display: block;
-    max-width: 46rem;
     overflow-x: auto;
     border-collapse: collapse;
     font-size: 0.9375rem;
@@ -131,7 +195,7 @@ const others = lessons.filter((other) => other !== id);
   .pair {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    gap: 1rem;
+    gap: 1rem 3rem;
     margin-block: 1rem;
   }
 

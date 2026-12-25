@@ -1,0 +1,45 @@
+---
+// Bọc mỗi mục "## ..." của bài học thành một <section data-part="..."> để dàn cột trên màn rộng.
+// Ba mục đầu đứng chung nhóm: chữ bên trái, hình bên phải. Màn hẹp thì vẫn chảy theo thứ tự trong MDX.
+const html = await Astro.slots.render('default');
+const parts = html.split(/(?=<h2[ >])/);
+const before = parts[0]!.startsWith('<h2') ? '' : parts.shift()!;
+
+const slug = (part: string) =>
+  part
+    .slice(0, part.indexOf('</h2>'))
+    .replace(/<[^>]+>/g, '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+const sections = parts.map((part) => ({ name: slug(part), html: part }));
+const learn = sections.splice(0, 3);
+const names = learn.map(({ name }) => name).join();
+if (names !== 'van-de,hinh-dung,co-che') throw new Error(`Ba mục đầu phải là Vấn đề, Hình dung, Cơ chế, đang là ${names}`);
+---
+
+<Fragment set:html={before} />
+<div class="learn">
+  {
+    learn.map(({ name, html }) => {
+      const at = html.indexOf('<lesson-viz');
+      return (
+        <section data-part={name}>
+          {at < 0 ? (
+            <Fragment set:html={html} />
+          ) : (
+            <>
+              <div set:html={html.slice(0, at)} />
+              <div class="look" set:html={html.slice(at)} />
+            </>
+          )}
+        </section>
+      );
+    })
+  }
+</div>
+{sections.map(({ name, html }) => <section data-part={name} set:html={html} />)}

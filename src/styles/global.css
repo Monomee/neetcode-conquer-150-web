@@ -74,9 +74,9 @@ header {
 
 header nav,
 main {
-  max-width: 70ch;
+  max-width: 88rem;
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
 }
 
 header nav {
@@ -98,12 +98,6 @@ header a[aria-current='page'] {
 
 main {
   padding-block: 2rem 4rem;
-}
-
-/* Trang bài học: hình và code được rộng hơn cột chữ. */
-.wide header nav,
-.wide main {
-  max-width: 64rem;
 }
 
 .muted {

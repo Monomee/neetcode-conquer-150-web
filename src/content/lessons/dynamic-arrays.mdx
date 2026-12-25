@@ -32,9 +32,13 @@ Chia đều cho n lần `Add` thì mỗi lần chỉ gánh một số phép tín
 
 <Viz name="dynamic-arrays" code />
 
+<div class="pair">
+
 `MyList` bắt đầu với 2 ô để bạn sớm thấy cảnh hết chỗ. `List<T>` thật bắt đầu từ 0 ô, lần `Add` đầu tiên lên 4, rồi cũng gấp đôi.
 
 Dòng `items[Count] = default!` trong `RemoveAt` xóa ô thừa ở cuối. Nếu bỏ dòng này, danh sách vẫn chạy đúng, nhưng còn giữ tham chiếu tới object đã xóa nên GC (bộ dọn rác) không thu hồi được.
+
+</div>
 
 ## Độ phức tạp
 

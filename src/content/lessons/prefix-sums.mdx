@@ -30,17 +30,25 @@ Tổng đoạn = `prefix[r + 1] - prefix[l]`
 
 ## Code C#
 
-Ví dụ thứ nhất: dựng một lần, sau đó hỏi tổng đoạn bao nhiêu lần cũng được.
+<div class="pair">
+
+Ví dụ thứ nhất: dựng một lần trong hàm dựng, sau đó hỏi tổng đoạn bao nhiêu lần cũng được. Mỗi câu hỏi là một phép trừ.
 
 <Sample file="prefix-sums" region="range-sum" />
+
+</div>
 
 Ví dụ thứ hai: đếm đoạn con có tổng bằng k. Ô có dấu tích là những vạch cũ khớp, mỗi vạch là điểm bắt đầu của một đoạn.
 
 <Viz name="prefix-sums-count" code />
 
+<div class="pair">
+
 Hàm này không giữ cả mảng `prefix`, vì ở mỗi bước chỉ cần tổng hiện tại và bảng `seen`.
 
 Thứ tự hai dòng cuối trong vòng lặp có chủ ý: **tra trước, ghi sau**. Nếu ghi trước, với k = 0 mỗi vạch sẽ tự khớp với chính nó và đếm nhầm cả đoạn rỗng. Thử ca "toàn số 0" để thấy bảng thay đổi ra sao.
+
+</div>
 
 ## Độ phức tạp
 

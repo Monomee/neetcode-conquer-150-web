@@ -51,6 +51,8 @@ const first = items[0]!;
   title="Học thuật toán theo NeetCode 150"
   description="Học cấu trúc dữ liệu và thuật toán bằng tiếng Việt, rồi tự làm NeetCode 150 bằng C#."
 >
+  <div class="top">
+  <div>
   <h1>Học thuật toán theo NeetCode 150</h1>
   <p>Đọc bài kiến thức có hình minh họa, rồi sang neetcode.io tự làm bài bằng C#.</p>
 
@@ -59,11 +61,13 @@ const first = items[0]!;
     <span class="muted" id="continue-step">{first.step}</span>
   </p>
 
+  </div>
   <section aria-labelledby="on-tap">
     <h2 id="on-tap">Ôn hôm nay</h2>
     <p id="due-count">Chưa có bài nào đến hạn ôn.</p>
     <ul id="due-list" hidden></ul>
   </section>
+  </div>
 
   <section aria-labelledby="tien-do">
     <h2 id="tien-do">Tiến độ</h2>
@@ -107,6 +111,14 @@ const first = items[0]!;
 </Base>
 
 <style>
+  @media (min-width: 60rem) {
+    .top {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      column-gap: 3rem;
+    }
+  }
+
   .continue {
     display: flex;
     flex-wrap: wrap;

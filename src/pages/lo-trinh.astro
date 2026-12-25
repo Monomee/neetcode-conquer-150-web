@@ -40,29 +40,40 @@ import { stages, stepAnchor, stepProblems, steps } from '../lib/roadmap';
               </summary>
               <div class="body">
                 {step.blocks.map((block) => (
-                  <>
-                    <h4>Học</h4>
-                    {block.lessons.map((id) => (
-                      <LessonRow id={id} />
-                    ))}
-                    {block.problems.length > 0 && <h4>Làm</h4>}
-                    {block.problems.map((id) => (
-                      <ProblemRow id={id} />
-                    ))}
-                  </>
+                  <div class="cluster">
+                    <div>
+                      <h4>Học</h4>
+                      {block.lessons.map((id) => (
+                        <LessonRow id={id} />
+                      ))}
+                    </div>
+                    {block.problems.length > 0 && (
+                      <div>
+                        <h4>Làm</h4>
+                        {block.problems.map((id) => (
+                          <ProblemRow id={id} />
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ))}
-                {step.hard.length > 0 && <h4>Quay lại (Hard)</h4>}
                 {step.hard.map((hard) => (
-                  <>
-                    {hard.lessons.map((id) => (
-                      <LessonRow id={id} />
-                    ))}
-                    <ProblemRow id={hard.problem} />
-                    <details class="why">
-                      <summary>Vì sao làm lúc này?</summary>
-                      <p>{hard.why}</p>
-                    </details>
-                  </>
+                  <div class="cluster">
+                    <div>
+                      <h4>Quay lại (Hard)</h4>
+                      {hard.lessons.map((id) => (
+                        <LessonRow id={id} />
+                      ))}
+                      <details class="why">
+                        <summary>Vì sao làm lúc này?</summary>
+                        <p>{hard.why}</p>
+                      </details>
+                    </div>
+                    <div>
+                      <h4>Làm</h4>
+                      <ProblemRow id={hard.problem} />
+                    </div>
+                  </div>
                 ))}
               </div>
             </details>
@@ -134,6 +145,14 @@ import { stages, stepAnchor, stepProblems, steps } from '../lib/roadmap';
 
   .body {
     padding-bottom: 1.75rem;
+  }
+
+  @media (min-width: 60rem) {
+    .cluster {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+    }
   }
 
   .why {

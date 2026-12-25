@@ -5,9 +5,8 @@ import { url } from '../lib/url';
 interface Props {
   title: string;
   description: string;
-  wide?: boolean;
 }
-const { title, description, wide = false } = Astro.props;
+const { title, description } = Astro.props;
 const pages = [
   { href: url(), label: 'Trang chủ' },
   { href: url('lo-trinh/'), label: 'Lộ trình' },
@@ -23,7 +22,7 @@ const pages = [
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
   </head>
-  <body class:list={{ wide }}>
+  <body>
     <header>
       <nav aria-label="Trang chính">
         {
