@@ -3,7 +3,7 @@ import type { GraphRow } from '../types';
 
 const LABEL = 22;
 const MAX_UNIT = 66;
-const UNIT_Y = 62;
+const MAX_UNIT_ROUND = 50;
 const HALF_H = 16;
 const CHAR = 8.4; // bề rộng một ký tự của tên con trỏ
 const HEAD = 6; // cạnh của đầu mũi tên
@@ -11,10 +11,11 @@ const HEAD = 6; // cạnh của đầu mũi tên
 /** Nút và mũi tên. Tọa độ nút tính bằng ô: x từ 0 tới columns - 1, y từ 0 tới rows - 1. */
 export function graphNodes(row: GraphRow, width: number): Block {
   const { id, label, columns, rows, nodes, edges, round = false, arrows = true } = row;
-  const unit = Math.min(MAX_UNIT, width / columns);
+  const unit = Math.min(round ? MAX_UNIT_ROUND : MAX_UNIT, width / columns);
+  const unitY = round ? 50 : 62;
   const halfW = round ? Math.min(HALF_H, unit * 0.44) : Math.min(21, unit * 0.36);
   const halfH = round ? halfW : HALF_H;
-  const center = new Map(nodes.map(({ key, x, y }) => [key, { x: (x + 0.5) * unit, y: LABEL + (y + 0.5) * UNIT_Y }]));
+  const center = new Map(nodes.map(({ key, x, y }) => [key, { x: (x + 0.5) * unit, y: LABEL + (y + 0.5) * unitY }]));
 
   /** Từ tâm nút đi theo hướng (dx, dy) thì ra khỏi viền ở đâu. */
   const exit = (dx: number, dy: number, gap = 0) => {
@@ -34,7 +35,7 @@ export function graphNodes(row: GraphRow, width: number): Block {
       const [left, right] = from === to ? [halfW * 0.6, -halfW * 0.6] : [0, 0];
       start = { x: a.x + left, y: a.y + halfH };
       end = { x: b.x + right, y: b.y + halfH + 2 };
-      bend = { x: (a.x + b.x) / 2, y: Math.max(a.y, b.y) + halfH + arc * UNIT_Y };
+      bend = { x: (a.x + b.x) / 2, y: Math.max(a.y, b.y) + halfH + arc * unitY };
     } else {
       const [dx, dy] = [b.x - a.x, b.y - a.y];
       const length = Math.hypot(dx, dy) || 1;
@@ -53,8 +54,13 @@ export function graphNodes(row: GraphRow, width: number): Block {
     drawn.push({ key, kind: 'edge', x: 0, y: 0, mark, d: `M${point(start)}Q${point(bend)} ${point(end)}${head}` });
   }
 
-  for (const { x: _x, y: _y, plain, note: _note, ...cell } of nodes) {
+  for (const { x: _x, y: _y, plain, note: _note, badge, badgeLeft, ...cell } of nodes) {
     const at = center.get(cell.key)!;
+    if (badge) {
+      const kind = badgeLeft ? 'nameBefore' : 'nameAfter';
+      const x = at.x + (halfW + 4) * (badgeLeft ? -1 : 1);
+      drawn.push({ key: `${cell.key}/${kind}`, kind, x, y: at.y - halfH * 0.4, text: badge });
+    }
     drawn.push(
       plain
         ? { key: cell.key, kind: 'index', x: at.x, y: at.y, text: cell.text }
@@ -74,5 +80,5 @@ export function graphNodes(row: GraphRow, width: number): Block {
     if (!crowded) ends.set(y, x + half + 4);
     drawn.push({ key: `${id}/note-${note}`, kind: 'pointer', x, y: at.y - halfH - (crowded ? 28 : 11), text });
   }
-  return { nodes: drawn, height: LABEL + rows * UNIT_Y };
+  return { nodes: drawn, height: LABEL + rows * unitY };
 }

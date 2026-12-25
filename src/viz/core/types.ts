@@ -60,9 +60,16 @@ export type LineRow = {
 };
 /**
  * Nút và mũi tên: danh sách liên kết, cây, đồ thị. `x`, `y` tính bằng ô.
- * `note` là tên con trỏ ghi trên nút. `plain` là chỉ có chữ, như null.
+ * `note` là tên con trỏ ghi trên nút. `badge` là chữ nhỏ bên cạnh nút. `plain` là chỉ có chữ, như null.
  */
-export type GraphNode = Cell & { x: number; y: number; note?: string; plain?: boolean };
+export type GraphNode = Cell & {
+  x: number;
+  y: number;
+  note?: string;
+  badge?: string;
+  badgeLeft?: boolean;
+  plain?: boolean;
+};
 /** `shift` đẩy mũi tên lệch sang bên vài px, để vẽ hai chiều. `arc` là vòng xuống dưới bao nhiêu ô. */
 export type GraphEdge = { key: string; from: string; to: string; mark?: Mark; shift?: number; arc?: number };
 export type GraphRow = {

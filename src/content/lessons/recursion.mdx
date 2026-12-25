@@ -1,0 +1,138 @@
+---
+description: Hàm tự gọi lại chính nó trên một phần nhỏ hơn. Xem call stack chồng lên rồi gỡ xuống để hiểu vì sao nó chạy được.
+---
+
+## Vấn đề
+
+Một thư mục chứa file và các thư mục con, mỗi thư mục con lại chứa file và thư mục con nữa. Tính tổng dung lượng thế nào khi không biết có bao nhiêu tầng?
+
+Viết vòng `for` lồng nhau thì phải biết trước số tầng. Nhưng nhìn kỹ, dung lượng một thư mục là dung lượng các file của nó cộng với dung lượng từng thư mục con. Câu trả lời cho cái lớn dùng lại **đúng câu hỏi đó** cho cái nhỏ hơn.
+
+## Hình dung
+
+Tính tổng mảng bằng cách này: số đầu tiên, cộng với tổng của phần còn lại. Xem các lời gọi chồng lên rồi gỡ xuống.
+
+<Viz name="recursion" />
+
+## Cơ chế
+
+**Đệ quy** (recursion) là hàm gọi lại chính nó. Hàm đệ quy nào cũng có hai phần:
+
+1. **Trường hợp dừng** (base case): bài toán nhỏ tới mức trả lời được ngay, không gọi tiếp.
+2. **Bước thu nhỏ:** gọi chính nó với bài toán nhỏ hơn, rồi dùng kết quả đó.
+
+**Tin vào lời gọi con.** Khi viết `Sum(i)`, đừng lần theo `Sum(i + 1)` xem nó chạy ra sao. Hãy **tin** rằng nó trả về đúng tổng của phần còn lại, rồi chỉ hỏi: có kết quả đó rồi thì mình làm gì? Nếu trường hợp dừng đúng và bước ghép đúng, thì mọi tầng đều đúng.
+
+**Call stack.** Mỗi lời gọi có một khung riêng, giữ tham số và biến của nó. Khung của hàm bị gọi nằm **trên** khung của hàm gọi. Hàm trên cùng xong thì khung bị gỡ, và hàm bên dưới chạy tiếp từ chỗ đang chờ. Đó chính là một stack.
+
+**Trước và sau lời gọi con.** Đây là điều quan trọng nhất để đọc hiểu code đệ quy. Dòng viết **trước** lời gọi con chạy lúc đi xuống, từ ngoài vào trong. Dòng viết **sau** chạy lúc quay về, từ trong ra ngoài.
+
+<div class="pair">
+  <Sample file="recursion" region="before" label="Làm trước khi gọi: 3, 2, 1" />
+  <Sample file="recursion" region="after" label="Làm sau khi gọi: 1, 2, 3" />
+</div>
+
+## Code C#
+
+<div class="pair">
+
+**Tổng mảng.** Đúng những gì hình ở đầu bài đã chạy. Mảng rỗng có tổng 0, nên đó là chỗ dừng tự nhiên.
+
+<Sample file="recursion" region="sum" />
+
+</div>
+
+**Fibonacci.** Mỗi số bằng tổng hai số trước nó. Một lời gọi sinh ra hai lời gọi, nên các lời gọi mọc thành cây.
+
+<Viz name="recursion-fib" code />
+
+<div class="pair">
+
+**Tháp Hà Nội.** Dời một chồng đĩa sang cọc khác, mỗi lần một đĩa, không được đặt đĩa lớn lên đĩa nhỏ.
+
+Hãy tin rằng đã biết dời n - 1 đĩa. Vậy thì: dời n - 1 đĩa trên cùng sang cọc phụ, dời đĩa lớn nhất, rồi dời n - 1 đĩa kia lên trên nó. Ba dòng, và không cần nghĩ xem n - 1 đĩa được dời ra sao.
+
+<Sample file="recursion" region="hanoi" />
+
+</div>
+
+## Độ phức tạp
+
+| Hàm | Thời gian | Bộ nhớ của call stack |
+|---|---|---|
+| Tổng mảng | O(n): mỗi phần tử một lời gọi | O(n): n + 1 khung cùng chờ |
+| Fibonacci kiểu này | O(2ⁿ): cây lời gọi gần như gấp đôi mỗi tầng | O(n): chỉ một nhánh nằm trong stack |
+| Tháp Hà Nội | O(2ⁿ): đúng 2ⁿ - 1 lần dời | O(n), chưa kể danh sách kết quả |
+
+**Thời gian** là tổng số lời gọi trong cây. **Bộ nhớ** là độ sâu của cây, không phải số lời gọi. Đừng quên phần bộ nhớ này khi trả lời phỏng vấn.
+
+## Dấu hiệu nhận biết
+
+- Dữ liệu chứa chính nó: thư mục trong thư mục, cây con trong cây.
+- Đáp án của cả bài ghép được từ đáp án của phần nhỏ hơn.
+- Phải thử nhiều lựa chọn, và mỗi lựa chọn lại mở ra nhiều lựa chọn nữa.
+- Không biết trước cần bao nhiêu vòng lặp lồng nhau.
+
+**Trông giống mà không nên dùng:** đi qua một danh sách dài từ đầu tới cuối. Vòng lặp làm được y hệt với O(1) bộ nhớ, còn đệ quy thì mỗi phần tử một khung và có thể tràn stack.
+
+## Lỗi hay gặp
+
+### Nhảy qua trường hợp dừng
+
+Điều kiện dừng quá hẹp thì có đầu vào không bao giờ chạm tới nó. Hàm gọi mãi cho tới khi hết chỗ và ném `StackOverflowException`. Trong C#, **không** bắt được lỗi này bằng `try catch`: cả chương trình tắt luôn.
+
+<div class="pair">
+  <Sample file="recursion" region="base-wrong" label="Sai: tràn stack khi n lẻ" />
+  <Sample file="recursion" region="base-right" label="Sửa: dừng ở mọi giá trị nhỏ" />
+</div>
+
+### Gọi rồi bỏ kết quả
+
+Lời gọi con chỉ có ích khi bạn dùng thứ nó trả về, hoặc nó ghi kết quả vào chỗ dùng chung.
+
+<div class="pair">
+  <Sample file="recursion" region="drop-wrong" label="Sai: chỉ ra số đầu tiên" />
+  <Sample file="recursion" region="drop-right" label="Sửa: ghép kết quả lại" />
+</div>
+
+### Đệ quy quá sâu
+
+Stack mặc định khoảng 1 MB. Sâu khoảng 10.000 tới 100.000 tầng là bắt đầu rủi ro, tùy mỗi khung lớn cỡ nào. Trước khi viết, hãy ước lượng độ sâu xấu nhất, đừng chỉ nhìn ca đẹp.
+
+## Trong Unity
+
+`Hierarchy` là các `Transform` lồng nhau, nên duyệt mọi con cháu là bài đệ quy quen thuộc: xử lý transform này, rồi gọi lại chính hàm đó cho từng con trong `foreach (Transform child in transform)`. Tìm một xương theo tên trong bộ xương nhân vật cũng viết như vậy, vì `transform.Find` chỉ nhìn con trực tiếp.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Trong hình tổng mảng, phép cộng đầu tiên được thực hiện ở lời gọi nào?"
+  options={['Sum(0), lời gọi đầu tiên', 'Lời gọi ngay trên trường hợp dừng', 'Tất cả cùng lúc']}
+  answer={1}
+>
+  Phép cộng nằm sau lời gọi con nên phải chờ. Trường hợp dừng trả về 0 trước, rồi lời gọi ngay bên dưới nó trong stack mới cộng.
+</Quiz>
+
+<Quiz
+  question="Fib(4) có 9 lời gọi, nhưng call stack không bao giờ quá 4 khung. Vì sao?"
+  options={[
+    'Vì C# tự gộp các khung giống nhau',
+    'Vì nhánh trái xong và gỡ xuống rồi mới gọi nhánh phải',
+    'Vì các lời gọi bằng nhau chỉ tính một lần',
+  ]}
+  answer={1}
+>
+  Lúc nào stack cũng chỉ chứa đường đi từ gốc tới lời gọi hiện tại. Độ dài đường đó là độ sâu của cây.
+</Quiz>
+
+<Quiz
+  question="Viết hàm đệ quy, nên nghĩ gì về lời gọi con?"
+  options={[
+    'Chạy tay từng tầng tới khi hiểu hết',
+    'Tránh dùng kết quả của nó cho an toàn',
+    'Tin nó trả về đúng cho phần nhỏ hơn, rồi lo phần ghép',
+  ]}
+  answer={2}
+>
+  Chạy tay từng tầng rất nhanh rối. Kiểm tra trường hợp dừng, kiểm tra bước ghép, phần giữa tự đúng.
+</Quiz>
