@@ -1,0 +1,116 @@
+---
+description: Khi thứ tự có ý nghĩa, mỗi chỗ trống lại xét mọi phần tử chưa dùng. Đánh dấu rồi bỏ đánh dấu cho đúng.
+---
+
+## Vấn đề
+
+Xếp An, Bình, Chi vào ba ghế. An ngồi ghế 1 và An ngồi ghế 3 là hai cách khác nhau. Vòng `for` từ `start` ở bài trước không còn hợp: nó cấm quay lại người đứng trước, mà ở đây ghế thứ hai hoàn toàn có thể dành cho người đầu danh sách.
+
+Ta cần luật khác: ai cũng được xét, **trừ** người đã có ghế.
+
+## Hình dung
+
+Mỗi tầng điền một chỗ. Món đã dùng thì mờ đi, lùi lại thì sáng lên.
+
+<Viz name="permutations" />
+
+## Cơ chế
+
+**Mỗi tầng là một chỗ trống.** Các nhánh là mọi phần tử **chưa dùng**. Chỗ đầu có n lựa chọn, chỗ sau có n - 1, rồi n - 2, ...
+
+**Đếm số lá.** n × (n - 1) × ... × 1, viết là **n!** (đọc là n giai thừa).
+
+**Nhớ ai đã dùng.** Dùng mảng `bool[] used`. Hỏi `used[i]` là O(1). Nếu hỏi bằng `path.Contains(x)` thì mỗi lần phải dò cả `path`, và sai khi hai phần tử có cùng giá trị.
+
+**Chọn thì đổi hai thứ, nên bỏ chọn cũng phải trả hai thứ:**
+
+| Chọn | Bỏ chọn |
+|---|---|
+| `used[i] = true` | `used[i] = false` |
+| thêm vào cuối hàng | gỡ phần tử cuối |
+
+Bất cứ thứ gì đổi khi đi xuống đều phải đổi lại khi đi lên. Viết xong khối "chọn" thì viết ngay khối "bỏ chọn" bên dưới, rồi mới điền lời gọi đệ quy vào giữa.
+
+**Đánh dấu rồi bỏ đánh dấu cũng dùng được trên lưới.** Khi đi trên lưới ô và mỗi ô chỉ được giẫm một lần trong **một đường đi**, ta đánh dấu ô lúc bước vào, và bỏ đánh dấu lúc lùi ra. Đường khác vẫn được đi qua ô đó.
+
+**Kiểm tra sớm.** Có điều kiện cấm thì kiểm tra ngay lúc định chọn. Đừng xếp xong hết rồi mới xem có hợp lệ không: một lựa chọn sai ở ghế thứ hai kéo theo cả một nhánh lớn phía sau.
+
+## Code C#
+
+**Xếp ghế, có hai người không được ngồi cạnh nhau.** Hai dòng `continue` là hai lý do để bỏ qua: đã có ghế, hoặc bị cấm ngồi đây.
+
+<Viz name="permutations-seats" code />
+
+Vòng `for` luôn chạy từ 0. Đó là khác biệt duy nhất về hình dáng so với tổ hợp, và nó đến từ câu hỏi "thứ tự có ý nghĩa không?".
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Liệt kê mọi thứ tự | O(n × n!) | O(n) cho `used`, hàng và call stack |
+
+| n | n! |
+|---|---|
+| 5 | 120 |
+| 8 | 40.320 |
+| 10 | 3.628.800 |
+| 12 | 479.001.600 |
+
+n! tăng nhanh hơn 2ⁿ rất nhiều. n = 10 còn chạy được, n = 13 thì gần như không.
+
+## Dấu hiệu nhận biết
+
+- "Mọi thứ tự", "mọi cách sắp xếp", "xếp vào các vị trí".
+- Đổi chỗ hai phần tử thì ra kết quả mới.
+- n rất nhỏ, thường không quá 10.
+
+**Trông giống mà không cần liệt kê:** tìm cách xếp **tốt nhất** trong n = 1000 người. Không thể thử hết. Phải tìm một quy tắc sắp xếp, hoặc quy hoạch động.
+
+## Lỗi hay gặp
+
+### Chỉ bỏ chọn một nửa
+
+Gỡ người khỏi ghế mà quên bỏ đánh dấu thì họ bị coi là bận mãi mãi. Chương trình chạy êm, nhưng thiếu gần hết kết quả.
+
+<div class="pair">
+  <Sample file="permutations" region="used-wrong" label="Sai: ABC chỉ ra một cách" />
+  <Sample file="permutations" region="used-right" label="Sửa: trả lại cả hai thứ" />
+</div>
+
+### Đánh dấu theo giá trị thay vì vị trí
+
+Với dữ liệu có hai chữ A, đánh dấu "A đã dùng" thì chữ A thứ hai cũng bị cấm. Mảng `used` phải theo **chỉ số**.
+
+### Lấy nhầm khuôn
+
+Dùng `start` cho bài hoán vị thì chỉ ra những dãy tăng dần. Bỏ `start` ở bài tổ hợp thì mỗi nhóm bị lặp nhiều lần. Trước khi viết, tự hỏi: AB và BA là một hay hai kết quả?
+
+## Tự kiểm tra
+
+<Quiz
+  question="Xếp 4 người, hai ghế đầu đã có người. Nút này có mấy nhánh, và bên dưới nó có mấy lá?"
+  options={['2 nhánh, 2 lá', '4 nhánh, 4 lá', '2 nhánh, 4 lá']}
+  answer={0}
+>
+  Còn 2 người chưa có ghế nên có 2 nhánh. Mỗi nhánh chỉ còn một người cho ghế cuối, nên tổng là 2 × 1 = 2 lá.
+</Quiz>
+
+<Quiz
+  question="Vì sao mảng used không cần truyền qua tham số thành bản sao cho mỗi nhánh?"
+  options={[
+    'Vì mỗi nhánh trả nó về như cũ trước khi nhánh khác bắt đầu',
+    'Vì bool không chiếm bộ nhớ',
+    'Vì C# tự sao chép mảng khi gọi hàm',
+  ]}
+  answer={0}
+>
+  Các nhánh chạy lần lượt, không chạy cùng lúc. Miễn là ai cũng trả lại nguyên trạng, một mảng chung là đủ.
+</Quiz>
+
+<Quiz
+  question="Phát hiện hàng ghế không hợp lệ ngay ở ghế thứ hai trong 10 ghế. Bỏ qua được khoảng bao nhiêu lá?"
+  options={['8', '80', '40.320']}
+  answer={2}
+>
+  Còn 8 ghế trống thì bên dưới có 8! = 40.320 cách xếp. Kiểm tra càng sớm thì cắt được càng nhiều.
+</Quiz>
