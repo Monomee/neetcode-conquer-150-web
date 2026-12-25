@@ -1,0 +1,137 @@
+---
+description: Gốc, lá, độ sâu, độ cao, và cách đọc một cây mà đề cho dưới dạng mảng như [1, 2, 3, null, 4].
+---
+
+## Vấn đề
+
+Đề bài viết: `root = [1, 2, 3, null, 4]`. Nhìn như mảng, nhưng hàm của bạn lại nhận một `TreeNode`. Cây này trông ra sao? Số 4 là con của ai?
+
+Không vẽ được cây từ dòng đó thì không chạy tay được ví dụ nào. Bài này dạy từ vựng và cách đọc, để các bài sau chỉ còn phải nghĩ về thuật toán.
+
+## Hình dung
+
+Gõ một mảng và xem cây hiện ra. Bấm vào từng nút để xem độ sâu, độ cao, và phần cây nằm dưới nó.
+
+<Viz name="binary-tree-basics" />
+
+## Cơ chế
+
+**Cây nhị phân** gồm các nút, mỗi nút có nhiều nhất hai con: con trái và con phải. Không có vòng, và mỗi nút chỉ có một cha.
+
+**Từ vựng cần nhớ:**
+
+- **Gốc** (root): nút trên cùng, không có cha.
+- **Lá** (leaf): nút không có con nào.
+- **Cây con** (subtree): một nút cùng mọi thứ bên dưới nó. Cây con cũng là một cây, nên đệ quy rất hợp với cây.
+- **Độ sâu** của một nút: số cạnh đi từ gốc xuống nó. Gốc có độ sâu 0.
+- **Độ cao** của một nút: số cạnh đi từ nó xuống lá xa nhất. Lá có độ cao 0.
+
+Có đề đếm theo **nút** thay vì theo cạnh, và khi đó mọi con số lớn hơn 1. Hãy nhìn ví dụ của đề để biết họ đếm kiểu nào.
+
+**Đọc dạng mảng.** Viết từng tầng, từ trên xuống, từ trái sang. `null` nghĩa là chỗ đó không có con. Với `[1, 2, 3, null, 4]`:
+
+1. Số 1 là gốc.
+2. Hai số kế, 2 và 3, là con trái và con phải của 1.
+3. Hai giá trị kế, `null` và 4, là hai con của 2. Vậy 4 là con **phải** của 2.
+4. Hết mảng, nên 3 không có con.
+
+Nút `null` không có con, nên không chiếm chỗ cho con của nó ở tầng sau.
+
+**Hình dáng của cây:**
+
+- **Đầy:** mọi tầng đều kín. Mỗi tầng gấp đôi tầng trên, nên n nút chỉ cao khoảng log n.
+- **Cân bằng:** hai bên của mỗi nút cao gần bằng nhau. Độ cao vẫn cỡ log n.
+- **Lệch:** mỗi nút chỉ có một con. Thực chất là một danh sách liên kết, cao n - 1.
+
+## Code C#
+
+<div class="pair">
+
+**Lớp nút.** Đề về cây hầu như luôn cho sẵn lớp này. Cây rỗng là `null`, không phải một nút trống.
+
+<Sample file="binary-tree-basics" region="node" />
+
+</div>
+
+**Đếm số lá.** Lá trả về 1. Nút khác thì cộng kết quả của hai con. Đúng khuôn đệ quy ở bài trước: trường hợp dừng, rồi tin vào lời gọi con.
+
+<Viz name="binary-tree-basics-leaves" code />
+
+<div class="pair">
+
+**Tổng các lá trái.** Một nút không tự biết mình là con trái hay con phải. Chỉ cha nó biết. Vậy cha phải **nói xuống** cho con, qua tham số `isLeft`.
+
+<Sample file="binary-tree-basics" region="left-leaves" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ của call stack |
+|---|---|---|
+| Đếm lá, tổng lá trái | O(n): ghé mỗi nút một lần | O(h), với h là độ cao |
+| Cây cân bằng | O(n) | O(log n) |
+| Cây lệch | O(n) | O(n): sâu bằng số nút |
+
+Khi nói về bộ nhớ của đệ quy trên cây, hãy nói O(h), rồi giải thích h bằng bao nhiêu trong hai trường hợp.
+
+## Dấu hiệu nhận biết
+
+- Đề cho `TreeNode root`.
+- Dữ liệu có quan hệ cha con, và mỗi phần tử chỉ có một cha.
+- Câu hỏi của cả cây trả lời được khi biết câu trả lời của hai cây con.
+- Cần biết độ cao: gần như chắc chắn liên quan tới bộ nhớ hoặc tốc độ.
+
+**Trông giống mà không phải cây:** sơ đồ mà một nút có hai cha, hoặc đi một lúc lại quay về chỗ cũ. Đó là đồ thị, và phải nhớ những nút đã đi qua.
+
+## Lỗi hay gặp
+
+### Quên hỏi null trước
+
+Nút chỉ có một con thì con kia là `null`. Gọi đệ quy vào đó mà không kiểm tra là ném `NullReferenceException`. Dòng đầu tiên của hàm đệ quy trên cây gần như luôn là câu hỏi về `null`.
+
+<div class="pair">
+  <Sample file="binary-tree-basics" region="null-wrong" label="Sai: hỏng khi thiếu một con" />
+  <Sample file="binary-tree-basics" region="null-right" label="Sửa: hỏi null đầu tiên" />
+</div>
+
+### Nhầm nút thiếu một con là lá
+
+<div class="pair">
+  <Sample file="binary-tree-basics" region="half-wrong" label="Sai: dùng ||" />
+  <Sample file="binary-tree-basics" region="half-right" label="Sửa: dùng &&" />
+</div>
+
+### Tưởng cây luôn cân bằng
+
+Nói "đệ quy trên cây tốn O(log n) bộ nhớ" là thiếu. Không ai hứa cây trong đề cân bằng. Hãy thử code với cây lệch hẳn một bên trước khi nộp.
+
+## Trong Unity
+
+`Hierarchy` của scene là một cây, chỉ khác là mỗi `Transform` có thể có nhiều con. Độ sâu cũng có ý nghĩa thật: di chuyển một transform thì vị trí của mọi con cháu phải tính lại, nên đừng lồng vật di chuyển liên tục dưới một cây quá lớn.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Trong cây [5, 3, 8, null, 4, 7], số 7 là con của nút nào?"
+  options={['Nút 3', 'Nút 8', 'Nút 4']}
+  answer={1}
+>
+  Hai giá trị sau 8 là hai con của 3: `null` và 4. Giá trị kế tiếp, 7, là con trái của 8.
+</Quiz>
+
+<Quiz
+  question="Cây đầy có 4 tầng thì có bao nhiêu nút?"
+  options={['8', '15', '16']}
+  answer={1}
+>
+  Các tầng có 1, 2, 4, 8 nút, cộng lại là 15. Riêng tầng cuối đã nhiều hơn tất cả các tầng trên cộng lại.
+</Quiz>
+
+<Quiz
+  question="Một nút có độ cao 0. Điều gì chắc chắn đúng?"
+  options={['Nó là gốc', 'Nó là lá', 'Nó có đúng một con']}
+  answer={1}
+>
+  Độ cao 0 nghĩa là không đi xuống được nữa. Độ **sâu** 0 mới là gốc.
+</Quiz>
