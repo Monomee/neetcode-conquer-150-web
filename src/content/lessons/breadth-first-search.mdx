@@ -1,0 +1,121 @@
+---
+description: Duyệt cây theo từng tầng bằng hàng đợi, và vì sao cách này gặp thứ gần gốc nhất trước tiên.
+---
+
+## Vấn đề
+
+Tìm lá gần gốc nhất. DFS có thể lao xuống một nhánh sâu 1000 tầng, trong khi lá cần tìm nằm ngay tầng hai ở nhánh bên kia.
+
+Ta muốn xem hết những nút ở gần rồi mới tới những nút ở xa. Tức là đi **theo tầng**, từ trên xuống. Call stack không giúp được việc này, vì nó luôn lao xuống sâu. Cần một cấu trúc khác để nhớ.
+
+## Hình dung
+
+Khung bao trong hàng đợi là các nút của tầng đang xét. Các nút nằm ngoài khung là con của chúng, thuộc tầng sau.
+
+<Viz name="breadth-first-search" />
+
+## Cơ chế
+
+**BFS** (breadth-first search, duyệt theo chiều rộng) dùng một **queue** (hàng đợi): vào trước thì ra trước.
+
+1. Cho gốc vào hàng đợi.
+2. Lấy nút ở đầu ra xử lý, rồi cho các con của nó vào **cuối**.
+3. Lặp lại tới khi hàng đợi rỗng.
+
+**Vì sao đi đúng theo tầng?** Con luôn vào sau mọi nút cùng tầng với cha nó, vì những nút đó đã ở trong hàng đợi từ trước. Vậy tầng 2 ra hết rồi tầng 3 mới bắt đầu ra.
+
+**Chốt số nút của tầng.** Muốn làm gì đó theo từng tầng, phải biết tầng kết thúc ở đâu. Có một thời điểm hàng đợi chứa **đúng một tầng**: ngay trước khi lấy nút đầu tiên của tầng đó. Ghi lại `size = queue.Count` lúc này, rồi lấy ra đúng `size` nút. Các con thêm vào trong lúc đó không bị lẫn, vì đã đếm trước.
+
+**Gặp trước nghĩa là gần nhất.** Mọi nút ở độ sâu d ra khỏi hàng đợi trước mọi nút ở độ sâu d + 1. Nên khi gặp thứ cần tìm lần đầu tiên, chắc chắn không có cái nào gần hơn. Bạn dừng được ngay.
+
+**DFS hay BFS?**
+
+| | DFS | BFS |
+|---|---|---|
+| Nhớ bằng | Stack, thường là call stack | Queue |
+| Đi | Hết một nhánh | Hết một tầng |
+| Bộ nhớ tốn khi | Cây sâu | Cây rộng |
+| Hợp với | Đường đi, cây con | Theo tầng, gần nhất |
+
+## Code C#
+
+**Độ sâu nhỏ nhất:** số nút trên đường từ gốc tới lá gần nhất. Gặp lá đầu tiên là trả về luôn.
+
+<Viz name="breadth-first-search-min" code />
+
+Vòng `while (true)` ở đây an toàn: cây có gốc thì chắc chắn có ít nhất một lá, nên thế nào cũng có lúc `return`.
+
+<div class="pair">
+
+**Trung bình mỗi tầng.** Đây là khuôn đầy đủ của BFS theo tầng. Vòng `while` đi qua từng tầng, vòng `for` bên trong đi qua từng nút của tầng đó.
+
+Những bài hỏi về tầng thường chỉ khác nhau ở chỗ làm gì với mỗi nút và làm gì khi xong một tầng.
+
+<Sample file="breadth-first-search" region="averages" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Duyệt cả cây theo tầng | O(n): mỗi nút vào và ra hàng đợi một lần | O(w): w là số nút của tầng rộng nhất |
+| Độ sâu nhỏ nhất | O(n) xấu nhất, thường dừng sớm | O(w) |
+
+Cây đầy có tầng cuối chứa khoảng một nửa số nút, nên w cỡ n / 2. Cây lệch thì ngược lại: mỗi tầng một nút, BFS chỉ tốn O(1) bộ nhớ.
+
+## Dấu hiệu nhận biết
+
+- Đề nói "từng tầng", "cùng tầng", "mỗi độ sâu".
+- Tìm thứ **gần** gốc nhất, hoặc số bước **ít nhất**.
+- Cần nối hoặc so sánh các nút cạnh nhau trên cùng một tầng.
+
+**Trông giống mà không hợp:** hỏi về cả đường đi từ gốc tới lá, ví dụ tổng các số trên đường. BFS không giữ sẵn đường đi như call stack của DFS, bạn phải tự cất thêm thông tin cho mỗi nút.
+
+## Lỗi hay gặp
+
+### Đọc queue.Count trong điều kiện của vòng for
+
+`Count` thay đổi mỗi lần lấy ra và thêm vào. Vòng lặp sẽ dừng ở chỗ không ngờ, và lẫn nút của tầng này sang tầng kia. Phải chốt vào một biến **trước** vòng `for`.
+
+<div class="pair">
+  <Sample file="breadth-first-search" region="size-wrong" label="Sai: lẫn hai tầng vào nhau" />
+  <Sample file="breadth-first-search" region="size-right" label="Sửa: chốt size trước" />
+</div>
+
+### Cho null vào hàng đợi
+
+Cho cả `null` vào thì lúc lấy ra phải kiểm tra, và số nút của tầng cũng bị đếm dư. Kiểm tra trước khi thêm là gọn nhất. Nhớ cả gốc: cây rỗng thì không được cho `null` vào.
+
+### Chia số nguyên
+
+<div class="pair">
+  <Sample file="breadth-first-search" region="divide-wrong" label="Sai: 7 / 2 ra 3" />
+  <Sample file="breadth-first-search" region="divide-right" label="Sửa: ra 3,5" />
+</div>
+
+## Tự kiểm tra
+
+<Quiz
+  question="Hàng đợi đang có 4 nút của tầng 3. Đã lấy ra 1 nút, nút đó có 2 con. Hàng đợi có gì?"
+  options={['5 nút, tất cả ở tầng 3', '3 nút tầng 3 rồi 2 nút tầng 4', '2 nút tầng 4 rồi 3 nút tầng 3']}
+  answer={1}
+>
+  Con vào cuối hàng, sau mọi nút còn lại của tầng 3. Vì vậy hai tầng không bao giờ xen kẽ nhau.
+</Quiz>
+
+<Quiz
+  question="Cây đầy, 1 triệu nút. DFS hay BFS tốn ít bộ nhớ hơn?"
+  options={['DFS', 'BFS', 'Như nhau']}
+  answer={0}
+>
+  Cây đầy chỉ cao khoảng 20 tầng, nên DFS giữ khoảng 20 khung. BFS phải giữ cả tầng cuối, chừng nửa triệu nút.
+</Quiz>
+
+<Quiz
+  question="Nếu thay hàng đợi bằng stack, giữ nguyên phần còn lại, thì cách duyệt thành gì?"
+  options={['Vẫn đi theo tầng', 'Đi hết một nhánh rồi mới sang nhánh khác', 'Đi theo tầng từ dưới lên']}
+  answer={1}
+>
+  Con vừa thêm vào sẽ ra ngay lập tức, nên ta lao xuống sâu. Chỉ đổi cấu trúc dữ liệu là BFS thành DFS.
+</Quiz>

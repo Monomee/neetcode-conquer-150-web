@@ -1,4 +1,4 @@
-import { InputError, readInt } from './input';
+import { InputError, readInt, readInts } from './input';
 import type { GraphEdge, GraphNode, GraphRow, Mark, Values } from './types';
 
 export type Tree = { key: string; val: number; left: Tree | null; right: Tree | null };
@@ -76,4 +76,23 @@ export function treeRow(root: Tree | null, { id, label, mark, badge, edge, colum
     round: true,
     arrows: false,
   };
+}
+
+/** Chèn vào cây tìm kiếm. Số đã có thì không làm gì. */
+export function insertBst(root: Tree | null, val: number, key: string): Tree {
+  if (!root) return { key, val, left: null, right: null };
+  if (val < root.val) root.left = insertBst(root.left, val, key);
+  if (val > root.val) root.right = insertBst(root.right, val, key);
+  return root;
+}
+
+/** Dựng cây tìm kiếm bằng cách chèn lần lượt từng số. */
+export function readBst(values: Values, field: string): Tree | null {
+  const nums = readInts(values, field, MAX_NODES);
+  const twice = nums.find((x, i) => nums.indexOf(x) !== i);
+  if (twice !== undefined) throw new InputError(field, `Số ${twice} có hai lần. Cây ở đây không chứa số trùng.`);
+  let root: Tree | null = null;
+  for (const x of nums) root = insertBst(root, x, `node${x}`);
+  if (levels(root) > MAX_LEVELS) throw new InputError(field, `Thứ tự chèn này làm cây sâu quá ${MAX_LEVELS} tầng. Hãy đảo vài số.`);
+  return root;
 }
