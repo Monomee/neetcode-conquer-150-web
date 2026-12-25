@@ -51,7 +51,9 @@ function frames(values: Values): Frame[] {
     push(
       line === 'flat'
         ? `${a} rồi ${b}: bằng nhau, không lên cũng không xuống. Bắt đầu lại.`
-        : `${a} ${line === 'up' ? 'lên' : 'xuống'} ${b}: nối vào đoạn vừa đi ${line === 'up' ? 'xuống' : 'lên'}, dài ${Math.max(up, down)}. Chiều kia về 1.`,
+        : Math.max(up, down) === 2
+          ? `${a} ${line === 'up' ? 'lên' : 'xuống'} ${b}: ngay trước không có bước đi ${line === 'up' ? 'xuống' : 'lên'} nào để nối, nên đoạn mới chỉ gồm hai số này.`
+          : `${a} ${line === 'up' ? 'lên' : 'xuống'} ${b}: nối vào đoạn vừa đi ${line === 'up' ? 'xuống' : 'lên'}, dài ${Math.max(up, down)}. Chiều kia về 1.`,
       line,
       i,
     );

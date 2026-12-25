@@ -14,4 +14,8 @@ test('đoạn dao động', () => {
   expect(run('9, 4, 7, 2, 5, 5')).toBe(5);
   expect(run('4, 8, 12')).toBe(2);
   expect(run('3, 3')).toBe(1);
+  // cùng chiều với bước trước thì không được nói là nối tiếp
+  const notes = turbulent.frames({ nums: '2, 6, 9, 3' }).map(({ note }) => note);
+  expect(notes[2]).toContain('đoạn mới');
+  expect(notes[3]).toContain('nối vào đoạn vừa đi lên');
 });
