@@ -1,0 +1,126 @@
+---
+description: Tách chữ số, nhớ sang hàng kế, tránh tràn số, và mẹo gấp đôi biến hàng tỷ bước thành vài chục bước.
+---
+
+## Vấn đề
+
+Nhiều bài không cần cấu trúc dữ liệu nào, chỉ cần thao tác trên con số. Nhưng máy tính không làm toán trên giấy như ta: số có giới hạn, phép chia bỏ phần lẻ, và làm một tỷ phép cộng thì quá lâu.
+
+Bài này gom những mẹo nhỏ đó lại. Mỗi mẹo chỉ vài dòng, nhưng thiếu nó thì hoặc sai, hoặc chậm.
+
+## Hình dung
+
+Lấy từng chữ số ra khỏi một con số, không cần đổi sang chuỗi.
+
+<Viz name="number-math" />
+
+## Cơ chế
+
+**Tách chữ số.** `n % 10` là chữ số cuối. `n / 10` bỏ chữ số cuối đi. Lặp lại tới khi còn 0. Chữ số ra theo thứ tự **ngược**: hàng đơn vị trước.
+
+**Số nằm trong mảng.** Số quá dài thì không vừa kiểu nào, nên đề cho mỗi chữ số một ô. Khi đó làm toán như ở tiểu học: đi từ hàng đơn vị, ở mỗi cột **viết** `tổng % 10` và **nhớ** `tổng / 10` sang cột kế. Đừng quên lần nhớ cuối cùng: 99 + 1 có ba chữ số.
+
+**Tràn số** (overflow). `int` chứa tới khoảng 2,1 tỷ. Vượt qua thì C# không báo lỗi, mà quay vòng sang số âm. Cách an toàn: tính bằng `long`, rồi so với giới hạn trước khi ép về `int`.
+
+**Gấp đôi.** Muốn tính 7 × 13 chỉ bằng phép cộng. Cộng 7 mười ba lần thì chậm. Nhưng 13 = 8 + 4 + 1, nên 7 × 13 = 7×8 + 7×4 + 7×1. Các số 7, 14, 28, 56 có được bằng cách gấp đôi liên tiếp. Số bước chỉ còn cỡ log của 13.
+
+**Bình phương dần** là cùng ý đó, thay cộng bằng nhân. Muốn nhân một số với chính nó 13 lần, ta không cần đi từng lần: mỗi lần **bình phương** thì số mũ gấp đôi. Số mũ một tỷ chỉ cần khoảng 30 lần bình phương.
+
+**Ước chung lớn nhất** (ƯCLN, tiếng Anh là GCD) theo Euclid. Thay cặp (a, b) bằng (b, a % b) tới khi b = 0. Đúng vì số nào chia hết cả a và b thì cũng chia hết phần dư. Mỗi hai bước, số lớn giảm ít nhất một nửa, nên rất nhanh.
+
+## Code C#
+
+**Nhân bằng cách gấp đôi rồi cộng.** Mỗi bit 1 của `b` là một lần cộng.
+
+<Viz name="number-math-multiply" code />
+
+<div class="pair">
+
+**Đếm chữ số.** Dùng `do while`, không phải `while`, vì số 0 vẫn có một chữ số. Đổi sang `long` trước khi lấy trị tuyệt đối, vì `Math.Abs(int.MinValue)` ném lỗi.
+
+<Sample file="number-math" region="count-digits" />
+
+</div>
+
+<div class="pair">
+
+**ƯCLN.** Cả thuật toán là một dòng. Nếu a < b thì bước đầu tiên tự đổi chỗ hai số.
+
+<Sample file="number-math" region="gcd" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Tách mọi chữ số của n | O(log n): số chữ số | O(1) |
+| Nhân bằng gấp đôi | O(log b) | O(1) |
+| Bình phương dần | O(log số mũ) | O(1) |
+| ƯCLN theo Euclid | O(log(min(a, b))) | O(1) |
+
+Để ý chữ log ở khắp nơi. Cứ chia bài toán cho 2 hoặc cho 10 ở mỗi bước là ra log.
+
+## Dấu hiệu nhận biết
+
+- Đề nói về từng chữ số, đảo số, hoặc tổng chữ số.
+- Số được cho dưới dạng mảng hoặc chuỗi vì quá dài.
+- Phải lặp một phép tính rất nhiều lần, và gộp hai nửa lại được: nghĩ tới gấp đôi.
+- Đề nhắc "32-bit", "không dùng long": đang hỏi về tràn số.
+
+**Trông giống mà không cần mẹo:** đếm chữ số của một `int`. Nhiều nhất 10 vòng lặp, viết sao cũng nhanh. Lo cho đúng với số 0 và số âm là đủ.
+
+## Lỗi hay gặp
+
+### Đổi dấu int.MinValue
+
+`int` có một số âm nhiều hơn số dương. `-2147483648` không có số đối, nên đổi dấu xong nó vẫn âm.
+
+<div class="pair">
+  <Sample file="number-math" region="negate-wrong" label="Sai: vẫn là số âm" />
+  <Sample file="number-math" region="negate-right" label="Sửa: đổi sang long trước" />
+</div>
+
+### Kiểm tra tràn sau khi đã tràn
+
+Một số `int` thì lúc nào cũng nhỏ hơn hoặc bằng `int.MaxValue`, nên câu hỏi đó vô nghĩa. Phải tính bằng kiểu lớn hơn.
+
+<div class="pair">
+  <Sample file="number-math" region="overflow-wrong" label="Sai: luôn trả về true" />
+  <Sample file="number-math" region="overflow-right" label="Sửa: tính bằng long" />
+</div>
+
+### Phần dư của số âm
+
+Trong C#, `-7 % 10` là **-7**, không phải 3. Dấu của kết quả theo số bị chia. Hay gặp nhất khi quay vòng một chỉ số về phía trước.
+
+<div class="pair">
+  <Sample file="number-math" region="wrap-wrong" label="Sai: ra -1" />
+  <Sample file="number-math" region="wrap-right" label="Sửa: luôn từ 0 trở lên" />
+</div>
+
+## Tự kiểm tra
+
+<Quiz
+  question="n = 5274. Sau hai lần n = n / 10, n % 10 bằng bao nhiêu?"
+  options={['7', '2', '5']}
+  answer={1}
+>
+  5274 thành 527, rồi thành 52. Chữ số cuối của 52 là 2, tức chữ số hàng trăm của số ban đầu.
+</Quiz>
+
+<Quiz
+  question="Tính lũy thừa với số mũ 1000 bằng bình phương dần cần khoảng bao nhiêu phép nhân?"
+  options={['Khoảng 20 trở lại', 'Khoảng 500', '999']}
+  answer={0}
+>
+  1000 cần 10 bit. Mỗi bit một lần bình phương, và nhiều nhất thêm một lần nhân vào kết quả.
+</Quiz>
+
+<Quiz
+  question="Danh sách vũ khí có 5 món, đang ở món 0 và bấm lùi. Chỉ số nào đúng?"
+  options={['(0 - 1) % 5', '(0 - 1 + 5) % 5', 'Math.Abs(0 - 1) % 5']}
+  answer={1}
+>
+  Cộng 5 trước để số bị chia không âm: 4 % 5 = 4, món cuối cùng. Cách đầu ra -1, cách cuối ra 1.
+</Quiz>
