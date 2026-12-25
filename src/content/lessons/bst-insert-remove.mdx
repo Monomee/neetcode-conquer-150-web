@@ -1,0 +1,126 @@
+---
+description: Cây giữ mọi số theo thứ tự, nên mỗi lần so sánh bỏ được cả một nhánh. Cách tìm, chèn, và xóa cả khi nút có hai con.
+---
+
+## Vấn đề
+
+Mảng đã sắp xếp cho phép tìm nhị phân trong O(log n). Nhưng chèn một số vào giữa thì phải dời mọi số phía sau: O(n). Danh sách liên kết chèn nhanh, nhưng lại không tìm nhị phân được.
+
+Có cách nào vừa giữ được thứ tự để tìm nhanh, vừa chèn và xóa không phải dời cả dãy?
+
+## Hình dung
+
+Gõ một số. Có sẵn thì hình tìm ra nó, chưa có thì hình chỉ chỗ để chèn. Để ý mỗi lần so sánh có bao nhiêu nút bị gạch đi.
+
+<Viz name="bst-insert-remove" />
+
+## Cơ chế
+
+**Cây tìm kiếm nhị phân** (binary search tree, viết tắt BST) có một luật ở **mọi** nút:
+
+> Mọi số trong cả cây con trái đều nhỏ hơn nút. Mọi số trong cả cây con phải đều lớn hơn nút.
+
+**Tìm.** So với nút hiện tại rồi rẽ trái hoặc phải. Nhánh kia bị bỏ hẳn. Giống tìm nhị phân, chỉ khác là "điểm giữa" có sẵn trong cây.
+
+**Chèn.** Làm y như tìm. Rơi vào chỗ trống ở đâu thì đó là chỗ của số mới. Số mới luôn thành **lá**, không phải dời ai.
+
+**Xóa** có ba trường hợp:
+
+1. **Lá:** gỡ ra.
+2. **Một con:** nhấc con đó lên thế chỗ.
+3. **Hai con:** không gỡ thẳng được. Lấy số **nhỏ nhất bên phải** chép vào chỗ này, rồi xóa số đó ở bên dưới.
+
+**Vì sao là số nhỏ nhất bên phải?** Nó nằm bên phải nên lớn hơn mọi số bên trái. Nó nhỏ nhất bên phải nên nhỏ hơn mọi số còn lại ở đó. Đặt nó vào thì luật vẫn đúng. Và vì là nhỏ nhất, nó không có con trái, nên xóa nó luôn rơi vào trường hợp 1 hoặc 2. Số lớn nhất bên trái cũng dùng được, với lý do đối xứng.
+
+**Duyệt giữa cho ra dãy tăng.** Đi trái, rồi cha, rồi phải, nghĩa là nhỏ trước, lớn sau, ở mọi nút. Vì vậy đọc các nút trên hình từ trái sang phải luôn được một dãy đã sắp xếp.
+
+## Code C#
+
+**Xóa.** Hàm trả về gốc **mới** của cây con, và cha gắn lại vào đúng nhánh. Nhờ vậy xóa cả gốc cũng không cần xử lý riêng.
+
+<Viz name="bst-insert-remove-delete" code />
+
+<div class="pair">
+
+**Chèn.** Cùng một mẹo: mỗi tầng trả về cây con sau khi sửa. Ở chỗ trống thì cây con mới chính là nút vừa tạo.
+
+<Sample file="bst-insert-remove" region="insert" />
+
+</div>
+
+<div class="pair">
+
+**Tìm.** Không cần đệ quy, vì chỉ đi xuống một đường và không phải quay lại. Vòng lặp chỉ tốn O(1) bộ nhớ.
+
+<Sample file="bst-insert-remove" region="search" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Tìm | O(h) | O(1) nếu dùng vòng lặp |
+| Chèn, xóa | O(h): đi xuống một đường | O(h) call stack, vì viết đệ quy |
+| Đọc ra dãy tăng dần | O(n) | O(h) |
+
+h là độ cao. Chèn theo thứ tự ngẫu nhiên thì h cỡ log n. Chèn một dãy **đã sắp xếp** thì mỗi số đều sang phải, cây thành đường thẳng, và mọi việc chậm lại thành O(n). Bài kế tiếp nói cách tránh.
+
+## Dấu hiệu nhận biết
+
+- Đề nói thẳng "binary search tree". Hãy dùng luật thứ tự, đừng coi nó như cây thường.
+- Cần vừa giữ thứ tự vừa thêm bớt liên tục.
+- Cần số kế tiếp, số ngay trước, hoặc các số trong một khoảng.
+
+**Trông giống mà không dùng được:** đề chỉ nói "binary tree". Không có luật thứ tự thì không được bỏ nhánh nào cả, phải ghé hết.
+
+## Lỗi hay gặp
+
+### Tưởng chỉ cần so nút với hai con
+
+Luật nói về **cả cây con**, không phải hai con trực tiếp. Lấy gốc 5, con phải 8, và 8 có con trái là 3. Cặp nào cha con cũng đúng: 8 lớn hơn 5, 3 nhỏ hơn 8. Nhưng 3 nằm bên phải của 5, nên đây **không** phải BST, và tìm 3 từ gốc sẽ rẽ trái rồi không thấy.
+
+Mỗi nút không chỉ bị cha ràng buộc. Nó bị ràng buộc bởi **mọi** tổ tiên phía trên.
+
+### Quên nối kết quả vào cha
+
+Gọi đệ quy mà không gán lại thì nút mới được tạo ra rồi biến mất. Cây không đổi, và không có lỗi nào hiện ra.
+
+<div class="pair">
+  <Sample file="bst-insert-remove" region="lost-wrong" label="Sai: cây không có thêm nút nào" />
+  <Sample file="bst-insert-remove" region="lost-right" label="Sửa: gán lại nhánh vừa đi" />
+</div>
+
+### Chép số lên rồi quên xóa bên dưới
+
+Ở trường hợp hai con, chép xong thì cây có hai số giống nhau. Phải gọi xóa số đó trong nhánh **phải**, không phải trong cả cây, vì trong cả cây thì gặp ngay bản vừa chép lên.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Chèn lần lượt 1, 2, 3, 4, 5 vào cây rỗng. Tìm số 5 cần mấy lần so sánh?"
+  options={['3', '5', '1']}
+  answer={1}
+>
+  Số nào cũng lớn hơn mọi số trước nên luôn đi sang phải. Cây thành đường thẳng và tìm kiếm phải đi qua cả 5 nút.
+</Quiz>
+
+<Quiz
+  question="Số nhỏ nhất của một BST nằm ở đâu?"
+  options={['Ở lá sâu nhất', 'Đi trái từ gốc tới khi không còn con trái', 'Luôn là con trái của gốc']}
+  answer={1}
+>
+  Còn con trái thì còn số nhỏ hơn. Nút cuối cùng trên đường đó có thể vẫn có con phải, nên không nhất thiết là lá.
+</Quiz>
+
+<Quiz
+  question="Xóa nút có hai con bằng cách chép số nhỏ nhất bên phải lên. Vì sao bước xóa thứ hai chắc chắn dễ?"
+  options={[
+    'Vì số đó không có con trái',
+    'Vì số đó luôn là lá',
+    'Vì số đó luôn nằm ngay dưới nút cần xóa',
+  ]}
+  answer={0}
+>
+  Nếu nó có con trái thì con đó còn nhỏ hơn, mâu thuẫn. Nó vẫn có thể có con phải, nên là trường hợp lá hoặc một con.
+</Quiz>
