@@ -1,0 +1,134 @@
+---
+description: Hai cách chia để trị nổi tiếng nhất, merge sort và quick sort, cùng bước phân hoạch dùng được cho nhiều bài khác.
+---
+
+## Vấn đề
+
+`Array.Sort` có sẵn, và khi làm bài bạn cứ dùng nó. Vậy học bên trong làm gì?
+
+Vì hai ý tưởng bên trong dùng lại rất nhiều. **Ghép hai dãy đã sắp xếp** và **phân hoạch quanh một số** là lời giải của cả loạt bài không hề nhắc tới chữ "sắp xếp".
+
+## Hình dung
+
+Cùng một dữ liệu, hai cách làm. So số lần so sánh ở cuối, rồi thử ca chia lệch.
+
+<Viz name="sorting" />
+
+## Cơ chế
+
+**Chia để trị** (divide and conquer): chia bài toán thành phần nhỏ, giải từng phần, rồi ghép lại. Hai cách khác nhau ở chỗ việc nặng nằm ở đâu.
+
+**Merge sort: chia dễ, ghép khó.** Cắt đôi mảng, sắp xếp từng nửa, rồi ghép hai nửa đã sắp. Khi ghép, số nhỏ nhất còn lại chắc chắn nằm ở **đầu** một trong hai nửa, nên mỗi bước chỉ so hai số.
+
+**Quick sort: chia khó, ghép dễ.** Chọn một số làm **pivot** (chốt). **Phân hoạch**: dồn số nhỏ hơn sang trái, số còn lại sang phải. Lúc này pivot đã đứng đúng chỗ cuối cùng của nó. Làm tiếp với hai bên, và không cần ghép gì cả.
+
+**Pivot quyết định tốc độ.** Pivot ở giữa thì chia đôi, khoảng log n tầng. Pivot luôn là số nhỏ nhất hoặc lớn nhất thì mỗi lượt chỉ bớt được một số, thành O(n²). Chọn **ngẫu nhiên** thì không dữ liệu nào cố tình làm chậm được bạn.
+
+**Quickselect: chỉ đi một bên.** Sau một lần phân hoạch, pivot đứng ở vị trí p, và đó là vị trí cuối cùng của nó. Nếu bạn chỉ quan tâm tới **một** vị trí trong dãy đã sắp, hãy so vị trí đó với p. Nó nằm bên nào thì chỉ đi tiếp bên đó, bỏ hẳn bên kia. Công việc giảm dần: n, rồi khoảng n/2, n/4, ... cộng lại là O(n) trung bình.
+
+**Ổn định** (stable) nghĩa là hai phần tử bằng nhau giữ nguyên thứ tự ban đầu. Merge sort ổn định, nếu khi bằng nhau thì lấy bên trái trước. Quick sort và heap sort thì không.
+
+**Vì sao không nhanh hơn O(n log n)?** Có n! cách xếp n số. Mỗi lần so sánh chỉ trả lời có hoặc không, nên nhiều nhất loại được một nửa số cách. Phải chia đôi n! tới khi còn 1, và số lần đó cỡ n log n. Muốn nhanh hơn thì phải biết thêm điều gì đó về dữ liệu, ví dụ chỉ có ba giá trị khác nhau.
+
+## Code C#
+
+**Ba màu.** Mảng chỉ có 0, 1, 2. Phân hoạch thành ba vùng trong một lượt: 0 dồn về đầu, 2 dồn về cuối, 1 tự nằm giữa.
+
+<Viz name="sorting-colors" code />
+
+<div class="pair">
+
+**Merge sort.** Hai dòng đệ quy chia mảng, vòng `for` ghép lại. `nums[..mid]` tạo ra mảng mới chứa nửa trái.
+
+<Sample file="sorting" region="merge-sort" />
+
+</div>
+
+<div class="pair">
+
+**Quick sort.** `p` là ranh giới: mọi ô trước `p` đều nhỏ hơn pivot. Gặp số nhỏ hơn thì đưa nó về ranh giới và đẩy ranh giới lên.
+
+Cuối cùng đặt pivot vào đúng ranh giới. Toàn bộ diễn ra trong mảng gốc.
+
+<Sample file="sorting" region="quick-sort" />
+
+</div>
+
+## Độ phức tạp
+
+| Cách | Trung bình | Xấu nhất | Bộ nhớ phụ | Ổn định |
+|---|---|---|---|---|
+| Merge sort | O(n log n) | O(n log n) | O(n) | Có |
+| Quick sort | O(n log n) | O(n²) | O(log n) call stack | Không |
+| Heap sort | O(n log n) | O(n log n) | O(1) | Không |
+| Quickselect | O(n) | O(n²) | O(1) nếu dùng vòng lặp | |
+| Ba màu | O(n) | O(n) | O(1) | Không |
+
+Quick sort xấu nhất có thể sâu O(n) trong call stack. `Array.Sort` của C# tự đổi sang heap sort khi thấy quá sâu, nên luôn là O(n log n).
+
+## Dấu hiệu nhận biết
+
+- Sắp xếp xong thì bài dễ hẳn: các số bằng nhau nằm cạnh nhau, hai con trỏ dùng được.
+- Có hai dãy đã sắp và cần gộp: dùng bước ghép.
+- Cần chia mảng thành nhóm theo một điều kiện, tại chỗ: dùng phân hoạch.
+- Chỉ hỏi về một vị trí trong thứ tự: nghĩ tới heap hoặc quickselect.
+
+**Trông giống mà không được sắp xếp:** đề cần vị trí ban đầu, hoặc hỏi về đoạn con liên tiếp. Sắp xếp làm mất thông tin đó. Muốn giữ thì sắp cặp (giá trị, vị trí).
+
+## Lỗi hay gặp
+
+### Tưởng Array.Sort ổn định
+
+`Array.Sort` và `List.Sort` **không** ổn định. `OrderBy` của LINQ thì có. Với vài phần tử thì `Array.Sort` thường vẫn cho kết quả trông như ổn định, nên lỗi chỉ lộ ra khi dữ liệu lớn.
+
+<div class="pair">
+  <Sample file="sorting" region="stable-wrong" label="Sai: bằng điểm thì thứ tự lộn xộn" />
+  <Sample file="sorting" region="stable-right" label="Sửa: OrderBy giữ thứ tự cũ" />
+</div>
+
+### Bước qua số vừa đổi tới
+
+Khi phân hoạch ba vùng, số đổi về từ cuối mảng chưa ai xét. Tăng `i` lúc này là bỏ sót nó.
+
+<div class="pair">
+  <Sample file="sorting" region="skip-wrong" label="Sai: 1, 2, 0 thành 1, 0, 2" />
+  <Sample file="sorting" region="skip-right" label="Sửa: chỉ lùi high" />
+</div>
+
+### Luôn chọn pivot ở đầu hoặc cuối
+
+Với mảng **đã sắp sẵn**, pivot đó luôn là số nhỏ nhất hoặc lớn nhất, và quick sort chậm thành O(n²). Mà mảng gần như đã sắp lại rất hay gặp. Hãy chọn ngẫu nhiên.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Sau một lần phân hoạch, pivot đứng ở ô 4. Điều gì chắc chắn đúng?"
+  options={[
+    'Bên trái và bên phải pivot đều đã sắp xếp',
+    'Trong mảng đã sắp xếp, ô 4 chính là pivot',
+    'Pivot là số nằm giữa về giá trị',
+  ]}
+  answer={1}
+>
+  Có đúng 4 số đứng trước nó và mọi số sau không nhỏ hơn nó. Hai bên thì vẫn lộn xộn.
+</Quiz>
+
+<Quiz
+  question="Sắp danh sách người chơi theo tên, rồi sắp tiếp theo điểm. Muốn người bằng điểm vẫn theo tên, cần gì?"
+  options={['Lần sắp thứ hai phải ổn định', 'Lần sắp thứ nhất phải ổn định', 'Dùng quick sort cho nhanh']}
+  answer={0}
+>
+  Thứ tự theo tên có từ lần đầu. Lần hai phải giữ nó cho những người bằng điểm. Hoặc gọn hơn: `OrderBy` rồi `ThenBy`.
+</Quiz>
+
+<Quiz
+  question="Sắp xếp 1 triệu số, biết mỗi số chỉ từ 0 tới 100. Nhanh hơn O(n log n) được không?"
+  options={[
+    'Không, đã chứng minh là không thể',
+    'Được, đếm mỗi giá trị xuất hiện mấy lần rồi ghi lại',
+    'Chỉ được khi mảng gần như đã sắp',
+  ]}
+  answer={1}
+>
+  Giới hạn n log n chỉ áp dụng khi sắp bằng cách **so sánh**. Ở đây ta biết trước phạm vi nên đếm được, tốn O(n).
+</Quiz>
