@@ -26,8 +26,7 @@ public class KnapsackUnboundedTests
     [Fact]
     public void Cong_vao_so_lon_nhat_thi_tran()
     {
-        Assert.True(KnapsackUnboundedMistakes.InfiniteWrong([2], 3) < 0);
-        Assert.Equal(4, KnapsackUnboundedMistakes.InfiniteRight([2], 3)); // lớn hơn n: không ghép được
-        Assert.Equal(2, KnapsackUnboundedMistakes.InfiniteRight([1, 3, 5], 6));
+        Assert.Equal(int.MinValue, KnapsackUnboundedMistakes.InfiniteWrong(2));
+        Assert.Equal(2, KnapsackUnboundedMistakes.InfiniteRight(2, 6));
     }
 }

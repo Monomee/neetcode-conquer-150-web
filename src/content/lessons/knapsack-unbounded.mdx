@@ -69,13 +69,13 @@ Chú ý: n ở đây là **độ lớn** của con số, không phải số ph�
 - Có một tổng phải đạt tới, và một bộ các số để ghép.
 - Hỏi ít món nhất, giá trị cao nhất, hoặc số cách ghép.
 
-**Trông giống mà không cần DP:** chỉ được bán khúc có giá trên mỗi mét cao nhất, và cắt khúc lẻ tùy ý. Khi chia nhỏ được thì tham lam là đủ. Khúc nguyên thì không.
+**Trông giống mà không cần DP:** thanh cắt dài ngắn tùy ý, và tiền tính theo mét. Lúc đó cứ bán hết theo loại có giá mỗi mét cao nhất, tham lam là đủ. Khúc phải dài đúng số nguyên thì không làm vậy được, vì phần thừa có thể không bán được giá.
 
 ## Lỗi hay gặp
 
 ### Cộng 1 vào int.MaxValue
 
-Muốn đánh dấu "chưa ghép được" bằng một số thật lớn. Nhưng `int.MaxValue + 1` tràn thành số âm, và số âm thì luôn thắng trong `Math.Min`.
+Muốn đánh dấu "chưa ghép được" bằng một số thật lớn. Nhưng `int.MaxValue + 1` tràn thành số âm, và số âm thì luôn thắng trong `Math.Min`. Dưới đây `best` là đáp án đang có.
 
 <div class="pair">
   <Sample file="knapsack-unbounded" region="infinite-wrong" label="Sai: ra hơn âm 2 tỷ" />

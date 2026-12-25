@@ -35,30 +35,24 @@ public static class KnapsackUnbounded
 
 public static class KnapsackUnboundedMistakes
 {
-    public static int InfiniteWrong(int[] weights, int n)
+    // best là đáp án đang có, so với việc thêm một món vào ô chưa ghép được
+    public static int InfiniteWrong(int best)
     {
         #region infinite-wrong
-        var dp = new int[n + 1];
-        Array.Fill(dp, int.MaxValue);
-        dp[0] = 0;
-        foreach (int w in weights)
-            for (int c = w; c <= n; c++)
-                // int.MaxValue + 1 thành số âm rất nhỏ
-                dp[c] = Math.Min(dp[c], dp[c - w] + 1);
+        // ô chưa ghép được mang số lớn nhất của int
+        int infinite = int.MaxValue;
+        // thêm một món: tràn thành số âm, luôn thắng
+        return Math.Min(best, infinite + 1);
         #endregion
-        return dp[n];
     }
 
-    public static int InfiniteRight(int[] weights, int n)
+    public static int InfiniteRight(int best, int n)
     {
         #region infinite-right
-        var dp = new int[n + 1];
-        Array.Fill(dp, n + 1); // đủ lớn, cộng 1 vẫn an toàn
-        dp[0] = 0;
-        foreach (int w in weights)
-            for (int c = w; c <= n; c++)
-                dp[c] = Math.Min(dp[c], dp[c - w] + 1);
+        // lớn hơn mọi đáp án thật là đủ
+        int infinite = n + 1;
+        // thêm một món: vẫn lớn, không bao giờ thắng
+        return Math.Min(best, infinite + 1);
         #endregion
-        return dp[n];
     }
 }
