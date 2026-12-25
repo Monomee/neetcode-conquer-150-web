@@ -7,6 +7,7 @@ import { graphNodes } from './views/graph';
 import { gridNodes } from './views/grid';
 import { hashNodes } from './views/hash';
 import { lineNodes } from './views/line';
+import { spanNodes } from './views/spans';
 import { stackNodes } from './views/stack';
 
 /** Một phần tử SVG đã có tọa độ. Có `w` và `h` thì là một ô, không thì chỉ là chữ. */
@@ -52,6 +53,8 @@ function nodesOf(row: ViewState['rows'][number], width: number, cell: number): B
       return gridNodes(row, width);
     case 'line':
       return lineNodes(row, width);
+    case 'spans':
+      return spanNodes(row, width);
     case 'stack':
       return stackNodes(row, width);
   }

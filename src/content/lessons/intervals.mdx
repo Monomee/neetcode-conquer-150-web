@@ -1,0 +1,132 @@
+---
+description: Hai đoạn có giao nhau không chỉ cần hai phép so sánh. Xếp đúng thứ tự rồi quét một lượt là trả lời được phần lớn câu hỏi về lịch.
+---
+
+## Vấn đề
+
+Cuộc họp từ 9 giờ tới 11 giờ, cuộc khác từ 10 giờ tới 12 giờ. Có trùng nhau không? Nhìn là biết. Nhưng viết thành điều kiện thì nhiều người bắt đầu liệt kê: chồng bên trái, chồng bên phải, nằm trong, bao ngoài... rồi sót một ca.
+
+Có cách viết ngắn hơn nhiều, và không sót ca nào.
+
+## Hình dung
+
+Kéo trên làn b để vẽ lại đoạn b. Để ý hai điều kiện: khi nào cả hai cùng đúng?
+
+<Viz name="intervals" />
+
+## Cơ chế
+
+**Đoạn** (interval) là một cặp đầu và cuối: `[start, end]`.
+
+**Nghĩ ngược cho dễ.** Khi nào hai đoạn **không** giao? Chỉ có hai trường hợp: a hết rồi b mới bắt đầu, hoặc b hết rồi a mới bắt đầu. Phủ định cả hai thì ra điều kiện giao nhau:
+
+`a.start < b.end` **và** `b.start < a.end`
+
+Mỗi bên bắt đầu trước khi bên kia kết thúc. Bốn kiểu chồng nhau đều nằm gọn trong đó.
+
+**Phần giao** là từ **đầu lớn hơn** tới **cuối nhỏ hơn**. Nếu đầu lại không nhỏ hơn cuối thì không có phần giao.
+
+**Chạm mép có tính không?** Họp 9 tới 10 và 10 tới 11 thì không trùng. Nhưng hai đoạn thẳng [1, 3] và [3, 5] có chung điểm 3. Đề nào cũng phải làm rõ chỗ này: dùng `<` hay `<=`.
+
+**Xếp theo gì?** Dữ liệu về đoạn gần như luôn phải xếp trước. Xếp theo đầu nào tùy câu hỏi:
+
+- **Theo đầu:** khi xét tới một đoạn, mọi đoạn bắt đầu sớm hơn đã qua rồi. Hợp với việc gom các đoạn dính nhau, tìm khoảng trống.
+- **Theo cuối:** đoạn kết thúc sớm nhất để lại nhiều chỗ nhất cho phần sau. Hợp với việc chọn nhiều đoạn nhất mà không đụng nhau.
+
+**Quét sự kiện.** Khi hỏi "lúc này có mấy đoạn đang mở?", hãy quên các đoạn đi và chỉ nhìn các **mốc**. Mỗi đoạn có hai mốc: mở thì cộng một, đóng thì trừ một. Vạch quét đi từ trái sang phải, và chỉ dừng lại ở các mốc.
+
+<Viz name="intervals-sweep" />
+
+Khi một đoạn đóng đúng lúc đoạn khác mở, xử lý mốc đóng trước nếu chạm mép không tính là giao. Thử ca nối đuôi nhau để thấy.
+
+## Code C#
+
+**Giao của hai lịch rảnh.** Mỗi lịch đã xếp sẵn và không tự chồng nhau. Hai con trỏ, mỗi bước bỏ đi đoạn **hết trước**, vì nó không thể giao với đoạn nào nữa của bên kia.
+
+<Viz name="intervals-intersect" code />
+
+<div class="pair">
+
+**Điều kiện giao nhau.** Nên viết thành một hàm có tên. Đọc `Overlap(a, b)` dễ hơn nhiều so với đọc lại hai phép so sánh.
+
+<Sample file="intervals" region="overlap" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Hai đoạn có giao không | O(1) | O(1) |
+| Xếp n đoạn | O(n log n) | O(log n) |
+| Quét một lượt sau khi xếp | O(n) | O(1), chưa kể kết quả |
+| Giao của hai lịch đã xếp | O(n + m) | O(1), chưa kể kết quả |
+| So mọi cặp | O(n²) | O(1) |
+
+Phần xếp luôn là phần đắt nhất. Đề cho sẵn thứ tự thì cả bài là O(n).
+
+## Dấu hiệu nhận biết
+
+- Dữ liệu là các cặp `[start, end]`: cuộc họp, đặt phòng, khoảng giá trị.
+- "Trùng lịch", "gộp lại", "cùng lúc nhiều nhất", "khoảng trống".
+- Hỏi về một thời điểm: lúc đó có bao nhiêu thứ đang xảy ra.
+
+**Trông giống mà không phải:** "đoạn con liên tiếp của mảng". Ở đó đoạn do bạn tự chọn, không phải đề cho sẵn, nên thường là cửa sổ trượt hoặc cộng dồn.
+
+## Lỗi hay gặp
+
+### Liệt kê thiếu trường hợp
+
+<div class="pair">
+  <Sample file="intervals" region="overlap-wrong" label="Sai: [3, 8] với [1, 5] ra không giao" />
+  <Sample file="intervals" region="overlap-right" label="Sửa: đối xứng giữa a và b" />
+</div>
+
+Mẹo kiểm tra: đổi chỗ a và b thì kết quả phải y như cũ. Điều kiện sai thường không qua được phép thử này.
+
+### Xếp bằng phép trừ
+
+`x[0] - y[0]` trông gọn, nhưng tràn số khi một bên rất lớn và một bên âm.
+
+<div class="pair">
+  <Sample file="intervals" region="sort-wrong" label="Sai: đôi khi xếp ngược" />
+  <Sample file="intervals" region="sort-right" label="Sửa: CompareTo không tràn" />
+</div>
+
+### Chỉ so với đoạn ngay trước
+
+Đã xếp theo đầu, nhưng đoạn trước đó nữa có thể rất dài và vẫn còn mở. Khi gom, hãy nhớ **cuối xa nhất** đã gặp, đừng chỉ nhìn cuối của đoạn liền trước.
+
+## Trong Unity
+
+Nhân vật uống ba bình thuốc, mỗi bình tăng tốc trong vài giây và chồng thời gian lên nhau. Muốn biết lúc này có mấy hiệu ứng đang bật thì đếm mốc mở và mốc đóng, đúng như vạch quét. Hiệu ứng cùng loại không cộng dồn thì chỉ cần nhớ thời điểm hết muộn nhất.
+
+## Tự kiểm tra
+
+<Quiz
+  question="a = [2, 6], b = [6, 9]. Với điều kiện dùng dấu <, chúng có giao không?"
+  options={['Có', 'Không', 'Tùy thứ tự a và b']}
+  answer={1}
+>
+  `b.start < a.end` là `6 < 6`, sai. Muốn chạm mép cũng tính thì đổi thành `<=`.
+</Quiz>
+
+<Quiz
+  question="Khi giao hai lịch, vì sao bỏ đoạn kết thúc trước mà không bỏ đoạn bắt đầu trước?"
+  options={[
+    'Vì đoạn kết thúc sau còn có thể giao với đoạn kế của lịch kia',
+    'Vì đoạn kết thúc trước luôn ngắn hơn',
+    'Vì bỏ đoạn nào cũng được',
+  ]}
+  answer={0}
+>
+  Đoạn hết trước thì mọi đoạn sau của lịch kia đều bắt đầu muộn hơn lúc nó hết. Đoạn kia thì vẫn còn hy vọng.
+</Quiz>
+
+<Quiz
+  question="Các mốc của ba đoạn, theo thứ tự: mở, mở, đóng, mở, đóng, đóng. Nhiều nhất có mấy đoạn mở cùng lúc?"
+  options={['1', '2', '3']}
+  answer={1}
+>
+  Số đếm lần lượt là 1, 2, 1, 2, 1, 0. Lớn nhất là 2.
+</Quiz>

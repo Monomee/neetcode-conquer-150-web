@@ -44,6 +44,17 @@ export type BarsRow = {
   label: string;
   bars: (Moving & { value: number })[];
   arrows: { from: number; to: number }[];
+  scale?: { min: number; max: number }; // có số âm thì cho biết trước hai đầu, cột âm treo xuống dưới vạch 0
+};
+/** Các đoạn trên trục thời gian từ 0 tới `max`. `at` là vạch quét. Làn `drag` kéo được, mỗi đơn vị một ô. */
+export type SpansRow = {
+  kind: 'spans';
+  id: string;
+  label: string;
+  max: number;
+  lanes: { name: string; bars: (Cell & { start: number; end: number })[] }[];
+  at?: number;
+  drag?: number;
 };
 /** Lưới hàng và cột, `cells[r][c]`. null là ô trống. Không đặt tên thì hàng và cột ghi 0, 1, 2... */
 export type GridRow = {
@@ -94,7 +105,7 @@ export type GraphRow = {
   arrows?: boolean;
 };
 export type ViewState = {
-  rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow | BarsRow | GridRow | LineRow | GraphRow)[];
+  rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow | BarsRow | GridRow | LineRow | GraphRow | SpansRow)[];
 };
 
 export type Frame = {
