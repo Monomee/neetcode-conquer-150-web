@@ -1,0 +1,106 @@
+---
+description: Hai con trỏ đi với tốc độ khác nhau trên cùng một danh sách, để tìm điểm giữa hoặc lộ ra một vòng.
+---
+
+## Vấn đề
+
+Bạn cần nút ở giữa một danh sách liên kết. Danh sách không cho biết độ dài, cũng không nhảy tới giữa được. Cách thẳng thừng là đi một lượt để đếm, rồi đi lại nửa lượt nữa.
+
+Còn một chuyện đáng lo hơn: nếu nút cuối lỡ trỏ ngược về một nút phía trước, thì đi theo `next` sẽ không bao giờ tới `null`. Vòng lặp đếm chạy mãi. Làm sao biết danh sách có bị như vậy không mà không phải nhớ hết các nút đã qua?
+
+## Hình dung
+
+Con chậm đi 1 nút mỗi bước, con nhanh đi 2 nút. Bật vòng, tắt vòng, và để ý khoảng cách giữa hai con khi cả hai đã ở trong vòng.
+
+<Viz name="fast-slow-pointers" />
+
+## Cơ chế
+
+**Tìm điểm giữa.** Con nhanh luôn đi được quãng đường gấp đôi con chậm. Khi con nhanh tới cuối, con chậm vừa đi đúng nửa đường. Không cần biết độ dài, không cần đi lại lần hai.
+
+**Có vòng thì chắc chắn gặp nhau.** Khi cả hai đã ở trong vòng, hãy nhìn từ phía con nhanh: nó đang đuổi theo con chậm, và mỗi bước rút ngắn đúng 2 - 1 = 1 nút. Khoảng cách đi 3, 2, 1, 0. Vì giảm từng nút một nên không thể nhảy qua đầu nhau. Khoảng cách về 0 là gặp.
+
+**Không có vòng thì không bao giờ gặp lại.** Con nhanh luôn ở phía trước và sẽ tới `null`.
+
+**Vì sao không chậm.** Con chậm chưa đi hết một vòng thì đã bị đuổi kịp, nên tổng số bước vẫn là O(n). Bộ nhớ chỉ là hai biến, thay vì một `HashSet` chứa mọi nút đã qua.
+
+**Giữ khoảng cách cố định.** Một biến thể khác: hai con trỏ đi **cùng tốc độ**, nhưng một con xuất phát trước vài nút. Khoảng cách giữa chúng không đổi suốt đường đi. Khi con đi trước tới cuối, con đi sau đứng ở một chỗ cách cuối đúng bấy nhiêu nút.
+
+## Code C#
+
+Tìm nút giữa danh sách. Danh sách rỗng thì trả về `null`, không cần viết riêng.
+
+<Viz name="fast-slow-pointers-middle" code />
+
+Điều kiện dừng gồm hai phần vì `fast` bước hai nút một lần. Số nút lẻ thì nó dừng ở nút cuối, tức `fast.next` là `null`. Số nút chẵn thì nó rơi ra ngoài, tức chính `fast` là `null`.
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Tìm nút giữa | O(n): fast đi hết danh sách một lần | O(1): hai con trỏ |
+| Đếm rồi đi lại | O(n): tổng cộng một lượt rưỡi | O(1) |
+| Nhớ các nút đã qua bằng `HashSet` | O(n) | O(n): xấu nhất cất mọi nút |
+
+## Dấu hiệu nhận biết
+
+- Cần điểm giữa, hoặc nút cách cuối một đoạn, mà không biết trước độ dài.
+- Dãy được sinh ra bằng cách đi từ thứ này sang thứ kế, và có thể quay lại chỗ cũ.
+- Đề đòi O(1) bộ nhớ, trong khi cách tự nhiên là nhớ mọi thứ đã gặp.
+- Phải đi qua danh sách đúng một lượt.
+
+**Trông giống mà không cần:** tìm phần tử giữa của mảng. Đã có `Length` và lấy được phần tử bất kỳ, chỉ việc đọc `nums[nums.Length / 2]`.
+
+## Lỗi hay gặp
+
+### Kiểm tra null sai thứ tự
+
+`&&` xét vế trái trước, sai là dừng. Hỏi `fast.next` khi `fast` đã là `null` sẽ ném `NullReferenceException`. Lỗi này chỉ lộ ra khi số nút chẵn.
+
+<div class="pair">
+  <Sample file="fast-slow-pointers" region="check-wrong" label="Sai: hỏi fast.next trước" />
+  <Sample file="fast-slow-pointers" region="check-right" label="Sửa: chắc chắn fast tồn tại đã" />
+</div>
+
+### Không để ý mình cần nút giữa nào
+
+Số nút chẵn thì có hai nút giữa. Cho `fast` xuất phát sớm một nút là đổi từ nút thứ hai sang nút thứ nhất. Nếu sắp cắt đôi danh sách, bạn thường cần nút thứ nhất, để còn cắt mũi tên của nó.
+
+<div class="pair">
+  <Sample file="fast-slow-pointers" region="start-second" label="Dừng ở nút giữa thứ hai" />
+  <Sample file="fast-slow-pointers" region="start-first" label="Dừng ở nút giữa thứ nhất" />
+</div>
+
+### So giá trị thay vì so nút
+
+Hai nút khác nhau vẫn có thể chứa cùng một số. Muốn biết hai con trỏ có đứng cùng chỗ không, hãy so chính hai biến nút, đừng so `val`.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Trong vòng, con nhanh đang ở sau con chậm 4 nút. Bao nhiêu bước nữa thì gặp?"
+  options={['2 bước', '4 bước', '8 bước']}
+  answer={1}
+>
+  Con nhanh tiến 2, nhưng con chậm cũng chạy thêm 1, nên mỗi bước chỉ rút ngắn được 1 nút.
+</Quiz>
+
+<Quiz
+  question="Vì sao con nhanh đi 2 nút mà không thể nhảy qua đầu con chậm khi đang đuổi trong vòng?"
+  options={[
+    'Vì vòng luôn có số nút chẵn',
+    'Vì khoảng cách giảm đúng 1 mỗi bước, nên phải đi qua 0',
+    'Vì con chậm đứng lại chờ',
+  ]}
+  answer={1}
+>
+  Từ khoảng cách 1, bước kế tiếp là 0, tức gặp nhau. Không có cách nào đi từ 1 sang số âm.
+</Quiz>
+
+<Quiz
+  question="Danh sách có 6 nút. slow và fast cùng xuất phát ở nút đầu. slow dừng ở nút thứ mấy, đếm từ 1?"
+  options={['Nút thứ 3', 'Nút thứ 4', 'Nút thứ 6']}
+  answer={1}
+>
+  fast bước 3 lần thì ra tới null, slow cũng bước 3 lần từ nút thứ 1, nên tới nút thứ 4. Đó là nút giữa thứ hai.
+</Quiz>
