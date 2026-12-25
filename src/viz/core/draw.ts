@@ -22,7 +22,7 @@ function create(svg: SVGSVGElement, { kind, w, row, d }: Node): SVGGElement {
   return g;
 }
 
-function fill(g: SVGGElement, { w, h, text = '', mark, pulse, d }: Node) {
+function fill(g: SVGGElement, { w, h, text = '', mark, pulse, d, round }: Node) {
   if (mark) g.dataset.mark = mark;
   else delete g.dataset.mark;
   if (d !== undefined) return g.firstElementChild!.setAttribute('d', d);
@@ -34,6 +34,7 @@ function fill(g: SVGGElement, { w, h, text = '', mark, pulse, d }: Node) {
   const rect = g.querySelector('rect')!;
   rect.setAttribute('width', String(w));
   rect.setAttribute('height', String(h));
+  rect.setAttribute('rx', String(round ? h / 2 : 0));
   label.setAttribute('x', String(w / 2));
   label.setAttribute('y', String(h / 2));
   const fit = (w - 16) / (0.6 * text.length); // chữ đều nét rộng khoảng 0,6 cỡ chữ

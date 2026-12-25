@@ -1,0 +1,136 @@
+---
+description: Các nút nối nhau bằng mũi tên. Chèn và xóa chỉ là đổi một hai mũi tên, miễn là đổi đúng thứ tự.
+---
+
+## Vấn đề
+
+Chèn một số vào đầu mảng thì mọi số phía sau phải dời một ô, tốn O(n). Nếu chương trình chèn và xóa liên tục ở những chỗ đã biết trước, phần lớn thời gian là để dời dữ liệu.
+
+**Danh sách liên kết** không để các phần tử nằm sát nhau. Mỗi phần tử tự nhớ phần tử kế tiếp ở đâu. Chèn thêm thì không ai phải dời đi, chỉ có vài lời chỉ đường thay đổi.
+
+## Hình dung
+
+Mỗi bước dưới đây đổi nhiều nhất một mũi tên. Để ý thứ tự: mũi tên của nút mới được nối trước, mũi tên của nút cũ đổi sau.
+
+<Viz name="singly-linked-lists" />
+
+## Cơ chế
+
+**Nút** (node) gồm hai thứ: một giá trị và một mũi tên `next` trỏ tới nút kế. Nút cuối có `next` là `null`. Bạn chỉ cầm nút đầu, gọi là `head`, và đi theo mũi tên để tới các nút khác.
+
+**Không nhảy cóc được.** Muốn tới nút thứ 100 phải đi qua 99 nút trước nó. Đây là cái giá phải trả để chèn xóa rẻ.
+
+**Mọi thao tác là đổi mũi tên.**
+
+- **Chèn** nút mới sau `prev`: nút mới trỏ tới nút kế, rồi `prev` trỏ tới nút mới.
+- **Xóa** nút sau `prev`: cho `prev` trỏ vượt qua nó. Không ai trỏ tới thì C# tự dọn nút đó đi.
+
+Cả hai đều cần đứng ở nút **ngay trước** chỗ thay đổi, vì mũi tên cần sửa nằm trong nút đó.
+
+**Nút giả (dummy).** Nút đầu tiên không có ai đứng trước, nên chèn hay xóa ở đầu thường phải viết riêng. Đặt thêm một nút giả trước `head` thì nút nào cũng có nút đứng trước, và mọi trường hợp dùng chung một đoạn code. Cuối cùng trả về `dummy.next`.
+
+**Vẽ ra giấy trước khi code.** Vẽ ba ô, vẽ mũi tên, rồi chạy tay từng dòng. Mỗi dòng gán `next` là xóa một mũi tên cũ và vẽ một mũi tên mới. Trước khi xóa, hỏi: còn cách nào khác để tới phần phía sau không?
+
+## Code C#
+
+<div class="pair">
+
+**Nút và cách duyệt.** Các đề về danh sách liên kết thường cho sẵn lớp này, với tên trường viết thường. Duyệt là đi theo `next` cho tới `null`.
+
+<div>
+  <Sample file="singly-linked-lists" region="node" />
+  <Sample file="singly-linked-lists" region="walk" />
+</div>
+
+**Chèn vào vị trí k.** Đúng năm bước trong hình ở đầu bài. Nhờ `dummy`, k bằng 0 không phải trường hợp riêng.
+
+<Sample file="singly-linked-lists" region="insert" />
+
+</div>
+
+**Xóa mọi nút có giá trị cho trước.** Khi xóa xong, `cur` đứng yên, vì nút vừa thế chỗ cũng có thể cần xóa.
+
+<Viz name="singly-linked-lists-remove" code />
+
+## Độ phức tạp
+
+| Thao tác | Danh sách liên kết | Mảng hoặc `List` |
+|---|---|---|
+| Lấy phần tử thứ k | O(n): đi từng nút | O(1) |
+| Chèn hoặc xóa, đã đứng đúng chỗ | O(1): đổi một hai mũi tên | O(n): dời phần phía sau |
+| Chèn vào vị trí k, chưa đứng ở đó | O(n): phải đi tới | O(n) |
+| Xóa mọi nút có giá trị cho trước | O(n): đi một lượt | O(n) nếu dùng hai con trỏ |
+
+Bộ nhớ phụ của hai ví dụ trên là O(1). Mỗi nút tốn thêm chỗ cho mũi tên, và các nút nằm rải rác nên duyệt thực tế chậm hơn mảng.
+
+## Dấu hiệu nhận biết
+
+- Đề cho `ListNode head`.
+- Cần nối, tách, đan xen các dãy mà không chép dữ liệu.
+- Chèn và xóa nhiều ở chỗ đang đứng.
+- Kết quả có thể mất nút đầu: nghĩ ngay tới `dummy`.
+
+**Trông giống mà không dùng được:** cần lấy phần tử thứ k nhiều lần, hoặc tìm nhị phân. Danh sách liên kết phải đi từ đầu mỗi lần, nên hãy dùng mảng.
+
+## Lỗi hay gặp
+
+### Đổi mũi tên cũ trước
+
+Gán `prev.next` trước là mất địa chỉ của phần phía sau. Nút mới quay ra trỏ vào chính nó, và lần duyệt kế tiếp chạy mãi không dừng.
+
+<div class="pair">
+  <Sample file="singly-linked-lists" region="order-wrong" label="Sai: tạo ra vòng lặp" />
+  <Sample file="singly-linked-lists" region="order-right" label="Sửa: nối đuôi trước" />
+</div>
+
+### Cắt mũi tên rồi mới đi tiếp
+
+Nếu vòng lặp có sửa `cur.next`, hãy cất nút kế vào một biến **trước** khi sửa.
+
+<div class="pair">
+  <Sample file="singly-linked-lists" region="save-wrong" label="Sai: chỉ xử lý được một nút" />
+  <Sample file="singly-linked-lists" region="save-right" label="Sửa: lưu next trước" />
+</div>
+
+### Tưởng gán biến là chép nút
+
+`ListNode` là class, nên biến chỉ giữ mũi tên tới nút. Gán biến là thêm một mũi tên nữa tới cùng một nút.
+
+<div class="pair">
+  <Sample file="singly-linked-lists" region="copy-wrong" label="Sai: sửa luôn nút gốc" />
+  <Sample file="singly-linked-lists" region="copy-right" label="Sửa: tạo nút mới" />
+</div>
+
+## Tự kiểm tra
+
+<Quiz
+  question="Danh sách 1 → 2 → 3, biến cur đang ở nút 1. Chạy cur.next = cur.next.next. Danh sách thành gì?"
+  options={['2 → 3', '1 → 3', '1 → 2']}
+  answer={1}
+>
+  Nút 1 giờ trỏ thẳng tới nút 3. Nút 2 vẫn trỏ tới 3, nhưng không ai trỏ tới nó nên coi như đã bị xóa.
+</Quiz>
+
+<Quiz
+  question="Vì sao dùng dummy khi xóa nút?"
+  options={[
+    'Để danh sách dài hơn một nút cho dễ đếm',
+    'Để code chạy nhanh hơn',
+    'Để nút đầu cũng có nút đứng trước, khỏi viết riêng',
+  ]}
+  answer={2}
+>
+  Muốn xóa một nút phải sửa nút đứng trước nó. Nút đầu không có, nên ta tự thêm vào.
+</Quiz>
+
+<Quiz
+  question="Sau dòng cur = cur.next, danh sách thay đổi thế nào?"
+  options={[
+    'Không đổi gì, chỉ biến cur nhìn sang nút khác',
+    'Nút cũ bị xóa khỏi danh sách',
+    'Mũi tên của nút cũ trỏ sang chỗ khác',
+  ]}
+  answer={0}
+>
+  Gán cho biến `cur` chỉ dời chỗ đứng. Phải gán cho `cur.next` thì mũi tên trong danh sách mới đổi.
+</Quiz>

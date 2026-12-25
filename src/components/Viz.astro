@@ -427,7 +427,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
     transition: none;
   }
 
-  .viz g:is(.curve, .link, .arrow) path {
+  .viz g:is(.curve, .link, .arrow, .edge) path {
     fill: none;
     stroke: var(--text);
     stroke-width: 2.25;
@@ -443,7 +443,32 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
     stroke: var(--done);
   }
 
-  .viz g.curve[data-mark='wrong'] path {
+  .viz g.edge path {
+    stroke: var(--muted);
+    stroke-width: 1.75;
+    transition: d 0.45s ease;
+  }
+
+  .viz .still g.edge path {
+    transition: none;
+  }
+
+  .viz g.edge[data-mark='now'] path {
+    stroke: var(--now);
+    stroke-width: 3;
+  }
+
+  .viz g.edge[data-mark='held'] path {
+    stroke: var(--held);
+    stroke-width: 3;
+  }
+
+  .viz g.edge[data-mark='done'] path {
+    stroke: var(--done);
+    stroke-width: 3;
+  }
+
+  .viz g:is(.curve, .edge)[data-mark='wrong'] path {
     stroke: var(--wrong);
     stroke-dasharray: 6 4;
   }
@@ -538,7 +563,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .viz :is(g, g.window rect, g.segment rect) {
+    .viz :is(g, g.window rect, g.segment rect, g.edge path) {
       transition: none;
     }
 

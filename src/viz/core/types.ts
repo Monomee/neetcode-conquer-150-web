@@ -57,8 +57,26 @@ export type LineRow = {
   r: number;
   guess?: number;
 };
+/**
+ * Nút và mũi tên: danh sách liên kết, cây, đồ thị. `x`, `y` tính bằng ô.
+ * `note` là tên con trỏ ghi trên nút. `plain` là chỉ có chữ, như null.
+ */
+export type GraphNode = Cell & { x: number; y: number; note?: string; plain?: boolean };
+/** `shift` đẩy mũi tên lệch sang bên vài px, để vẽ hai chiều. `arc` là vòng xuống dưới bao nhiêu ô. */
+export type GraphEdge = { key: string; from: string; to: string; mark?: Mark; shift?: number; arc?: number };
+export type GraphRow = {
+  kind: 'graph';
+  id: string;
+  label: string;
+  columns: number;
+  rows: number;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  round?: boolean;
+  arrows?: boolean;
+};
 export type ViewState = {
-  rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow | BarsRow | GridRow | LineRow)[];
+  rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow | BarsRow | GridRow | LineRow | GraphRow)[];
 };
 
 export type Frame = {
