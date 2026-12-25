@@ -54,11 +54,11 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
         ? 'Khung minh họa'
         : 'Khung minh họa: phím mũi tên để lùi hoặc tới một bước, phím cách để chạy hoặc dừng'}
     >
-      <svg class:list={{ draggable: viz.kind === 'direct' }} aria-hidden="true"></svg>
+      <svg class:list={{ draggable: viz.kind === 'direct' && viz.range }} aria-hidden="true"></svg>
     </div>
     <noscript><p>Hình minh họa cần JavaScript để chạy.</p></noscript>
     {
-      viz.kind === 'direct' && (
+      viz.kind === 'direct' && viz.range && (
         <div class="edges">
           {[viz.range.start, viz.range.end].map((edge) => (
             <label>
@@ -69,6 +69,19 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
               <output />
             </label>
           ))}
+        </div>
+      )
+    }
+    {
+      viz.kind === 'direct' && viz.slider && (
+        <div class="edges">
+          <label class="single">
+            <span>
+              {viz.slider.label} <code>{viz.slider.id}</code>
+            </span>
+            <input type="range" min="0" max={viz.slider.stops.length - 1} data-slider />
+            <output />
+          </label>
         </div>
       )
     }
@@ -102,7 +115,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
       )
     }
     {
-      viz.kind !== 'actions' && (
+      viz.kind !== 'actions' && viz.inputs.length > 0 && (
         <form>
           <p class="error" id={`${id}-error`} data-error role="alert" />
           {viz.inputs.map(({ id: field, label, hint }) => (
@@ -173,6 +186,11 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
     min-height: 2.25rem;
     font-size: 0.875rem;
     text-align: left;
+  }
+
+  .viz .presets [aria-pressed='true'] {
+    border-color: var(--link);
+    box-shadow: inset 0 0 0 1px var(--link);
   }
 
   .viz button:disabled {
@@ -330,10 +348,14 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
     font-size: 0.9375rem;
   }
 
+  .viz .edges .single {
+    grid-template-columns: auto 1fr 4rem;
+  }
+
   @container panel (min-width: 38rem) {
     .viz .viewer {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 14rem;
+      grid-template: auto 1fr / minmax(0, 1fr) 14rem;
       column-gap: 1.75rem;
     }
 
@@ -343,6 +365,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
 
     .viz .edges {
       grid-column: 1;
+      align-self: start;
     }
 
     .viz .say {
@@ -391,6 +414,35 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
 
   .viz g:is(.token, .name, .pointer) text {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  .viz g.nameBefore text {
+    text-anchor: end;
+  }
+
+  .viz g:is(.nameBefore, .nameAfter) {
+    transition: none;
+  }
+
+  .viz g:is(.curve, .link) path {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2.25;
+    stroke-linejoin: round;
+  }
+
+  .viz g.link path {
+    stroke: var(--cell-line);
+    stroke-width: 1;
+  }
+
+  .viz g.curve[data-mark='wrong'] path {
+    stroke: var(--wrong);
+    stroke-dasharray: 6 4;
+  }
+
+  .viz g:is(.nameBefore, .nameAfter)[data-mark='wrong'] text {
+    fill: var(--wrong);
   }
 
   .viz g rect {

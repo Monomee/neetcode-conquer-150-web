@@ -1,7 +1,7 @@
 import { draw } from './draw';
 import { InputError } from './input';
 import { columnsOf, layout } from './layout';
-import type { Frame, Values, Viz } from './types';
+import type { DirectViz, Frame, Values, Viz } from './types';
 
 const loaders = import.meta.glob<Viz>(['../*.ts', '!../*.test.ts'], { import: 'default' });
 
@@ -60,7 +60,16 @@ class LessonViz extends HTMLElement {
       this.go(Number((target as HTMLInputElement).value)),
     );
 
-    if (this.viz.kind === 'direct') return this.listenRange(this.viz.range);
+    if (this.viz.kind === 'direct') {
+      const { range, slider } = this.viz;
+      if (range) this.listenRange(range);
+      if (slider) {
+        this.find<HTMLInputElement>('[data-slider]').addEventListener('input', ({ target }) =>
+          this.use({ [slider.id]: String(slider.stops[Number((target as HTMLInputElement).value)]) }),
+        );
+      }
+      return;
+    }
     this.find('.stage').addEventListener('keydown', (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'ArrowRight') this.go(this.index + 1);
@@ -72,7 +81,7 @@ class LessonViz extends HTMLElement {
   }
 
   /** Kéo trên hình hoặc dùng hai thanh trượt đều đổi cùng một đoạn. */
-  private listenRange({ row, start, end }: Extract<Viz, { kind: 'direct' }>['range']) {
+  private listenRange({ row, start, end }: NonNullable<DirectViz['range']>) {
     const select = (from: number, to: number) =>
       this.use({ ...this.values, [start.id]: String(from), [end.id]: String(to) });
 
@@ -116,23 +125,19 @@ class LessonViz extends HTMLElement {
     if (viz.kind === 'actions') return false;
     const error = this.find('[data-error]');
     for (const input of this.querySelectorAll('[aria-invalid]')) input.removeAttribute('aria-invalid');
-    error.textContent = '';
+    if (error) error.textContent = '';
     try {
       if (viz.kind === 'steps') {
         this.values = values;
         this.setFrames(viz.frames(values));
       } else {
-        const { start, end } = viz.range;
-        const last = Math.max(0, viz.size(values) - 1);
-        const right = Math.min(last, Number(values[end.id]));
-        const left = Math.min(right, Number(values[start.id]));
-        this.values = { ...values, [start.id]: String(left), [end.id]: String(right) };
-        for (const input of this.querySelectorAll<HTMLInputElement>('[data-edge]')) {
-          input.max = String(last);
-          input.value = this.values[input.dataset.edge!]!;
-          input.disabled = viz.size(values) === 0;
-          input.nextElementSibling!.textContent = input.value;
-        }
+        this.values = values;
+        if (viz.range) this.syncRange(viz.range);
+        if (viz.slider) this.syncSlider(viz.slider);
+        this.querySelectorAll('[data-preset]').forEach((button, i) => {
+          const chosen = Object.entries(viz.presets[i]!.values).every(([key, value]) => this.values[key] === value);
+          button.setAttribute('aria-pressed', String(chosen));
+        });
         this.setFrames([viz.show(this.values)]);
       }
       return true;
@@ -142,6 +147,29 @@ class LessonViz extends HTMLElement {
       this.find(`[name="${problem.field}"]`)?.setAttribute('aria-invalid', 'true');
       return false;
     }
+  }
+
+  /** Co hai mép vào trong dữ liệu đang có, rồi chỉnh hai thanh trượt cho khớp. */
+  private syncRange({ start, end, size }: NonNullable<DirectViz['range']>) {
+    const count = size(this.values);
+    const last = Math.max(0, count - 1);
+    const right = Math.min(last, Number(this.values[end.id]));
+    const left = Math.min(right, Number(this.values[start.id]));
+    this.values = { ...this.values, [start.id]: String(left), [end.id]: String(right) };
+    for (const input of this.querySelectorAll<HTMLInputElement>('[data-edge]')) {
+      input.max = String(last);
+      input.value = this.values[input.dataset.edge!]!;
+      input.disabled = count === 0;
+      input.nextElementSibling!.textContent = input.value;
+    }
+  }
+
+  private syncSlider({ id, stops }: NonNullable<DirectViz['slider']>) {
+    const input = this.find<HTMLInputElement>('[data-slider]');
+    const value = Number(this.values[id]);
+    input.value = String(stops.indexOf(value));
+    input.setAttribute('aria-valuetext', String(value));
+    input.nextElementSibling!.textContent = value.toLocaleString('vi');
   }
 
   private usePreset(at: number) {

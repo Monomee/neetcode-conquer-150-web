@@ -15,7 +15,17 @@ export type ArrayRow = {
   pointers?: { index: number; label: string }[]; // có mặt ở mọi khung nếu hàng có con trỏ
 };
 export type HashRow = { kind: 'hash'; id: string; label: string; entries: Entry[] };
-export type ViewState = { rows: (ArrayRow | HashRow)[] };
+/** Biểu đồ đường, trục bắt đầu từ 0. Điểm cuối chạm `yMax` trước `xMax` nghĩa là đường vọt ra ngoài. */
+export type ChartRow = {
+  kind: 'chart';
+  id: string;
+  label: string;
+  xLabel: string;
+  xMax: number;
+  yMax: number;
+  curves: { key: string; label: string; points: [number, number][]; mark?: Mark }[];
+};
+export type ViewState = { rows: (ArrayRow | HashRow | ChartRow)[] };
 
 export type Frame = {
   view: ViewState;
@@ -47,13 +57,16 @@ export type ActionsViz = {
   frames(ops: string[]): Frame[];
 };
 
-/** Người học kéo hai mép của một đoạn, hình đổi ngay. `values` chứa cả hai mép. */
+/**
+ * Người học đổi một giá trị, hình đổi ngay: kéo hai mép của một đoạn (`range`),
+ * kéo một thanh qua các mốc (`slider`), hoặc chỉ bấm các nút `presets`.
+ */
 export type DirectViz = {
   kind: 'direct';
   inputs: Input[];
   presets: { label: string; values: Values }[];
-  range: { row: string; start: Input; end: Input };
-  size(values: Values): number;
+  range?: { row: string; start: Input; end: Input; size(values: Values): number };
+  slider?: { id: string; label: string; stops: number[] };
   show(values: Values): Frame;
 };
 

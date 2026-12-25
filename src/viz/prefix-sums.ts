@@ -63,7 +63,7 @@ export default {
     row: 'nums',
     start: { id: 'l', label: 'Mép trái', hint: '' },
     end: { id: 'r', label: 'Mép phải', hint: '' },
+    size: (values) => read(values).length,
   },
-  size: (values) => read(values).length,
   show,
 } satisfies DirectViz as DirectViz;

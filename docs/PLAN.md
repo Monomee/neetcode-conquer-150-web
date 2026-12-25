@@ -33,7 +33,7 @@ src/
   components/                Code, Quiz, Callout, Viz, ProblemList…
   viz/
     core/player.ts           bộ điều khiển chạy từng bước
-    core/views/              array, hash, list, tree, graph, grid, table, bits
+    core/views/              array, hash, chart, list, tree, graph, grid, table, bits
     <lesson-id>.ts           thuật toán → danh sách khung hình
   lib/roadmap.ts progress.ts url.ts
   pages/index.astro  lo-trinh.astro  bai/[id].astro  on-tap.astro
@@ -92,7 +92,7 @@ Bộ điều khiển dùng chung cho bài chạy từng bước: chạy/dừng, 
 
 1. `samples/Lessons/<id>.cs`: mỗi đoạn code hiện trên web nằm trong một `#region ten`, kể cả code sai ở mục Lỗi hay gặp. Dòng cần sáng lên khi chạy hình thì thêm `//# nhan` ở cuối, web tự bỏ phần này. Dòng trong cặp Sai/Sửa nên dài tối đa khoảng 52 ký tự, chú thích dài thì để ở dòng trên.
 2. `samples/Tests/<id>.cs`: so với cách làm đơn giản trên input ngẫu nhiên, và chứng minh code sai thật sự sai.
-3. `src/viz/<id>.ts`: `kind` là `steps` (nhập dữ liệu rồi chạy), `actions` (bấm thao tác) hoặc `direct` (kéo đoạn, hình đổi ngay). Thêm `<id>.test.ts` so khung cuối với cách làm đơn giản. `viz.test.ts` tự kiểm tra các luật chung: vừa khung 360 px, có lời ở mọi bước, nhãn dòng code có thật.
+3. `src/viz/<id>.ts`: `kind` là `steps` (nhập dữ liệu rồi chạy), `actions` (bấm thao tác) hoặc `direct` (kéo đoạn, kéo một thanh, hay bấm nút chọn, hình đổi ngay). Thêm `<id>.test.ts` so khung cuối với cách làm đơn giản. `viz.test.ts` tự kiểm tra các luật chung: vừa khung 360 px, có lời ở mọi bước, nhãn dòng code có thật.
 4. `src/content/lessons/<id>.mdx`: dùng `<Viz name code />`, `<Sample file region label />`, `<Quiz question options answer>`, và `<div class="pair">` cho hai thứ đứng cạnh nhau (cặp Sai/Sửa, lời và code, hai đoạn văn). Trong mục Hình dung, hình đặt cuối cùng. Mục "Làm bài" do khuôn trang tự thêm.
 
 ## 7. Thiết kế

@@ -1,11 +1,12 @@
 import type { Frame, Mark, ViewState } from './types';
 import { arrayColumns, arrayNodes } from './views/array';
+import { chartNodes } from './views/chart';
 import { hashNodes } from './views/hash';
 
 /** Một phần tử SVG đã có tọa độ. Có `w` và `h` thì là một ô, không thì chỉ là chữ. */
 export type Node = {
   key: string;
-  kind: 'label' | 'index' | 'pointer' | 'slot' | 'token' | 'name';
+  kind: 'label' | 'index' | 'pointer' | 'slot' | 'token' | 'name' | 'curve' | 'link' | 'nameBefore' | 'nameAfter';
   x: number;
   y: number;
   w?: number;
@@ -15,6 +16,7 @@ export type Node = {
   from?: string;
   pulse?: boolean;
   row?: string;
+  d?: string; // đường vẽ của 'curve' và 'link'
 };
 export type Block = { nodes: Node[]; height: number };
 
@@ -25,12 +27,23 @@ const ROW_GAP = 14;
 export const columnsOf = (frames: Frame[]) =>
   Math.max(1, ...frames.flatMap(({ view }) => view.rows.map(arrayColumns)));
 
+function nodesOf(row: ViewState['rows'][number], width: number, cell: number): Block {
+  switch (row.kind) {
+    case 'array':
+      return arrayNodes(row, cell);
+    case 'hash':
+      return hashNodes(row, width);
+    case 'chart':
+      return chartNodes(row, width);
+  }
+}
+
 export function layout(view: ViewState, width: number, columns: number): Block {
   const cell = Math.min(MAX_CELL, width / columns);
   const nodes: Node[] = [];
   let height = 0;
   for (const row of view.rows) {
-    const block = row.kind === 'array' ? arrayNodes(row, cell) : hashNodes(row, width);
+    const block = nodesOf(row, width, cell);
     nodes.push(...block.nodes.map((node) => ({ ...node, y: node.y + height })));
     height += block.height + ROW_GAP;
   }

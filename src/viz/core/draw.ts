@@ -10,11 +10,11 @@ const make = (parent: Element, tag: string, className?: string) => {
   return parent.appendChild(element);
 };
 
-function create(svg: SVGSVGElement, { kind, w, row }: Node): SVGGElement {
+function create(svg: SVGSVGElement, { kind, w, row, d }: Node): SVGGElement {
   const g = make(svg, 'g', kind) as SVGGElement;
   if (row) g.dataset.row = row;
   if (w !== undefined) make(g, 'rect');
-  make(g, 'text');
+  make(g, d === undefined ? 'text' : 'path');
   if (kind === 'token') {
     make(g, 'path', 'tick');
     make(g, 'path', 'slash');
@@ -22,11 +22,12 @@ function create(svg: SVGSVGElement, { kind, w, row }: Node): SVGGElement {
   return g;
 }
 
-function fill(g: SVGGElement, { w, h, text = '', mark, pulse }: Node) {
-  const label = g.querySelector('text')!;
-  if (label.textContent !== text) label.textContent = text;
+function fill(g: SVGGElement, { w, h, text = '', mark, pulse, d }: Node) {
   if (mark) g.dataset.mark = mark;
   else delete g.dataset.mark;
+  if (d !== undefined) return g.firstElementChild!.setAttribute('d', d);
+  const label = g.querySelector('text')!;
+  if (label.textContent !== text) label.textContent = text;
   g.classList.remove('pulse');
   if (w === undefined || h === undefined) return;
 
@@ -55,6 +56,10 @@ export function draw(svg: SVGSVGElement, { nodes }: Block, width: number, height
 
   for (const node of nodes) {
     let g = before.get(node.key)?.g;
+    if (g && !g.classList.contains(node.kind)) {
+      g.remove(); // cùng khóa nhưng đổi kiểu thì phải vẽ lại
+      g = undefined;
+    }
     if (!g) {
       g = create(svg, node);
       const origin = node.from && before.get(node.from);

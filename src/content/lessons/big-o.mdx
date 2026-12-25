@@ -1,0 +1,146 @@
+---
+description: Đếm số phép tính theo n để biết trước cách làm nào sẽ quá chậm, ngay cả khi chưa viết code.
+---
+
+## Vấn đề
+
+Bạn viết hai cách tìm cặp enemy đứng gần nhau nhất. Thử với 10 enemy, cả hai đều xong tức thì. Thử với 10.000 enemy, một cách vẫn mượt, cách kia làm game đứng hình.
+
+Đo bằng đồng hồ thì phải viết xong mới biết, và mỗi máy ra một con số. Ta cần cách so sánh **trước khi viết**, chỉ dựa vào một câu hỏi: dữ liệu to lên thì số phép tính tăng nhanh cỡ nào?
+
+## Hình dung
+
+Kéo thanh **n** sang phải. Đỉnh hình luôn bằng n², nên hãy nhìn các đường còn lại nằm ở đâu so với nó. Đường đỏ nét đứt là loại đã quá 100 triệu phép tính.
+
+<Viz name="big-o" />
+
+## Cơ chế
+
+**n là kích thước dữ liệu:** số phần tử của mảng, số ký tự của chuỗi. Big-O cho biết số phép tính tăng thế nào khi n tăng.
+
+| Ký hiệu | n gấp đôi thì | Thường gặp khi |
+|---|---|---|
+| O(1) | Không đổi | Đọc `nums[i]` |
+| O(log n) | Thêm đúng 1 bước | Mỗi bước bỏ đi một nửa |
+| O(n) | Gấp đôi | Duyệt một lượt |
+| O(n log n) | Hơn gấp đôi một chút | Sắp xếp |
+| O(n²) | Gấp 4 | Xét mọi cặp |
+| O(2ⁿ) | Bình phương lên | Thử mọi cách chọn hoặc bỏ |
+
+**Vì sao bỏ hằng số.** Một vòng lặp tốn 3n hay 5n phép còn tùy cách đếm. Điều chắc chắn là khi n đủ lớn, n² vượt qua cả hai. Vì vậy 3n và 5n đều viết là O(n). Cũng thế, n² + n viết là O(n²), vì phần n quá nhỏ bên cạnh n².
+
+**Bộ nhớ đếm y như vậy.** Ta đếm **bộ nhớ phụ**, tức phần cấp thêm ngoài dữ liệu đầu vào. Vài biến lẻ là O(1). Chép ra một mảng mới là O(n).
+
+**Ba cách nói về cùng một thao tác:**
+
+- **Xấu nhất:** dữ liệu xui nhất thì tốn bao nhiêu. Không nói gì thêm thì hiểu là loại này.
+- **Trung bình:** với dữ liệu thông thường thì tốn bao nhiêu. Vẫn có thể gặp lần xui.
+- **Khấu hao** (amortized): làm cả chuỗi thao tác rồi chia đều. Một lần riêng lẻ có thể đắt, nhưng tổng thì được bảo đảm, không trông vào may rủi.
+
+## Code C#
+
+<div class="pair">
+
+**O(n): tìm số lớn nhất.** Mỗi số được nhìn một lần. Có 8 số thì so sánh 7 lần, 1.000 số thì 999 lần. Bộ nhớ phụ là O(1), vì chỉ có biến `max` và `i`.
+
+<Sample file="big-o" region="find-max" />
+
+**O(n²): khoảng cách nhỏ nhất giữa hai số, bằng cách xét mọi cặp.** Có n(n − 1)/2 cặp: 8 số có 28 cặp, 1.000 số có 499.500 cặp. Bỏ phần chia 2 và phần nhỏ hơn thì còn n².
+
+<Sample file="big-o" region="smallest-gap" />
+
+**O(log n): giải đấu loại trực tiếp có bao nhiêu vòng?** Mỗi vòng loại một nửa số đội. 8 đội đấu 3 vòng, 1.000 đội đấu 10 vòng, 1 triệu đội cũng chỉ 20 vòng. log n chính là số lần chia đôi cho tới khi còn 1.
+
+<Sample file="big-o" region="rounds" />
+
+</div>
+
+## Độ phức tạp
+
+Đề bài luôn cho biết n lớn nhất là bao nhiêu. Lấy mức an toàn khoảng 100 triệu phép tính đơn giản mỗi giây, ta đoán được cần đạt tới đâu:
+
+| n tối đa | Chậm nhất nên là | Số phép tính |
+|---|---|---|
+| 20 | O(2ⁿ) | Khoảng 1 triệu |
+| 400 | O(n³) | 64 triệu |
+| 5.000 | O(n²) | 25 triệu |
+| 100.000 | O(n log n) | 1,7 triệu |
+| 10 triệu | O(n) | 10 triệu |
+| 1 tỷ trở lên | O(log n) | 30 |
+
+Đây là mức áng chừng, không phải luật. Phép tính đơn giản thì máy chạy nhanh hơn thế, còn cấp phát bộ nhớ hay gọi hàm nặng thì chậm hơn.
+
+## Dấu hiệu nhận biết
+
+Nhìn code để đoán Big-O:
+
+- Một vòng lặp chạy hết dữ liệu: O(n).
+- Hai vòng **nối tiếp** nhau: cộng lại, vẫn là O(n).
+- Hai vòng **lồng** nhau, cả hai đều chạy theo n: nhân lên, O(n²).
+- Mỗi bước dữ liệu còn một nửa: O(log n).
+- Mỗi phần tử rẽ thành hai lựa chọn: O(2ⁿ).
+
+**Trông giống mà không phải:** hai vòng lồng nhau trên hai mảng dài a và b là O(a × b). Chỉ được viết O(n²) khi hai mảng dài như nhau. Nếu một mảng luôn có 4 phần tử thì đó chỉ là O(n).
+
+## Lỗi hay gặp
+
+### Bỏ sót vòng lặp nằm trong hàm có sẵn
+
+`Max`, `Contains`, `Sum`, `Insert` trông như một phép, nhưng bên trong mỗi hàm là một vòng lặp. Đặt vào trong vòng lặp khác là thành O(n²).
+
+<div class="pair">
+  <Sample file="big-o" region="hidden-loop-wrong" label="Chậm: O(n²)" />
+  <Sample file="big-o" region="hidden-loop-right" label="Sửa: tính một lần, O(n)" />
+</div>
+
+### Cứ thấy hai vòng lồng nhau là kết luận O(n²)
+
+Hãy hỏi vòng trong chạy bao nhiêu lần khi n tăng. Số lần không đổi thì nó chỉ là một hằng số.
+
+<div class="pair">
+  <Sample file="big-o" region="fixed-inner" label="O(n): vòng trong luôn chạy 4 lần" />
+  <Sample file="big-o" region="growing-inner" label="O(n²): vòng trong dài theo n" />
+</div>
+
+### Đếm bằng int khi kết quả cỡ n²
+
+`int` chỉ chứa được tới khoảng 2,1 tỷ. Với n = 100.000, số cặp đã gần 5 tỷ. C# không báo lỗi, chỉ trả về một số sai.
+
+<div class="pair">
+  <Sample file="big-o" region="pairs-wrong" label="Sai: tràn số" />
+  <Sample file="big-o" region="pairs-right" label="Sửa: đổi sang long trước khi nhân" />
+</div>
+
+## Trong Unity
+
+`Update()` chạy khoảng 60 lần mỗi giây, nên mọi thứ trong đó đều nhân thêm 60. Cho 1.000 enemy, con nào cũng xét mọi con khác, là 1 triệu phép mỗi khung hình và 60 triệu phép mỗi giây.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Một hàm duyệt mảng để tìm số lớn nhất, xong lại duyệt lần nữa để đếm số đó xuất hiện mấy lần. Hàm này là gì?"
+  options={['O(n)', 'O(2n), chậm hơn O(n)', 'O(n²), vì có hai vòng lặp']}
+  answer={0}
+>
+  Hai vòng nối tiếp nhau tốn n + n = 2n phép. Hằng số 2 được bỏ đi, nên vẫn là O(n). Chỉ khi vòng này nằm trong vòng kia mới phải nhân.
+</Quiz>
+
+<Quiz
+  question="Xử lý 1.000 phần tử mất 1 giây bằng cách O(n²). Với 10.000 phần tử thì mất khoảng bao lâu?"
+  options={['10 giây', '100 giây', '1.000 giây']}
+  answer={1}
+>
+  n tăng 10 lần thì n² tăng 10 × 10 = 100 lần. Đây là lý do cách O(n²) chạy thử thấy ổn mà ra dữ liệu thật lại treo.
+</Quiz>
+
+<Quiz
+  question="Đề cho n tối đa 100.000. Bạn vừa nghĩ ra cách xét mọi cặp. Nên làm gì?"
+  options={[
+    'Viết luôn, 100.000 không lớn lắm',
+    'Viết rồi tối ưu từng dòng cho nhanh gấp đôi',
+    'Tìm cách khác, khoảng O(n log n) hoặc O(n)',
+  ]}
+  answer={2}
+>
+  Xét mọi cặp là khoảng 5 tỷ phép. Tối ưu từng dòng chỉ giảm được hằng số, từ 5 tỷ còn 2,5 tỷ, vẫn quá chậm. Phải đổi sang cách tăng chậm hơn.
+</Quiz>
