@@ -1,0 +1,112 @@
+---
+description: Chọn mà không quan tâm thứ tự, bằng một vòng for bắt đầu từ start. Và cắt bỏ sớm những nhánh chắc chắn hỏng.
+---
+
+## Vấn đề
+
+Chọn 3 người trong 10 người vào một đội. Đội (An, Bình, Chi) và đội (Chi, An, Bình) là **một**. Nếu cứ thử từng người cho từng chỗ, mỗi đội sẽ bị liệt kê 6 lần.
+
+Ta cần một cách đi sao cho mỗi đội chỉ xuất hiện đúng một lần, không phải lọc trùng về sau.
+
+## Hình dung
+
+Mỗi đường từ gốc xuống là một cách chọn, và các số luôn tăng dần. Bấm "Có cắt nhánh" để thấy những nút thừa biến mất, rồi kéo thanh để đổi k.
+
+<Viz name="combinations" />
+
+## Cơ chế
+
+**Giữ một thứ tự duy nhất.** Trong 6 cách xếp của cùng ba người, ta chỉ nhận cách **tăng dần**. Muốn vậy, sau khi chọn i thì chỉ được xét những số đứng **sau** i.
+
+**Vòng for từ `start`.** Cây kiểu này khác bài trước. Ở đây mỗi tầng quyết định "số **kế tiếp** là số nào?", nên một nút có nhiều nhánh:
+
+- `for (int i = start; ...)`: thử từng số có thể là số kế tiếp.
+- Gọi tiếp với `i + 1`: tầng sau chỉ thấy các số lớn hơn.
+
+**`i` hay `i + 1`?** Một ký tự này đổi hẳn ý nghĩa bài toán:
+
+- Gọi tiếp với `i + 1`: mỗi phần tử dùng nhiều nhất một lần.
+- Gọi tiếp với `i`: phần tử vừa chọn vẫn được chọn lại, còn các phần tử trước nó thì không.
+
+**Cắt nhánh** (pruning): dừng ngay khi biết chắc nhánh này không ra kết quả. Đang cần 3 số mà chọn 3 trong {'{1, 2, 3, 4}'} thì phía sau chỉ còn số 4, không bao giờ đủ. Khỏi cần bước vào.
+
+Còn thiếu `need` số thì i lớn nhất được phép là `n - need + 1`, vì từ i tới n phải còn ít nhất `need` số.
+
+**Cắt nhánh ở những bài khác** cũng theo ý đó. Tổng đã vượt quá đích mà mọi số đều dương thì dừng. Cắt càng gần gốc thì bỏ được càng nhiều.
+
+## Code C#
+
+**Chọn k số từ 1 tới n.** Dòng `for` làm cả hai việc: giữ thứ tự tăng dần và cắt nhánh.
+
+<Viz name="combinations-run" code />
+
+**Bảng phân biệt.** Đọc đề xong, tìm đúng dòng của mình trước khi viết:
+
+| Kiểu | Thứ tự có ý nghĩa? | Mỗi phần tử dùng mấy lần? | Tầng sau xét từ đâu? |
+|---|---|---|---|
+| Tập con | Không | Một | `i + 1`, và mọi nút đều là kết quả |
+| Tổ hợp k phần tử | Không | Một | `i + 1`, chỉ lấy ở độ sâu k |
+| Tổ hợp có dùng lại | Không | Nhiều | `i` |
+| Hoán vị | Có | Một | Từ 0, bỏ qua phần tử đã dùng |
+| Dữ liệu có số trùng | Tùy bài | Một | Sắp xếp, bỏ qua số giống số liền trước ở cùng tầng |
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Chọn k trong n | O(k × C(n, k)) | O(k) cho call stack và `path` |
+
+C(n, k) là số cách chọn k trong n. Mỗi cách tốn k để chép ra. Cắt nhánh không đổi số kết quả, nhưng bỏ đi những nút không dẫn tới đâu. Khi k gần bằng n, phần bỏ được là rất lớn.
+
+## Dấu hiệu nhận biết
+
+- "Chọn k phần tử", "mọi tổ hợp", "mọi nhóm".
+- Hai kết quả khác nhau về thứ tự được coi là một.
+- Có điều kiện trên tổng hoặc số lượng: đó là chỗ để cắt nhánh.
+
+**Trông giống mà không phải:** mật khẩu, số xe, lịch thi đấu. Ở đó 12 và 21 là hai kết quả khác nhau, nên cần hoán vị.
+
+## Lỗi hay gặp
+
+### Đi tiếp từ start thay vì từ i
+
+Nhìn rất giống nhau, và chạy không lỗi. Nhưng tầng sau có thể chọn lại số vừa chọn.
+
+<div class="pair">
+  <Sample file="combinations" region="start-wrong" label="Sai: ra cả [2, 2] và [3, 2]" />
+  <Sample file="combinations" region="start-right" label="Sửa: đi tiếp sau i" />
+</div>
+
+### Cắt nhánh quá tay
+
+Cận trên viết là `n - need` thay vì `n - need + 1` thì mất kết quả cuối cùng. Kiểm tra bằng ca nhỏ nhất: n = 3, k = 3 phải ra đúng một cách.
+
+### Quên rằng cắt nhánh dựa vào điều kiện nào
+
+"Tổng đã vượt thì dừng" chỉ đúng khi mọi số **không âm**. Có số âm thì tổng còn giảm lại được, và cắt như vậy là mất đáp án.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Chọn 2 trong 5 số, đang ở nhánh đã chọn số 3. Tầng sau xét những số nào?"
+  options={['1, 2, 4, 5', '4, 5', '3, 4, 5']}
+  answer={1}
+>
+  Chỉ các số sau 3. Cặp (1, 3) và (2, 3) đã được liệt kê ở nhánh của 1 và của 2.
+</Quiz>
+
+<Quiz
+  question="Có các mệnh giá 1, 2, 5, dùng bao nhiêu tờ cũng được. Liệt kê mọi cách trả 10 đồng, tầng sau xét từ đâu?"
+  options={['Từ i', 'Từ i + 1', 'Từ 0']}
+  answer={0}
+>
+  Dùng lại được nên vẫn xét i. Nhưng không quay về 0, vì như thế (1, 2) và (2, 1) sẽ bị tính thành hai cách.
+</Quiz>
+
+<Quiz
+  question="n = 10, k = 9. Cắt nhánh giúp nhiều hay ít?"
+  options={['Rất nhiều, vì hầu hết nhánh đều thiếu số', 'Không giúp gì', 'Chỉ giúp khi k nhỏ']}
+  answer={0}
+>
+  Chỉ có 10 kết quả. Không cắt thì đi qua gần như mọi tập con của 10 số, tức cả nghìn nút.
+</Quiz>
