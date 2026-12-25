@@ -1,0 +1,125 @@
+---
+description: Thay vì kiểm tra từng đoạn, hãy đứng ở tâm và nở ra hai bên. Chỉ có 2n - 1 tâm, và mỗi tâm dừng ngay khi hai mép khác nhau.
+---
+
+## Vấn đề
+
+**Chuỗi đối xứng** (palindrome) đọc xuôi hay ngược đều như nhau: "level", "abba". Kiểm tra một chuỗi thì dễ, hai con trỏ đi từ hai đầu vào giữa.
+
+Nhưng nếu đoạn đối xứng nằm **đâu đó** trong một chuỗi dài? Có khoảng n²/2 đoạn, kiểm tra mỗi đoạn tốn O(n), tổng là O(n³). Chuỗi 1000 ký tự là gần một trăm triệu phép so sánh.
+
+## Hình dung
+
+Đổi góc nhìn: đừng chọn hai đầu, hãy chọn **tâm**. Kéo thanh hoặc bấm vào ký tự để đổi tâm.
+
+<Viz name="palindromes" />
+
+## Cơ chế
+
+**Đối xứng thì phải có tâm.** Đứng ở tâm, so hai ký tự hai bên. Giống nhau thì nở ra thêm một nấc. Khác nhau, hoặc hết chuỗi, thì dừng.
+
+**Dừng được là nhờ một sự thật:** nếu "xabay" không đối xứng vì x khác y, thì mọi đoạn rộng hơn cùng tâm cũng không đối xứng. Chúng chứa cặp x, y ở đúng vị trí đối nhau. Nên khỏi thử tiếp.
+
+**Có hai loại tâm:**
+
+- **Độ dài lẻ:** tâm là **một ký tự**. Với "level", tâm là v.
+- **Độ dài chẵn:** tâm là **khe giữa hai ký tự**. Với "abba", tâm nằm giữa hai chữ b.
+
+Chuỗi n ký tự có n tâm loại một và n - 1 khe, tổng là **2n - 1 tâm**. Quên loại thứ hai là mất hết các đáp án độ dài chẵn.
+
+Khi viết code, hai loại chỉ khác nhau ở chỗ xuất phát: loại một thì `l == r`, loại hai thì `r == l + 1`. Phần nở giống hệt.
+
+**Liên hệ với bảng `dp[l, r]`.** Có thể viết thành quy hoạch động: "đoạn từ l tới r có đối xứng không?". Đoạn đó đối xứng khi `s[l] == s[r]` **và** đoạn bên trong, từ l + 1 tới r - 1, cũng đối xứng.
+
+Nhìn bảng trong hình: đoạn bên trong là ô chéo xuống góc trái. Nở từ một tâm chính là đi theo **một đường chéo** của bảng, từ trong ra ngoài. Hai cách tính cùng một thứ. Nở từ tâm không phải giữ bảng, còn bảng thì cho phép hỏi lại bất kỳ đoạn nào trong O(1).
+
+## Code C#
+
+**Nở từ một tâm cho trước.** Trả về độ dài đoạn đối xứng dài nhất có tâm đó. Khe không nở được thì trả về 0.
+
+<Viz name="palindromes-expand" code />
+
+Bài học dừng ở **một** tâm. Dùng hàm này để trả lời câu hỏi về cả chuỗi là phần của bạn.
+
+<div class="pair">
+
+**Kiểm tra cả một đoạn.** Đi ngược lại, từ ngoài vào trong. Dùng khi đã biết sẵn hai đầu.
+
+`s[l++]` đọc ký tự rồi mới tăng `l`.
+
+<Sample file="palindromes" region="check" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Kiểm tra một đoạn | O(n) | O(1) |
+| Nở từ một tâm | O(n) xấu nhất, thường dừng rất sớm | O(1) |
+| Thử mọi đoạn, kiểm tra từng đoạn | O(n³) | O(1) |
+| Điền bảng `dp[l, r]` | O(n²) | O(n²) |
+
+Với 2n - 1 tâm, mỗi tâm nhiều nhất O(n), xét mọi tâm tốn O(n²) mà không cần bảng.
+
+## Dấu hiệu nhận biết
+
+- Đề có chữ "palindrome", "đối xứng", "đọc ngược cũng vậy".
+- Cần tìm **đoạn** đối xứng, tức là các ký tự liền nhau.
+- Có cấu trúc soi gương quanh một điểm.
+
+**Trông giống mà không dùng được:** **dãy con** đối xứng, được bỏ bớt ký tự ở giữa. Các ký tự không còn liền nhau nên không có gì để nở. Việc đó cần bảng hai chiều.
+
+## Lỗi hay gặp
+
+### Tính độ dài lệch 2
+
+Lúc vòng lặp dừng, `l` và `r` đang đứng ở cặp **không** khớp. Đoạn thật nằm bên trong chúng.
+
+<div class="pair">
+  <Sample file="palindromes" region="length-wrong" label="Sai: dư đúng 2 ký tự" />
+  <Sample file="palindromes" region="length-right" label="Sửa: bỏ hai mép" />
+</div>
+
+### Đọc ký tự trước khi xét biên
+
+`&&` tính từ trái sang phải. Biên phải đứng trước.
+
+<div class="pair">
+  <Sample file="palindromes" region="bounds-wrong" label="Sai: đọc s[-1]" />
+  <Sample file="palindromes" region="bounds-right" label="Sửa: biên đứng trước" />
+</div>
+
+### Cắt chuỗi ở mỗi nấc
+
+Gọi `s.Substring(l, length)` mỗi lần nở thì mỗi nấc chép cả đoạn, đẩy O(n²) lên O(n³). Chỉ nhớ vị trí và độ dài, tới cuối mới cắt một lần.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Chuỗi 6 ký tự có bao nhiêu tâm?"
+  options={['6', '11', '12']}
+  answer={1}
+>
+  6 ký tự và 5 khe giữa chúng.
+</Quiz>
+
+<Quiz
+  question="Nở từ một khe mà hai ký tự hai bên khác nhau. Hàm trả về gì?"
+  options={['-1', '0', '1']}
+  answer={1}
+>
+  Vòng lặp không chạy lần nào, nên r - l - 1 = 1 - 1 = 0. Công thức tự đúng, khỏi xét riêng.
+</Quiz>
+
+<Quiz
+  question="Vì sao điền bảng dp[l, r] phải theo thứ tự đoạn ngắn trước, đoạn dài sau?"
+  options={[
+    'Vì đoạn dài cần biết đoạn bên trong nó',
+    'Vì đoạn ngắn hay đối xứng hơn',
+    'Vì thứ tự nào cũng được, chọn vậy cho dễ',
+  ]}
+  answer={0}
+>
+  `dp[l, r]` nhìn vào `dp[l + 1, r - 1]`, ngắn hơn 2 ký tự. Lúc cần thì ô đó phải có sẵn.
+</Quiz>
