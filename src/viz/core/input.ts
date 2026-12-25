@@ -34,6 +34,16 @@ export function readInts(values: Values, field: string, max: number): number[] {
   });
 }
 
+/** Như readInts, nhưng mảng phải xếp tăng dần (được phép trùng). */
+export function readSorted(values: Values, field: string, max: number): number[] {
+  const nums = readInts(values, field, max);
+  const at = nums.findIndex((x, i) => i > 0 && x < nums[i - 1]!);
+  if (at > 0) {
+    throw new InputError(field, `Mảng phải xếp tăng dần, mà ${nums[at]} lại đứng sau ${nums[at - 1]}.`);
+  }
+  return nums;
+}
+
 /** Các từ cách nhau bằng dấu phẩy hoặc dấu cách. */
 export function readWords(values: Values, field: string, max: number, length: number): string[] {
   const words = (values[field] ?? '').split(/[\s,]+/).filter(Boolean);

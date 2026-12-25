@@ -4,6 +4,7 @@ import type { ArrayRow, ViewState } from '../types';
 const LABEL = 24;
 const INDEX = 20;
 const POINTER = 20;
+const CHAR = 8.4; // bề rộng một ký tự của tên con trỏ
 
 export const arrayColumns = (row: ViewState['rows'][number]) =>
   row.kind === 'array' ? row.cells.length + (row.shift ?? 0) : 0;
@@ -31,15 +32,23 @@ export function arrayNodes(row: ArrayRow, cell: number): Block {
     if (item) nodes.push({ ...item, kind: 'token', x: x(i), ...box });
   });
 
-  const byIndex = Map.groupBy(row.pointers ?? [], (pointer) => pointer.index);
+  // Hai con trỏ đứng sát mà tên dài thì tên sau xuống một dòng, để không đè lên nhau.
+  const byIndex = [...Map.groupBy(row.pointers ?? [], (pointer) => pointer.index)].sort(([a], [b]) => a - b);
+  let lines = 1;
+  let end = -Infinity;
   for (const [index, pointers] of byIndex) {
+    const text = `▲ ${pointers.map((pointer) => pointer.label).join(', ')}`;
+    const half = (text.length * CHAR) / 2;
+    const crowded = x(index) + cell / 2 - half < end;
+    if (crowded) lines = 2;
+    else end = x(index) + cell / 2 + half + 4;
     nodes.push({
       key: `${row.id}/pointer-${pointers[0]!.label}`,
       kind: 'pointer',
       x: x(index) + cell / 2,
-      y: LABEL + cell + INDEX + POINTER / 2,
-      text: `▲ ${pointers.map((pointer) => pointer.label).join(', ')}`,
+      y: LABEL + cell + INDEX + POINTER / 2 + (crowded ? POINTER : 0),
+      text,
     });
   }
-  return { nodes, height: LABEL + cell + INDEX + (row.pointers ? POINTER : 0) };
+  return { nodes, height: LABEL + cell + INDEX + (row.pointers ? POINTER * lines : 0) };
 }

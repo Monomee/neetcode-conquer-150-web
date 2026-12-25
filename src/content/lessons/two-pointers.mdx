@@ -1,0 +1,120 @@
+---
+description: Dùng hai vị trí cùng di chuyển để đi hết mảng trong một lượt, và cách chắc chắn rằng phần bị bỏ qua không còn cần nữa.
+---
+
+## Vấn đề
+
+Cho một mảng đã xếp tăng dần, có cả số âm: `-7, -2, 0, 3, 5`. Hãy trả về bình phương của chúng, cũng xếp tăng dần.
+
+Cách ngây thơ là bình phương hết rồi sắp xếp lại, tốn O(n log n). Nhưng mảng vốn đã có thứ tự, sắp lại từ đầu là vứt đi thứ mình đang có. Dùng hai con trỏ thì chỉ cần một lượt O(n).
+
+## Hình dung
+
+`l` đứng ở đầu, `r` đứng ở cuối. Mỗi lượt một số bị loại, kèm lý do vì sao không cần nhìn lại nó. Trước khi bấm tới, thử đoán xem bên nào sẽ di chuyển.
+
+<Viz name="two-pointers" />
+
+## Cơ chế
+
+**Con trỏ** ở đây chỉ là một biến `int` giữ vị trí trong mảng. Có hai kiểu dùng.
+
+**Kiểu 1: từ hai đầu đi vào giữa.** Đây là hình bên trên. Số có bình phương lớn nhất phải là số âm nhất hoặc số dương nhất, tức là nằm ở một trong hai đầu. So hai đầu là biết ngay số lớn nhất, ghi nó vào cuối kết quả rồi loại nó đi. Phần còn lại vẫn là một mảng đã sắp xếp, nên lý luận cũ dùng lại được.
+
+**Kiểu 2: đi cùng chiều, một đọc một ghi.** Con trỏ `read` đi qua mọi phần tử. Con trỏ `write` đứng ở ô sẽ ghi kế tiếp, và chỉ tiến khi gặp thứ đáng giữ. `write` không bao giờ vượt `read`, nên không đè lên phần chưa đọc. Nhờ vậy sửa được ngay trong mảng cũ, không cần mảng thứ hai.
+
+**Câu hỏi quyết định đúng sai.** Mỗi lần dịch một con trỏ là bạn bỏ hẳn một phần tử. Hãy tự hỏi: **vì sao chắc chắn không cần nó nữa?** Trả lời được bằng một câu thì cách làm đúng. Không trả lời được thì nhiều khả năng bạn đang bỏ sót.
+
+**Vì sao thường cần mảng đã sắp xếp.** Thứ tự là chỗ dựa cho câu trả lời đó. Nó cho phép nói "mọi số còn lại đều không lớn hơn số này" mà không cần nhìn từng số. Mảng lộn xộn thì không suy ra được gì về phần chưa xem.
+
+**Vì sao là O(n).** Mỗi bước có ít nhất một con trỏ tiến lên, và không con trỏ nào lùi lại. Đi được nhiều nhất n bước, thay vì n² bước như khi xét mọi cặp.
+
+## Code C#
+
+Kiểu 1, bình phương mảng đã sắp xếp:
+
+<Viz name="two-pointers" code />
+
+Kiểu 2, xóa số trùng ngay trong mảng đã sắp xếp. Hàm trả về số lượng giữ lại, kết quả nằm ở đầu mảng.
+
+<Viz name="two-pointers-unique" code />
+
+## Độ phức tạp
+
+| Ví dụ | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Bình phương | O(n): mỗi lượt loại đúng một số | O(1), chưa tính mảng kết quả |
+| Xóa số trùng | O(n): `read` đi qua mỗi số một lần | O(1): ghi ngay trong mảng cũ |
+
+Nếu mảng chưa sắp xếp mà bạn phải tự sắp, tổng thời gian thành O(n log n). Phần sắp xếp lúc này đắt hơn phần hai con trỏ.
+
+## Dấu hiệu nhận biết
+
+- Mảng đã sắp xếp, hoặc sắp xếp lại không làm hỏng câu hỏi.
+- Đáp án phụ thuộc vào hai vị trí, và cách ngây thơ là xét mọi cặp.
+- Phải sửa ngay trong mảng, không được cấp mảng mới.
+- Lọc bỏ hoặc dồn phần tử mà vẫn giữ thứ tự.
+
+**Trông giống mà không dùng được:** mảng chưa sắp xếp và đề hỏi về vị trí ban đầu. Sắp xếp là mất vị trí cũ, còn không sắp xếp thì không có lý do để loại bên nào. Lúc đó hãy nghĩ tới hash.
+
+## Lỗi hay gặp
+
+### Nhầm l < r với l \<= r
+
+Hỏi: khi hai con trỏ trỏ vào cùng một phần tử, phần tử đó còn việc phải làm không? Còn thì viết `l <= r`. Nếu mỗi bước cần **hai** phần tử khác nhau thì viết `l < r`. Với `-3, 1, 2`, bản sai trả về `0, 4, 9`.
+
+<div class="pair">
+  <Sample file="two-pointers" region="stop-early-wrong" label="Sai: bỏ sót số cuối cùng" />
+  <Sample file="two-pointers" region="stop-early-right" label="Sửa: xét cả lúc l == r" />
+</div>
+
+### Bỏ qua số trùng mà quên giới hạn
+
+Vòng lặp bỏ qua số trùng hay chạy quá cuối mảng khi các số cuối bằng nhau. Kiểm tra vị trí phải đứng **trước** phép so, vì `&&` dừng ngay khi vế trái sai.
+
+<div class="pair">
+  <Sample file="two-pointers" region="skip-wrong" label="Sai: IndexOutOfRangeException" />
+  <Sample file="two-pointers" region="skip-right" label="Sửa: kiểm tra vị trí trước" />
+</div>
+
+### Quên rằng mảng phải sắp xếp
+
+`Unique` chỉ so với số vừa giữ, nên nó chỉ thấy những số trùng đứng cạnh nhau. Không có lỗi nào được ném ra, chỉ có kết quả sai.
+
+<div class="pair">
+  <Sample file="two-pointers" region="unsorted-wrong" label="Sai: trả về 3" />
+  <Sample file="two-pointers" region="unsorted-right" label="Sửa: sắp xếp trước, trả về 2" />
+</div>
+
+## Trong Unity
+
+Kiểu đọc/ghi hợp để dọn các enemy đã bị hủy khỏi danh sách mà không tạo danh sách mới. `enemies.RemoveAll(e => e == null)` làm đúng việc đó trong một lượt, còn gọi `RemoveAt` trong vòng lặp thì mỗi lần xóa lại dời cả phần sau.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Trong ví dụ bình phương, vì sao ghi kết quả từ cuối về đầu?"
+  options={[
+    'Vì ghi từ cuối nhanh hơn',
+    'Vì so hai đầu chỉ cho biết số lớn nhất, chưa biết số nhỏ nhất',
+    'Vì r bắt đầu ở cuối mảng',
+  ]}
+  answer={1}
+>
+  Bình phương lớn nhất nằm ở một trong hai đầu, còn bình phương nhỏ nhất nằm đâu đó ở giữa. Mỗi lượt ta biết chắc số lớn nhất còn lại, nên chỗ của nó là ô trống cuối cùng.
+</Quiz>
+
+<Quiz
+  question="Chạy `Unique` trên `1, 1, 2`. Sau khi hàm trả về 2, mảng còn lại gì?"
+  options={['`1, 2`', '`1, 2, 2`', '`1, 2, 0`']}
+  answer={1}
+>
+  Độ dài mảng không đổi. Hai ô đầu là kết quả, ô thứ ba là đồ thừa còn sót. Vì vậy hàm phải trả về số lượng, và nơi gọi chỉ được dùng chừng đó ô.
+</Quiz>
+
+<Quiz
+  question="Hai con trỏ lồng trong nhau, `while` nằm trong `for`, mà mỗi con trỏ chỉ tiến không lùi. Tổng thời gian là gì?"
+  options={['O(n)', 'O(n log n)', 'O(n²)']}
+  answer={0}
+>
+  Đếm tổng số lần tiến chứ đừng đếm số vòng lặp. Mỗi con trỏ tiến nhiều nhất n lần trong cả bài, cộng lại là 2n, tức O(n).
+</Quiz>
