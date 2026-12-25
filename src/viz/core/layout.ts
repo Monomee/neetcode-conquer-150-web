@@ -3,6 +3,7 @@ import { arrayColumns, arrayNodes } from './views/array';
 import { barNodes } from './views/bars';
 import { bucketNodes } from './views/buckets';
 import { chartNodes } from './views/chart';
+import { gridNodes } from './views/grid';
 import { hashNodes } from './views/hash';
 import { stackNodes } from './views/stack';
 
@@ -42,6 +43,8 @@ function nodesOf(row: ViewState['rows'][number], width: number, cell: number): B
       return chartNodes(row, width);
     case 'buckets':
       return bucketNodes(row, width);
+    case 'grid':
+      return gridNodes(row, width);
     case 'stack':
       return stackNodes(row, width);
   }

@@ -44,7 +44,11 @@ export type BarsRow = {
   bars: (Moving & { value: number })[];
   arrows: { from: number; to: number }[];
 };
-export type ViewState = { rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow | BarsRow)[] };
+/** Lưới hàng và cột, `cells[r][c]`. null là ô trống. */
+export type GridRow = { kind: 'grid'; id: string; label: string; cells: (Cell | null)[][] };
+export type ViewState = {
+  rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow | BarsRow | GridRow)[];
+};
 
 export type Frame = {
   view: ViewState;

@@ -1,0 +1,126 @@
+---
+description: Đọc ma trận bằng tọa độ, nhận ra đường chéo và lớp, rồi dời các ô ngay trong chính ma trận đó.
+---
+
+## Vấn đề
+
+Ma trận là bảng số có hàng và cột. Phần lớn bài ma trận không cần thuật toán lạ. Chúng khó vì phải tính đúng: ô này đi về đâu, đi tới đâu thì dừng.
+
+Cách dễ là tạo một ma trận mới rồi chép sang. Nhưng nhiều đề bắt làm **tại chỗ** (in-place), nghĩa là sửa ngay trên ma trận cũ, không tạo thêm bản sao. Khi đó ghi nhầm thứ tự là mất dữ liệu.
+
+## Hình dung
+
+Bấm một phép biến đổi và nhìn số 3 bay đi. Đối chiếu tọa độ của nó với công thức.
+
+<Viz name="matrix-inplace" />
+
+## Cơ chế
+
+**Tọa độ.** `a[r][c]` là ô ở hàng `r`, cột `c`, đếm từ 0. Hàng đứng trước, cột đứng sau. Đi xuống thì `r` tăng, sang phải thì `c` tăng.
+
+**Mỗi phép biến đổi là một công thức tọa độ.** Đừng cố hình dung cả bảng cùng lúc. Lấy một ô, viết ra tọa độ trước và sau, rồi thử công thức với ô thứ hai.
+
+- **Chuyển vị** (transpose): ô `(r, c)` tới `(c, r)`. Hàng thành cột.
+- **Lật trái phải:** `r` giữ nguyên, `c` thành `n - 1 - c`.
+- **Lật trên dưới:** `c` giữ nguyên, `r` thành `n - 1 - r`.
+
+**Đổi chỗ theo cặp.** Cả ba phép trên làm hai lần thì về như cũ. Vậy các ô đi thành từng cặp đổi chỗ cho nhau, và mỗi cặp chỉ cần một biến tạm.
+
+**Đi theo lớp.** Ma trận giống củ hành: vòng ngoài cùng là lớp 0, bóc ra còn lớp 1. Muốn đi theo vòng thì giữ bốn **biên**: trên, dưới, trái, phải. Đi hết một cạnh thì kéo biên của cạnh đó vào trong một nấc. Dừng khi hai biên đối diện vượt qua nhau.
+
+**Dùng chính ma trận để ghi chú.** Khi không được cấp thêm bộ nhớ, có thể ghi dấu vào một phần của ma trận. Hỏi hai câu trước khi làm: dấu này có lẫn với dữ liệu thật không, và chỗ sắp ghi đè còn cần đọc nữa không?
+
+## Code C#
+
+Chuyển vị một ma trận vuông. Vòng trong bắt đầu từ `r + 1`, nên chỉ đi nửa trên đường chéo.
+
+<Viz name="matrix-inplace-transpose" code />
+
+Hai loại đường chéo đều có dấu hiệu riêng. Bấm để xem số nào không đổi khi đi dọc theo chúng.
+
+<Viz name="matrix-inplace-diagonals" />
+
+<div class="pair">
+
+**Tổng hai đường chéo.** Ở hàng `r`, đường chéo thứ nhất đi qua cột `r`. Đường thứ hai có `r + c = n - 1`, nên cột của nó là `n - 1 - r`. Không cần duyệt cả bảng, mỗi hàng chỉ nhìn hai ô.
+
+<Sample file="matrix-inplace" region="diagonals" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Chuyển vị ma trận n × n | O(n²): mỗi ô dời nhiều nhất một lần | O(1): một biến tạm |
+| Tổng hai đường chéo | O(n): mỗi hàng nhìn hai ô | O(1) |
+| Chép sang ma trận mới | O(n²) | O(n²) |
+
+Với ma trận m hàng, n cột, duyệt hết là O(m × n). Đừng viết O(n²) khi hai cạnh khác nhau.
+
+## Dấu hiệu nhận biết
+
+- Đề cho bảng số và yêu cầu xoay, lật, hay đi theo hình xoắn.
+- Có câu "không dùng thêm ma trận khác".
+- Các ô liên quan nằm trên cùng một đường chéo: nghĩ tới `r - c` và `r + c`.
+- Phải đi từ ngoài vào trong: nghĩ tới lớp và bốn biên.
+
+**Trông giống mà không dùng được:** chuyển vị tại chỗ một ma trận không vuông. Bảng 2 × 3 phải thành 3 × 2, hình dạng đã đổi nên bắt buộc tạo ma trận mới.
+
+## Lỗi hay gặp
+
+### Đổi chỗ mỗi cặp hai lần
+
+Cho `c` chạy từ 0 thì cặp nào cũng bị đổi rồi lại đổi về. Code chạy êm, không báo lỗi, và ma trận y như cũ.
+
+<div class="pair">
+  <Sample file="matrix-inplace" region="twice-wrong" label="Sai: ma trận không đổi" />
+  <Sample file="matrix-inplace" region="twice-right" label="Sửa: chỉ đi nửa trên" />
+</div>
+
+### Các hàng dùng chung một mảng
+
+`int[][]` là mảng chứa các mảng. `Array.Fill` chỉ tạo **một** hàng rồi gán nó cho mọi chỗ, nên sửa hàng 0 là sửa luôn mọi hàng.
+
+<div class="pair">
+  <Sample file="matrix-inplace" region="shared-wrong" label="Sai: một hàng dùng chung" />
+  <Sample file="matrix-inplace" region="shared-right" label="Sửa: tạo từng hàng" />
+</div>
+
+### Đếm ô chính giữa hai lần
+
+Khi `n` lẻ, hai đường chéo cắt nhau ở đúng một ô. Quên `if (c != r)` thì ô đó bị cộng hai lần. Hãy thử cả ma trận 3 × 3 lẫn 4 × 4, vì chỉ một trong hai làm lộ lỗi này.
+
+## Trong Unity
+
+Khối gạch trong game xếp hình là một ma trận nhỏ. Xoay khối là tính tọa độ mới cho từng ô, kiểm tra các ô đó còn trống trên bàn chơi, rồi mới ghi vào. Tính xong hết rồi mới ghi thì hủy được khi khối bị vướng.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Lật trái phải ma trận 4 × 4. Ô (1, 0) đi tới đâu?"
+  options={['(2, 0)', '(1, 3)', '(0, 1)']}
+  answer={1}
+>
+  Hàng giữ nguyên, cột thành 4 - 1 - 0 = 3. Còn (2, 0) là lật trên dưới, và (0, 1) là chuyển vị.
+</Quiz>
+
+<Quiz
+  question="Hai ô (2, 5) và (4, 7) có cùng nằm trên một đường chéo không?"
+  options={[
+    'Có, vì r - c của cả hai đều là -3',
+    'Có, vì r + c của cả hai bằng nhau',
+    'Không, vì chúng khác hàng và khác cột',
+  ]}
+  answer={0}
+>
+  2 - 5 và 4 - 7 đều bằng -3, nên chúng nằm trên cùng một đường chéo đi xuống phải. Tổng r + c là 7 và 11, khác nhau.
+</Quiz>
+
+<Quiz
+  question="Chuyển vị ma trận 100 × 100 tại chỗ cần bao nhiêu lần đổi chỗ?"
+  options={['10.000', '5.000', '4.950']}
+  answer={2}
+>
+  Bỏ 100 ô trên đường chéo, còn 9.900 ô, ghép thành 4.950 cặp. Mỗi cặp đổi một lần.
+</Quiz>

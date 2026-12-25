@@ -33,7 +33,7 @@ src/
   components/                Code, Quiz, Callout, Viz, ProblemList…
   viz/
     core/player.ts           bộ điều khiển chạy từng bước
-    core/views/              array, hash, chart, buckets, stack, bars, list, tree, graph, grid, table, bits
+    core/views/              array, hash, chart, buckets, stack, bars, grid, list, tree, graph, grid, table, bits
     <lesson-id>.ts           thuật toán → danh sách khung hình
   lib/roadmap.ts progress.ts url.ts
   pages/index.astro  lo-trinh.astro  bai/[id].astro  on-tap.astro
