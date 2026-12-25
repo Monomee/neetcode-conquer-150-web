@@ -27,6 +27,7 @@ public static class SearchArray
             return [-1, -1];
 
         // đầu của số kế tiếp, lùi lại một ô
+        // (target là int.MaxValue thì + 1 bị tràn)
         int last = LowerBound(nums, target + 1) - 1;
         return [first, last];
     }
