@@ -1,0 +1,117 @@
+---
+description: Cứ xét hết mọi cạnh, lặp lại đủ số vòng. Chậm hơn Dijkstra, nhưng chịu được cạnh âm và biết cả khi nào bài toán vô nghiệm.
+---
+
+## Vấn đề
+
+Đổi tiền qua lại giữa các loại, có chỗ lỗ, có chỗ lời. Coi mỗi lần đổi là một cạnh, lỗ là số dương, lời là số **âm**. Đường nào lợi nhất?
+
+Dijkstra chịu thua: nó chốt đỉnh gần nhất và không bao giờ quay lại, trong khi một cạnh âm phía sau có thể làm đường khác rẻ hơn. Cần một cách không chốt vội.
+
+## Hình dung
+
+Đồ thị 5 đỉnh, có cạnh 2-1 giá -2. Kéo thanh qua từng vòng và xem ô nào vừa giảm. Sau đó đổi sang "Dùng thẳng một mảng" và xem vòng 1.
+
+<Viz name="bellman-ford" />
+
+## Cơ chế
+
+**Nới cạnh** (relax) a → b là hỏi: đi tới a rồi qua cạnh này thì tới b có rẻ hơn không? Rẻ hơn thì ghi lại.
+
+**Bellman-Ford** không chọn lựa gì cả: nới **mọi** cạnh, hết lượt thì gọi là một vòng. Rồi làm lại.
+
+**Cần mấy vòng?** Điều quan trọng nhất của bài:
+
+> Sau vòng i, ta đã biết đường rẻ nhất trong số các đường dùng **tối đa i cạnh**.
+
+Lý do: đường tốt nhất có i cạnh gồm một đường tốt nhất có i - 1 cạnh, cộng thêm cạnh cuối. Vòng trước lo phần đầu, vòng này nới cạnh cuối. Đây chính là quy hoạch động, với trạng thái là "số cạnh được dùng" và "đỉnh cuối".
+
+Đường không đi lặp đỉnh nào thì có nhiều nhất V - 1 cạnh. Vậy **V - 1 vòng** là đủ.
+
+**Chu trình âm** là một vòng đi hết rồi về chỗ cũ mà tổng nhỏ hơn 0. Cứ chạy quanh đó thì càng đi càng rẻ, nên không có đường rẻ nhất.
+
+Cách nhận ra: làm thêm vòng thứ V. Nếu vẫn còn cạnh nới được thì đường tốt nhất cần từ V cạnh trở lên, tức là phải lặp đỉnh. Chỉ có chu trình âm mới khiến việc lặp đỉnh có lợi.
+
+**Bản sao hay một mảng?** Trong lúc nới, đọc số của **vòng trước** hay đọc luôn số **vừa sửa**?
+
+- **Dùng thẳng một mảng:** số vừa sửa được dùng ngay. Trong một vòng có thể đi được nhiều cạnh liền nhau, nên thường xong sớm. Kết quả cuối vẫn đúng.
+- **Dùng bản sao của vòng trước:** mỗi vòng đi thêm **đúng một** cạnh. Chậm hơn, nhưng câu "tối đa i cạnh" mới đúng từng chữ.
+
+Chỉ hỏi đường rẻ nhất thì dùng một mảng cho gọn. Đề **giới hạn số cạnh** thì bắt buộc phải có bản sao, nếu không vòng 1 đã lén dùng đường dài 4 cạnh, đúng như trên hình.
+
+## Code C#
+
+Bản thường, dùng một mảng. Đồ thị chỉ là danh sách cạnh, không cần danh sách kề hay heap.
+
+<Viz name="bellman-ford-run" code />
+
+`far` bằng nửa `int.MaxValue` nên cộng thêm một giá vừa phải cũng không tràn. Điều kiện `dist[from] < far` để không đi tiếp từ một đỉnh chưa tới được.
+
+## Độ phức tạp
+
+| | Dijkstra | Bellman-Ford |
+|---|---|---|
+| Thời gian | O(E log V) | O(V × E) |
+| Bộ nhớ | O(V + E) | O(V) |
+| Cạnh âm | Không | Được |
+| Phát hiện chu trình âm | Không | Được |
+| Giới hạn số cạnh | Không sẵn | Tự nhiên, theo số vòng |
+
+**Dừng sớm:** cả một vòng không nới được cạnh nào thì các vòng sau cũng vậy, dừng luôn được. Nhiều đồ thị xong chỉ sau vài vòng.
+
+## Dấu hiệu nhận biết
+
+- Có giá **âm**: lời lỗ, hoàn tiền, nạp lại năng lượng.
+- Đường rẻ nhất mà chỉ được dùng **tối đa k cạnh**.
+- Hỏi có vòng nào chạy mãi mà sinh lời không.
+
+**Trông giống mà không cần:** mọi giá đều không âm và không giới hạn số cạnh. Dijkstra nhanh hơn nhiều.
+
+## Lỗi hay gặp
+
+### Cộng vào int.MaxValue
+
+Đỉnh chưa tới được mà đem cộng thêm thì tràn thành số âm rất lớn. Nó "rẻ" hơn mọi thứ và làm hỏng cả bảng.
+
+<div class="pair">
+  <Sample file="bellman-ford" region="far-wrong" label="Sai: vô cực cộng 5 ra số âm" />
+  <Sample file="bellman-ford" region="far-right" label="Sửa: chỉ đi tiếp từ đỉnh đã tới" />
+</div>
+
+### Quên bản sao khi giới hạn số cạnh
+
+Kết quả phụ thuộc vào **thứ tự** các cạnh trong danh sách: có lúc đúng, có lúc rẻ quá mức cho phép. Lỗi kiểu này rất khó tìm, vì ví dụ nhỏ thường vẫn qua.
+
+### Đếm nhầm số vòng
+
+V đỉnh thì V - 1 vòng, không phải V. Vòng thứ V chỉ để kiểm tra. Còn khi đề nói "tối đa k điểm dừng ở giữa" thì đó là **k + 1** cạnh. Đọc kỹ đề đang đếm đỉnh hay đếm cạnh.
+
+### Cạnh âm trong đồ thị hai chiều
+
+Một cạnh hai chiều có giá âm đã là một chu trình âm: cứ đi qua đi lại. Cạnh âm chỉ có nghĩa trên đồ thị có hướng.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Đồ thị có 6 đỉnh, không có chu trình âm. Nhiều nhất cần mấy vòng để chắc chắn đúng?"
+  options={['5', '6', 'Bằng số cạnh']}
+  answer={0}
+>
+  Đường không lặp đỉnh có nhiều nhất 5 cạnh. Vòng thứ 6 chỉ dùng để kiểm tra chu trình âm.
+</Quiz>
+
+<Quiz
+  question="Danh sách cạnh theo thứ tự 0-1 giá 1, 1-2 giá 1. Dùng thẳng một mảng, sau vòng 1 thì đỉnh 2 có số mấy?"
+  options={['Vô cực', '1', '2']}
+  answer={2}
+>
+  Đỉnh 1 vừa thành 1 và được dùng ngay cho cạnh sau. Đường này có 2 cạnh dù mới xong 1 vòng. Có bản sao thì đỉnh 2 vẫn là vô cực.
+</Quiz>
+
+<Quiz
+  question="Vòng 2 không nới được cạnh nào. Làm gì tiếp?"
+  options={['Vẫn phải chạy đủ số vòng', 'Dừng được, kết quả đã cuối cùng', 'Kết luận có chu trình âm']}
+  answer={1}
+>
+  Không số nào đổi thì vòng sau cũng nhìn thấy đúng những số đó, và cũng không đổi gì.
+</Quiz>
