@@ -1,0 +1,123 @@
+---
+description: Mỗi món dùng bao nhiêu lần cũng được. Một mảng theo sức chứa là đủ, và chiều duyệt quyết định món có được dùng lại hay không.
+---
+
+## Vấn đề
+
+Bạn có thanh gỗ dài 8 mét. Khúc 1 mét bán 2 đồng, khúc 2 mét bán 5 đồng, khúc 3 mét bán 7 đồng, khúc 4 mét bán 8 đồng. Cắt thế nào để bán được nhiều nhất?
+
+Mỗi khúc cắt bao nhiêu lần cũng được. Thử mọi cách cắt thì số cách tăng gấp đôi sau mỗi mét. Nhưng chú ý: sau khi cắt một khúc, phần còn lại lại là **chính bài toán đó** với thanh ngắn hơn.
+
+## Hình dung
+
+Mỗi mũi tên là một cách chọn khúc cuối. Kéo thanh để đổi độ dài, rồi lần theo các mũi tên xanh lá về 0.
+
+<Viz name="knapsack-unbounded" />
+
+## Cơ chế
+
+**Bài toán cái balo** (knapsack): có sức chứa giới hạn và một số món. **Không giới hạn** (unbounded) nghĩa là mỗi món lấy bao nhiêu lần cũng được.
+
+**Bốn câu hỏi của DP:**
+
+1. **Trạng thái:** `dp[c]` là đáp án tốt nhất với sức chứa c.
+2. **Chuyển:** món **cuối cùng** bỏ vào là món nào? Nếu nó nặng w thì trước đó sức chứa là c - w. Thử mọi món rồi chọn cái tốt nhất.
+3. **Trường hợp đầu:** `dp[0]`, balo rỗng.
+4. **Đáp án:** `dp[n]`.
+
+**Vì sao món được dùng lại?** Vì `dp[c - w]` là đáp án tốt nhất cho sức chứa nhỏ hơn, và **có thể đã chứa chính món đó**. Trong hình, thanh dài 4 cắt thành 2 + 2: ô 4 nhìn về ô 2, mà ô 2 cũng dùng khúc 2.
+
+Muốn vậy thì khi tính ô c, ô c - w phải tính xong rồi. Nên sức chứa duyệt **tăng dần**.
+
+**Khi đề hỏi "có bao nhiêu cách"** thì thay "chọn tốt nhất" bằng "cộng lại". Lúc này thứ tự của hai vòng lặp bỗng thành quan trọng:
+
+<Viz name="knapsack-unbounded-order" />
+
+- **Món ở vòng ngoài:** xét xong món này mới tới món kia. 1 + 2 và 2 + 1 là một. Đếm **tổ hợp**.
+- **Sức chứa ở vòng ngoài:** ở mỗi ô, món cuối là gì cũng được. 1 + 2 khác 2 + 1. Đếm **hoán vị**.
+
+Khi tìm lớn nhất hay nhỏ nhất thì thứ tự nào cũng ra cùng đáp án, vì đếm trùng không làm đổi số lớn nhất.
+
+## Code C#
+
+**Ít số chính phương nhất có tổng bằng n.** Món là 1, 4, 9, 16... Mỗi món nặng bằng chính nó, dùng một món tốn 1. Ở đây phải **vừa khít** n, nên ô chưa ghép được cần một giá trị "vô cực".
+
+<Viz name="knapsack-unbounded-squares" code />
+
+<div class="pair">
+
+**Cắt thanh gỗ.** Sức chứa ở vòng ngoài cũng được, vì đang tìm lớn nhất.
+
+Mọi ô bắt đầu từ 0. Không cần vừa khít, vì gỗ thừa thì bỏ.
+
+<Sample file="knapsack-unbounded" region="rod" />
+
+</div>
+
+## Độ phức tạp
+
+| Bài | Thời gian | Bộ nhớ |
+|---|---|---|
+| Balo không giới hạn, k món, sức chứa n | O(k × n) | O(n) |
+| Số chính phương | O(n√n): có √n món | O(n) |
+
+Chú ý: n ở đây là **độ lớn** của con số, không phải số phần tử. Sức chứa một tỷ thì mảng một tỷ ô, dù chỉ có ba món.
+
+## Dấu hiệu nhận biết
+
+- "Dùng bao nhiêu lần cũng được", "số lượng không giới hạn".
+- Có một tổng phải đạt tới, và một bộ các số để ghép.
+- Hỏi ít món nhất, giá trị cao nhất, hoặc số cách ghép.
+
+**Trông giống mà không cần DP:** chỉ được bán khúc có giá trên mỗi mét cao nhất, và cắt khúc lẻ tùy ý. Khi chia nhỏ được thì tham lam là đủ. Khúc nguyên thì không.
+
+## Lỗi hay gặp
+
+### Cộng 1 vào int.MaxValue
+
+Muốn đánh dấu "chưa ghép được" bằng một số thật lớn. Nhưng `int.MaxValue + 1` tràn thành số âm, và số âm thì luôn thắng trong `Math.Min`.
+
+<div class="pair">
+  <Sample file="knapsack-unbounded" region="infinite-wrong" label="Sai: ra hơn âm 2 tỷ" />
+  <Sample file="knapsack-unbounded" region="infinite-right" label="Sửa: vô cực vừa đủ dùng" />
+</div>
+
+Tới cuối, ô nào còn lớn hơn n là không ghép được.
+
+### Lẫn "nhiều nhất tới c" với "đúng bằng c"
+
+Khởi tạo mọi ô bằng 0 nghĩa là chấp nhận còn thừa chỗ. Khởi tạo bằng vô cực, chỉ `dp[0] = 0`, nghĩa là phải vừa khít. Đọc kỹ đề muốn cái nào.
+
+### Đếm nhầm hoán vị
+
+Kết quả lớn hơn mong đợi thì gần như chắc là hai vòng lặp bị đảo. Thử với ví dụ nhỏ: ghép tổng 3 từ 1 và 2 có 2 tổ hợp, hoặc 3 hoán vị.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Vì sao sức chứa phải duyệt tăng dần?"
+  options={[
+    'Để ô c - w đã tính cả khả năng dùng món đang xét',
+    'Để tránh chỉ số âm',
+    'Vì mảng trong C# chỉ duyệt được một chiều',
+  ]}
+  answer={0}
+>
+  Ô nhỏ đã xét món này rồi thì ô lớn nhìn về nó, và món được dùng thêm lần nữa. Bài sau sẽ cần đúng điều ngược lại.
+</Quiz>
+
+<Quiz
+  question="Có các khúc 3 và 5, cần đúng tổng 7. Với vô cực là n + 1 = 8, dp[7] cuối cùng là bao nhiêu?"
+  options={['0', '7', '8']}
+  answer={2}
+>
+  Không ghép được 7, nên ô đó vẫn là vô cực. Chương trình phải kiểm tra và trả về "không được".
+</Quiz>
+
+<Quiz
+  question="Ghép tổng 5 từ các số 1 và 5, tính cả thứ tự. Có mấy cách?"
+  options={['1', '2', '6']}
+  answer={1}
+>
+  1 + 1 + 1 + 1 + 1 và 5. Hai cách này không có cách xếp nào khác, nên tổ hợp hay hoán vị đều ra 2.
+</Quiz>
