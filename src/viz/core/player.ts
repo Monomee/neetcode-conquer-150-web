@@ -61,9 +61,9 @@ class LessonViz extends HTMLElement {
     );
 
     if (this.viz.kind === 'direct') {
-      const { range, sliders = [], pick } = this.viz;
+      const { range, sliders = [], pick, hover } = this.viz;
       if (pick) {
-        this.find('svg').addEventListener('click', ({ target }) => {
+        this.find('svg').addEventListener(hover ? 'pointerover' : 'click', ({ target }) => {
           const key = (target as Element).closest<SVGGElement>('g.token')?.dataset.key;
           const values = key && pick(this.values, key);
           if (!values) return;

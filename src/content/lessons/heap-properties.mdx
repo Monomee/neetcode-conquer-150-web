@@ -1,0 +1,118 @@
+---
+description: Cấu trúc luôn biết số nhỏ nhất mà không cần sắp xếp hết. Nhìn như cây, nhưng cất gọn trong một mảng.
+---
+
+## Vấn đề
+
+Phòng cấp cứu nhận bệnh nhân liên tục. Lúc nào cũng phải gọi người nguy cấp nhất vào trước, dù họ tới sau. Hàng đợi thường không làm được vì chỉ biết ai tới trước. Sắp xếp lại cả danh sách mỗi khi có người mới thì phí: ta chỉ cần biết **một** người đứng đầu, không cần thứ tự của tất cả.
+
+## Hình dung
+
+Rê chuột hoặc chạm vào một nút trên cây, hoặc một ô trong mảng. Hai chỗ sáng lên cùng lúc vì chúng là một.
+
+<Viz name="heap-properties" />
+
+## Cơ chế
+
+**Heap** (đống) là cây nhị phân theo hai luật:
+
+1. **Luật thứ tự.** Với **min-heap**, cha không bao giờ lớn hơn con. Nhờ vậy số nhỏ nhất luôn ở gốc. **Max-heap** thì ngược lại: số lớn nhất ở gốc.
+2. **Luật hình dáng.** Mọi tầng đều kín, trừ tầng cuối, và tầng cuối dồn hết về bên trái.
+
+**Vì sao cất được trong mảng?** Vì cây không có lỗ hổng. Đánh số từng nút theo tầng, từ trái sang, thì các số chạy liền từ 0 tới n - 1. Không cần con trỏ nào, vì tính ra được cha và con:
+
+| Từ ô i | Tới ô |
+|---|---|
+| Con trái | 2i + 1 |
+| Con phải | 2i + 2 |
+| Cha | (i - 1) / 2, bỏ phần lẻ |
+
+**Heap không phải mảng đã sắp xếp.** Luật chỉ nói về cha và con. Hai anh em thì ai lớn hơn cũng được, và một số ở tầng 2 có thể lớn hơn một số ở tầng 3 của nhánh khác. Heap chỉ hứa đúng một điều: gốc là nhỏ nhất. Hứa ít nên giữ lời hứa rất rẻ.
+
+**Khác với cây tìm kiếm.** BST so trái với phải nên tìm được số bất kỳ. Heap so trên với dưới nên chỉ biết số nhỏ nhất. Muốn tìm số 42 trong heap thì phải dò cả mảng.
+
+## Code C#
+
+**Kiểm tra một mảng có phải min-heap không.** Chỉ cần xét từng ô với cha của nó. Bắt đầu từ ô 1 vì gốc không có cha.
+
+<Viz name="heap-properties-check" code />
+
+<div class="pair">
+
+**C# có sẵn heap.** `PriorityQueue<TElement, TPriority>` là min-heap: số ưu tiên **nhỏ** ra trước. Nó tách riêng thứ cần cất và số dùng để so sánh.
+
+Muốn cất chính các con số thì truyền một số hai lần: `Enqueue(x, x)`.
+
+<Sample file="heap-properties" region="priority-queue" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian |
+|---|---|
+| Xem số nhỏ nhất | O(1): luôn ở ô 0 |
+| Thêm, lấy số nhỏ nhất ra | O(log n), bài kế tiếp |
+| Tìm một số bất kỳ | O(n): không có luật nào giúp bỏ nhánh |
+| Kiểm tra có phải heap | O(n) |
+
+Bộ nhớ là O(n), đúng bằng một mảng, không tốn thêm con trỏ như cây thường.
+
+## Dấu hiệu nhận biết
+
+- Cứ lặp lại việc "lấy cái nhỏ nhất ra", xen kẽ với thêm cái mới vào.
+- Đề hỏi k phần tử lớn nhất, nhỏ nhất, gần nhất, nhiều nhất.
+- Có nhiều dãy đã sắp xếp và cần trộn chúng.
+- Mô phỏng: việc nào sớm nhất hoặc gấp nhất thì làm trước.
+
+**Trông giống mà không hợp:** cần cả nhỏ nhất lẫn lớn nhất, hoặc phải xóa một phần tử ở giữa. `SortedSet` làm được cả hai việc đó.
+
+## Lỗi hay gặp
+
+### Dùng công thức của mảng bắt đầu từ 1
+
+Nhiều sách đánh số từ 1, khi đó cha của i là i / 2. Mảng C# bắt đầu từ 0 nên phải trừ 1 trước. Dùng nhầm thì có lúc so một ô với chính anh em của nó.
+
+<div class="pair">
+  <Sample file="heap-properties" region="parent-wrong" label="Sai: ô 2 nhận nhầm ô 1 làm cha" />
+  <Sample file="heap-properties" region="parent-right" label="Sửa: ô 1 và ô 2 cùng cha là ô 0" />
+</div>
+
+### Đọc heap như một dãy đã sắp xếp
+
+`UnorderedItems` cho xem mọi phần tử, theo đúng thứ tự đang nằm trong mảng. Tên của nó đã nói rõ là không theo thứ tự. Muốn tăng dần thì phải lấy ra từng cái.
+
+<div class="pair">
+  <Sample file="heap-properties" region="read-wrong" label="Sai: chỉ phần tử đầu là chắc chắn" />
+  <Sample file="heap-properties" region="read-right" label="Sửa: Dequeue tới khi hết" />
+</div>
+
+### Trông chờ thứ tự khi bằng nhau
+
+`PriorityQueue` không hứa ai vào trước thì ra trước khi hai số ưu tiên bằng nhau. Cần điều đó thì dùng ưu tiên là một tuple: `(priority, thứ tự vào)`.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Min-heap có 10 phần tử khác nhau. Số lớn nhất nằm ở đâu?"
+  options={['Luôn ở ô cuối cùng', 'Ở một trong các lá', 'Ở con phải của gốc']}
+  answer={1}
+>
+  Nút có con thì phải nhỏ hơn con, nên không thể là lớn nhất. Vậy nó là lá, nhưng lá nào thì không biết trước.
+</Quiz>
+
+<Quiz
+  question="Ô 11 có cha ở ô nào?"
+  options={['5', '6', '10']}
+  answer={0}
+>
+  (11 - 1) / 2 = 5. Kiểm tra lại: con trái của ô 5 là 2 × 5 + 1 = 11.
+</Quiz>
+
+<Quiz
+  question="Mảng tăng dần như 1, 2, 3, 4, 5 có phải min-heap không?"
+  options={['Có', 'Không', 'Tùy số phần tử']}
+  answer={0}
+>
+  Cha luôn đứng trước con trong mảng, nên cha không lớn hơn con. Chiều ngược lại thì sai: heap không nhất thiết tăng dần.
+</Quiz>

@@ -129,6 +129,7 @@ export type DirectViz = {
   sliders?: { id: string; label: string; stops: number[] }[];
   /** Bấm vào ô hay nút có khóa `key` trên hình. Trả về giá trị mới, hoặc undefined nếu ô đó không bấm được. */
   pick?(values: Values, key: string): Values | undefined;
+  hover?: boolean; // rê chuột qua là chọn, khỏi bấm
   show(values: Values): Frame;
 };
 
