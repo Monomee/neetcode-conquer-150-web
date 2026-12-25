@@ -1,0 +1,113 @@
+---
+description: Thử một lối, sai thì lùi lại và trả mọi thứ về như cũ. Khuôn chọn, đi tiếp, bỏ chọn dùng cho mọi bài quay lui.
+---
+
+## Vấn đề
+
+Bạn đi trong mê cung và cầm cuộn chỉ để nhớ đường. Tới ngõ cụt thì cuộn chỉ lại, quay về ngã rẽ gần nhất rồi thử lối khác. Cuối cùng, sợi chỉ trên mặt đất chính là đường từ cửa vào tới lối ra.
+
+DFS đã biết cách đi và cách lùi. Nhưng nếu đề không chỉ hỏi "có đường không?" mà còn hỏi "đường đó đi qua đâu?", ta phải tự giữ sợi chỉ. Và phải cuộn lại đúng lúc.
+
+## Hình dung
+
+`path` là sợi chỉ. Để ý lúc gặp ngõ cụt: phần tử cuối bị gỡ ra trước khi đi lối khác.
+
+<Viz name="tree-maze" />
+
+## Cơ chế
+
+**Quay lui** (backtracking) là thử từng lựa chọn, đi sâu vào nó, rồi **trả lại** để thử lựa chọn kế. Khuôn luôn có ba việc:
+
+1. **Chọn:** ghi lựa chọn vào `path`.
+2. **Đi tiếp:** gọi đệ quy với phần còn lại.
+3. **Bỏ chọn:** gỡ đúng thứ vừa ghi.
+
+**Vì sao phải bỏ chọn?** Cả quá trình chỉ dùng **một** `path` chung. Không gỡ thì lựa chọn của nhánh cũ còn nằm lại khi sang nhánh mới. Lời hứa cần giữ ở mọi hàm: *lúc tôi trả về, `path` giống hệt lúc tôi được gọi.* Mọi lời gọi giữ lời hứa đó thì không ai phải lo về ai.
+
+**Sao không tạo path mới cho mỗi nhánh?** Làm được, và không phải bỏ chọn. Nhưng mỗi bước phải chép cả đường đi, tốn hơn nhiều. Dùng chung một `path` thì mỗi bước chỉ thêm và gỡ một phần tử.
+
+**Dừng khi thấy một, hay đi hết?** Hai kiểu bài khác nhau ở đây:
+
+- **Tìm một đáp án:** trả về `bool`. Thấy rồi thì trả `true` ngay, không bỏ chọn nữa, và `path` chính là đáp án.
+- **Tìm mọi đáp án:** không trả về gì. Mỗi lần thấy thì **chép** `path` vào kết quả, rồi vẫn đi tiếp.
+
+## Code C#
+
+**Mọi đường từ gốc tới lá có tổng bằng `target`.** Kiểu thứ hai: đi hết cây, gặp cái nào chép cái đó.
+
+<Viz name="tree-maze-paths" code />
+
+<div class="pair">
+
+**Tìm một lối ra.** Kiểu thứ nhất. Dòng `return true` nằm trước dòng bỏ chọn, nên khi tìm thấy thì `path` được giữ nguyên.
+
+<Sample file="tree-maze" region="maze" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Tìm một lối ra | O(n): mỗi nút ghé nhiều nhất một lần | O(h): call stack và `path` |
+| Liệt kê mọi đường | O(n × h): tới lá thì chép cả đường | O(h), chưa kể kết quả |
+
+Trên cây thì quay lui rẻ, vì mỗi nút chỉ có một đường tới. Các bài sau tự **tạo ra** cây lựa chọn, và cây đó có thể có hàng triệu nút.
+
+## Dấu hiệu nhận biết
+
+- Đề đòi **liệt kê** mọi cách, không chỉ đếm hay tìm cách tốt nhất.
+- Phải ra nhiều quyết định nối tiếp, và một quyết định sai chỉ lộ ra ở phía sau.
+- Dữ liệu nhỏ: n khoảng 20 trở xuống.
+
+**Trông giống mà không cần:** chỉ hỏi có đường hay không, hoặc tổng bằng bao nhiêu. Truyền con số xuống qua tham số là đủ, không cần giữ `path`.
+
+## Lỗi hay gặp
+
+### Thêm path vào kết quả mà không chép
+
+Đây là lỗi số một. `List` là kiểu tham chiếu, nên `result.Add(path)` chỉ cất một con trỏ tới cùng một `List`. Đi xong thì `path` rỗng, và mọi kết quả đều rỗng theo.
+
+<div class="pair">
+  <Sample file="tree-maze" region="copy-wrong" label="Sai: ra toàn danh sách rỗng" />
+  <Sample file="tree-maze" region="copy-right" label="Sửa: chép ra List mới" />
+</div>
+
+### Return sớm trước khi bỏ chọn
+
+Đã thêm vào `path` thì mọi lối thoát của hàm đều phải gỡ ra. Một lệnh `return` ở giữa là bỏ sót.
+
+<div class="pair">
+  <Sample file="tree-maze" region="return-wrong" label="Sai: lá cũ còn nằm trong path" />
+  <Sample file="tree-maze" region="return-right" label="Sửa: chỉ có một lối ra khỏi hàm" />
+</div>
+
+### Bỏ chọn nhầm thứ
+
+Dùng `path.Remove(node.val)` thì C# xóa phần tử **đầu tiên** có giá trị đó, không phải phần tử cuối. Luôn dùng `RemoveAt(path.Count - 1)`.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Hàm quay lui trả về, và path dài hơn 1 so với lúc gọi. Chuyện gì đã xảy ra?"
+  options={['Bình thường, vì đã đi thêm một bước', 'Có chỗ chọn mà chưa bỏ chọn', 'Kết quả chưa được chép']}
+  answer={1}
+>
+  Lời hứa là trả lại nguyên trạng. Trừ khi hàm cố tình giữ `path` vì đã tìm thấy đáp án, dài hơn nghĩa là quên gỡ.
+</Quiz>
+
+<Quiz
+  question="Vì sao truyền rest (kiểu int) xuống lời gọi con thì không cần trả lại?"
+  options={['Vì mỗi lời gọi có bản sao riêng của số đó', 'Vì int không bao giờ đổi', 'Vì C# tự khôi phục']}
+  answer={0}
+>
+  `int` là kiểu giá trị. Sửa `rest` trong hàm con không đụng tới `rest` của cha. `List` thì khác: cha và con dùng chung một cái.
+</Quiz>
+
+<Quiz
+  question="Cây có 1000 lá, mỗi đường dài 10. Tìm mọi đường thỏa điều kiện, phần tốn nhất khi mọi đường đều thỏa là gì?"
+  options={['Thêm và gỡ từng nút', 'Chép path ở mỗi lá', 'Gọi đệ quy với null']}
+  answer={1}
+>
+  Mỗi lá chép 10 phần tử, tổng cỡ 10.000. Thêm và gỡ thì mỗi nút chỉ một lần.
+</Quiz>

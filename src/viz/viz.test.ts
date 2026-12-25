@@ -49,7 +49,7 @@ describe.each(Object.entries(modules))('%s', (_path, viz) => {
 
   test('nhãn dòng code có trong samples', () => {
     const lines = runs.flat().flatMap(({ line }) => line ?? []);
-    if (viz.kind === 'direct') return expect(lines).toEqual([]);
+    if (viz.kind === 'direct' || !viz.sample) return expect(lines).toEqual([]);
     const source = sources[`../../samples/Lessons/${viz.sample.file}.cs`]!;
     const { labels } = extract(source, viz.sample.region);
     expect(lines.length).toBeGreaterThan(0);

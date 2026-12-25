@@ -97,13 +97,19 @@ export type Frame = {
 export type Values = Record<string, string>;
 type Input = { id: string; label: string; hint: string };
 type Sample = { file: string; region: string };
+/** Bấm vào ô hay nút có khóa `key` trên hình. Trả về giá trị mới, hoặc undefined nếu ô đó không bấm được. */
+type Pick = (values: Values, key: string) => Values | undefined;
 
-/** Nhập dữ liệu, thuật toán chạy ra danh sách khung. */
+/**
+ * Nhập dữ liệu, thuật toán chạy ra danh sách khung.
+ * Không có `sample` khi bài chỉ dạy cơ chế bằng hình, vì code sẽ lộ lời giải một bài tập.
+ */
 export type StepsViz = {
   kind: 'steps';
-  sample: Sample;
+  sample?: Sample;
   inputs: Input[];
   presets: { label: string; values: Values }[];
+  pick?: Pick;
   frames(values: Values): Frame[];
 };
 
@@ -127,8 +133,7 @@ export type DirectViz = {
   presets: { label: string; values: Values }[];
   range?: { row: string; start: Input; end: Input; size(values: Values): number };
   sliders?: { id: string; label: string; stops: number[] }[];
-  /** Bấm vào ô hay nút có khóa `key` trên hình. Trả về giá trị mới, hoặc undefined nếu ô đó không bấm được. */
-  pick?(values: Values, key: string): Values | undefined;
+  pick?: Pick;
   hover?: boolean; // rê chuột qua là chọn, khỏi bấm
   show(values: Values): Frame;
 };

@@ -60,17 +60,21 @@ class LessonViz extends HTMLElement {
       this.go(Number((target as HTMLInputElement).value)),
     );
 
-    if (this.viz.kind === 'direct') {
-      const { range, sliders = [], pick, hover } = this.viz;
-      if (pick) {
-        this.find('svg').addEventListener(hover ? 'pointerover' : 'click', ({ target }) => {
-          const key = (target as Element).closest<SVGGElement>('g.token')?.dataset.key;
-          const values = key && pick(this.values, key);
-          if (!values) return;
-          this.fillForm(values);
-          this.use(values);
-        });
-      }
+    const { viz } = this;
+    if (viz.kind !== 'actions' && viz.pick) {
+      const { pick } = viz;
+      const hover = viz.kind === 'direct' && viz.hover;
+      this.find('svg').addEventListener(hover ? 'pointerover' : 'click', ({ target }) => {
+        const key = (target as Element).closest<SVGGElement>('g.token')?.dataset.key;
+        const values = key && pick(this.values, key);
+        if (!values) return;
+        this.fillForm(values);
+        this.use(values);
+      });
+    }
+
+    if (viz.kind === 'direct') {
+      const { range, sliders = [] } = viz;
       if (range) this.listenRange(range);
       for (const { id, stops } of sliders) {
         this.find(`[data-slider="${id}"]`).addEventListener('input', ({ target }) =>

@@ -14,7 +14,8 @@ const modules = import.meta.glob<Viz>(['../viz/*.ts', '!../viz/*.test.ts'], {
 });
 const viz = modules[`../viz/${name}.ts`];
 if (!viz) throw new Error(`Không có src/viz/${name}.ts`);
-if (code && viz.kind === 'direct') throw new Error(`${name}: hình thao tác trực tiếp không có code`);
+const sample = viz.kind === 'direct' ? undefined : viz.sample;
+if (code && !sample) throw new Error(`${name}: hình này không có code mẫu`);
 
 const id = `${name}${code ? '-code' : ''}`;
 const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
@@ -54,7 +55,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
         ? 'Khung minh họa'
         : 'Khung minh họa: phím mũi tên để lùi hoặc tới một bước, phím cách để chạy hoặc dừng'}
     >
-      <svg class:list={{ draggable: viz.kind === 'direct' && viz.range, pickable: viz.kind === 'direct' && viz.pick }} aria-hidden="true"></svg>
+      <svg class:list={{ draggable: viz.kind === 'direct' && viz.range, pickable: viz.kind !== 'actions' && viz.pick }} aria-hidden="true"></svg>
     </div>
     <noscript><p>Hình minh họa cần JavaScript để chạy.</p></noscript>
     {
@@ -139,7 +140,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
       )
     }
   </div>
-  {code && viz.kind !== 'direct' && <Sample {...viz.sample} />}
+  {code && sample && <Sample {...sample} />}
   </div>
 </lesson-viz>
 
