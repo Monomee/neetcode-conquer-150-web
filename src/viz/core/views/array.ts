@@ -7,7 +7,11 @@ const POINTER = 20;
 const CHAR = 8.4; // bề rộng một ký tự của tên con trỏ
 
 export const arrayColumns = (row: ViewState['rows'][number]) =>
-  row.kind === 'array' ? row.cells.length + (row.shift ?? 0) : 0;
+  row.kind === 'array'
+    ? row.cells.length + (row.shift ?? 0)
+    : row.kind === 'bars'
+      ? row.bars.length
+      : 0;
 
 /** Hàng ô vuông: chỉ số nằm dưới, con trỏ nằm dưới chỉ số. */
 export function arrayNodes(row: ArrayRow, cell: number): Block {

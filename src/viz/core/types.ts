@@ -35,7 +35,15 @@ export type BucketsRow = {
 };
 /** Chồng đứng, phần tử cuối của `items` là đỉnh. `room` là số tầng chừa sẵn, bằng nhau ở mọi khung. */
 export type StackRow = { kind: 'stack'; id: string; label: string; room: number; items: Cell[] };
-export type ViewState = { rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow)[] };
+/** Mỗi số là một cột, không âm. Mũi tên nối từ cột `from` tới cột `to` cao hơn nó. */
+export type BarsRow = {
+  kind: 'bars';
+  id: string;
+  label: string;
+  bars: (Moving & { value: number })[];
+  arrows: { from: number; to: number }[];
+};
+export type ViewState = { rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow | BarsRow)[] };
 
 export type Frame = {
   view: ViewState;

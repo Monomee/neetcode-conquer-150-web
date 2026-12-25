@@ -1,5 +1,6 @@
 import type { Frame, Mark, ViewState } from './types';
 import { arrayColumns, arrayNodes } from './views/array';
+import { barNodes } from './views/bars';
 import { bucketNodes } from './views/buckets';
 import { chartNodes } from './views/chart';
 import { hashNodes } from './views/hash';
@@ -8,7 +9,7 @@ import { stackNodes } from './views/stack';
 /** Một phần tử SVG đã có tọa độ. Có `w` và `h` thì là một ô, không thì chỉ là chữ. */
 export type Node = {
   key: string;
-  kind: 'label' | 'index' | 'pointer' | 'slot' | 'token' | 'name' | 'curve' | 'link' | 'nameBefore' | 'nameAfter';
+  kind: 'label' | 'index' | 'pointer' | 'slot' | 'token' | 'name' | 'curve' | 'link' | 'nameBefore' | 'nameAfter' | 'arrow';
   x: number;
   y: number;
   w?: number;
@@ -18,7 +19,7 @@ export type Node = {
   from?: string;
   pulse?: boolean;
   row?: string;
-  d?: string; // đường vẽ của 'curve' và 'link'
+  d?: string; // đường vẽ của 'curve', 'link' và 'arrow'
 };
 export type Block = { nodes: Node[]; height: number };
 
@@ -33,6 +34,8 @@ function nodesOf(row: ViewState['rows'][number], width: number, cell: number): B
   switch (row.kind) {
     case 'array':
       return arrayNodes(row, cell);
+    case 'bars':
+      return barNodes(row, cell);
     case 'hash':
       return hashNodes(row, width);
     case 'chart':

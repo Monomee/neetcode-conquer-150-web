@@ -1,0 +1,120 @@
+---
+description: Giữ stack luôn tăng hoặc luôn giảm để tìm số lớn hơn (hay nhỏ hơn) gần nhất của mọi phần tử chỉ trong một lượt.
+---
+
+## Vấn đề
+
+Nhiều người đứng thành một hàng, ai cũng quay mặt sang phải. Với mỗi người, ai là người **đầu tiên cao hơn** chắn trước mặt họ?
+
+Cách ngây thơ là từ mỗi người lại nhìn dần sang phải, xấu nhất tốn O(n²). Với 100.000 người đã là khoảng 5 tỷ lần nhìn. Phần lớn công sức bị lặp lại: những người thấp đứng giữa cứ bị nhìn đi nhìn lại, dù họ không chắn được ai.
+
+## Hình dung
+
+Mỗi cột đi vào theo thứ tự từ trái sang. Khi một cột cao tới, nó giải thoát các cột thấp hơn đang chờ. Mũi tên nối mỗi cột tới đáp án của nó.
+
+<Viz name="monotonic-stack" />
+
+## Cơ chế
+
+**Stack giữ những người còn đang chờ.** Đó là những số chưa gặp số nào lớn hơn mình. Khi số mới `x` tới, chỉ có hai trường hợp:
+
+- Đỉnh nhỏ hơn `x`: đỉnh đã tìm được đáp án, chính là `x`. Pop nó ra, rồi hỏi tiếp với đỉnh mới.
+- Đỉnh lớn hơn `x`, hoặc stack rỗng: `x` không giúp được ai nữa. Push `x` để nó bắt đầu chờ.
+
+**Vì sao chỉ cần nhìn đỉnh.** Stack này luôn giảm dần từ đáy lên đỉnh, vì số nhỏ hơn `x` đã bị đẩy ra trước khi `x` vào. Do đó đỉnh là số nhỏ nhất đang chờ. `x` mà không lớn hơn đỉnh thì cũng không lớn hơn ai bên dưới. Một stack luôn tăng hoặc luôn giảm như vậy gọi là **stack đơn điệu** (monotonic stack).
+
+**Vì sao đáp án là số gần nhất.** Mỗi số nằm chờ từ lúc vào, và mọi số tới sau đều được đem ra so. Số đầu tiên đẩy được nó ra chính là số lớn hơn gần nhất bên phải.
+
+**Vì sao vẫn là O(n) dù có `while` trong `for`.** Đừng đếm vòng lặp, hãy đếm số lần Push và Pop. Mỗi số vào stack đúng một lần và ra nhiều nhất một lần. Cả bài có n lần Push và không quá n lần Pop. Có lượt đẩy ra nhiều số một lúc, nhưng những số đó không bao giờ quay lại để bị đẩy lần nữa.
+
+## Code C#
+
+Bài toán: cho mảng `nums` gồm các số khác nhau và một danh sách câu hỏi `asked`. Với mỗi số được hỏi, trả về số lớn hơn đầu tiên bên phải nó trong `nums`, hoặc -1 nếu không có. Ta đi một lượt để lập bảng, sau đó câu hỏi nào cũng chỉ việc tra.
+
+<Viz name="monotonic-stack" code />
+
+## Độ phức tạp
+
+| Phần | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Lập bảng cho n số | O(n): mỗi số Push một lần, Pop nhiều nhất một lần | O(n): bảng và stack |
+| Trả lời m câu hỏi | O(m): mỗi câu tra một lần | O(m): mảng kết quả |
+
+Tổng cộng O(n + m). Stack đầy nhất khi mảng giảm dần, vì không ai đẩy được ai ra. Chạy ca "giảm dần" để thấy.
+
+## Dấu hiệu nhận biết
+
+- Tìm phần tử **gần nhất** lớn hơn hoặc nhỏ hơn, cho **mọi** phần tử.
+- Hỏi một phần tử nhìn xa được tới đâu trước khi bị chặn.
+- Cách ngây thơ là từ mỗi vị trí đi tiếp cho tới khi gặp một điều kiện so sánh.
+
+**Trông giống mà không cần:** hỏi số lớn **nhất** ở bên phải chứ không phải số **gần nhất** lớn hơn. Khi đó đi từ phải sang trái và giữ một biến `max` là đủ.
+
+Chọn stack nào tùy vào thứ cần tìm:
+
+| Cần tìm | Stack từ đáy lên đỉnh | Pop khi | Đáp án |
+|---|---|---|---|
+| Lớn hơn, bên phải | Giảm dần | `đỉnh < x` | `x` là đáp án của số bị Pop |
+| Nhỏ hơn, bên phải | Tăng dần | `đỉnh > x` | `x` là đáp án của số bị Pop |
+| Lớn hơn, bên trái | Giảm dần | `đỉnh <= x` | Đỉnh còn lại là đáp án của `x` |
+| Nhỏ hơn, bên trái | Tăng dần | `đỉnh >= x` | Đỉnh còn lại là đáp án của `x` |
+
+Dấu bằng quyết định cách xử lý số trùng. Muốn tìm "lớn hơn **hoặc bằng**" ở bên phải thì dòng đầu đổi thành `đỉnh <= x`.
+
+## Lỗi hay gặp
+
+### Lưu giá trị khi mảng có số trùng
+
+Ví dụ trên lưu giá trị được là nhờ các số khác nhau. Có số trùng thì hai số bằng nhau tranh một chỗ trong bảng. Hãy lưu **vị trí**: từ vị trí luôn tra ra giá trị, còn từ giá trị thì không biết là vị trí nào.
+
+<div class="pair">
+  <Sample file="monotonic-stack" region="value-wrong" label="Sai: hai số 1 dùng chung đáp án" />
+  <Sample file="monotonic-stack" region="value-right" label="Sửa: stack giữ vị trí" />
+</div>
+
+### Dùng if thay cho while
+
+Một số mới có thể giải thoát nhiều số đang chờ. Dùng `if` thì chỉ Pop được một, stack không còn đơn điệu, và mọi bước sau đều sai theo.
+
+<div class="pair">
+  <Sample file="monotonic-stack" region="if-wrong" label="Sai: bỏ sót số 2" />
+  <Sample file="monotonic-stack" region="if-right" label="Sửa: Pop tới khi bị chặn" />
+</div>
+
+### Quên những số còn lại trong stack
+
+Hết mảng mà trong stack vẫn còn số thì chúng không có đáp án. Hãy điền sẵn -1 từ đầu, hoặc dùng `GetValueOrDefault` như ví dụ trên, để khỏi phải xử lý riêng.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Từ đáy lên đỉnh, stack đang có 8, 5, 2. Số 6 tới. Sau khi xử lý xong, stack còn gì?"
+  options={['8, 6', '8, 5, 2, 6', '6']}
+  answer={0}
+>
+  6 lớn hơn 2 nên Pop 2, lớn hơn 5 nên Pop 5. Gặp 8 thì dừng, rồi Push 6. Hai số 2 và 5 cùng nhận đáp án là 6.
+</Quiz>
+
+<Quiz
+  question="Số 100 tới và đẩy ra 50 số cùng lúc. Điều này có làm thuật toán thành O(n²) không?"
+  options={[
+    'Có, vì vòng `while` chạy 50 lần',
+    'Không, vì 50 số đó sẽ không bao giờ bị Pop lần nữa',
+    'Có, nếu mảng có nhiều số lớn',
+  ]}
+  answer={1}
+>
+  Muốn Pop 50 số thì trước đó phải có 50 lượt Push. Cả bài chỉ có n lượt Push, nên tổng số lần Pop không thể vượt n.
+</Quiz>
+
+<Quiz
+  question="Cần tìm số nhỏ hơn gần nhất ở bên phải. Đổi gì trong vòng lặp?"
+  options={[
+    'Đổi `đỉnh < x` thành `đỉnh > x`',
+    'Đổi `Pop` thành `Peek`',
+    'Sắp xếp mảng trước rồi giữ nguyên',
+  ]}
+  answer={0}
+>
+  Giờ số đang chờ được giải thoát khi gặp số nhỏ hơn nó. Đảo dấu so sánh thì stack tự thành tăng dần từ đáy lên đỉnh. Sắp xếp mảng thì mất luôn khái niệm "bên phải".
+</Quiz>

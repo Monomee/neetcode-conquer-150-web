@@ -425,7 +425,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
     transition: none;
   }
 
-  .viz g:is(.curve, .link) path {
+  .viz g:is(.curve, .link, .arrow) path {
     fill: none;
     stroke: var(--text);
     stroke-width: 2.25;
@@ -435,6 +435,10 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
   .viz g.link path {
     stroke: var(--cell-line);
     stroke-width: 1;
+  }
+
+  .viz g.arrow path {
+    stroke: var(--done);
   }
 
   .viz g.curve[data-mark='wrong'] path {
