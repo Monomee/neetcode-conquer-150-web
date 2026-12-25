@@ -1,0 +1,113 @@
+---
+description: Mảng bị xoay vẫn còn một nửa sắp xếp gọn gàng. Học cách nhận ra nửa đó chỉ bằng một phép so sánh.
+---
+
+## Vấn đề
+
+Lấy một mảng tăng dần, cắt vài số ở đầu rồi dán xuống cuối. `1, 2, 4, 5, 7, 8, 9` thành `5, 7, 8, 9, 1, 2, 4`. Mảng này gọi là mảng bị **xoay**.
+
+Nhìn vào giữa thấy 9. Các số nhỏ hơn 9 nằm ở cả hai bên, nên câu hỏi "lớn hơn hay nhỏ hơn?" không còn đủ để bỏ một nửa. Dò lần lượt O(n) thì được, nhưng phí mất phần trật tự vẫn còn.
+
+## Hình dung
+
+Kéo thanh `k` để xoay mảng, kéo `mid` để đổi chỗ nhìn. Thử tìm một vị trí mà **không nửa nào** được tô xanh.
+
+<Viz name="rotated-array" />
+
+## Cơ chế
+
+**Hai đoạn dốc.** Mảng xoay gồm hai đoạn tăng nối nhau, và có đúng một **chỗ gãy**, nơi số lớn đứng ngay trước số nhỏ hơn.
+
+**Luôn có ít nhất một nửa đã sắp xếp.** Cắt mảng ở `mid`. Chỗ gãy chỉ có một, nên nó nằm ở một bên. Bên kia không có chỗ gãy, tức là tăng dần từ đầu tới cuối.
+
+**Nhận ra nửa đó bằng một phép so.** Nhìn đầu mút trái và `mid`:
+
+- Đầu trái **không lớn hơn** số ở giữa: nửa trái đi lên đều, đã sắp xếp.
+- Đầu trái **lớn hơn** số ở giữa: đường đi từ trái tới giữa đã bị gãy. Vậy nửa phải đã sắp xếp.
+
+**Vì sao điều này có ích.** Nửa đã sắp xếp là nửa bạn **biết rõ**: chỉ cần nhìn hai đầu của nó là biết nó chứa những số trong khoảng nào. Nửa kia lộn xộn, nhưng cũng lại là một mảng xoay nhỏ hơn, nên lập luận trên dùng lại được. Từ đây bạn có đủ thông tin để quyết định bỏ nửa nào. Phần quyết định đó để dành cho bài tập.
+
+**Bài học lớn hơn.** Tìm nhị phân không bắt mảng phải sắp xếp. Nó chỉ cần một câu hỏi ở `mid` cho biết **chắc chắn** đáp án nằm phía nào. Ví dụ dưới đây dùng đúng ý này trên một mảng khác.
+
+## Code C#
+
+Mảng hình núi: tăng dần tới đỉnh rồi giảm dần. Tìm vị trí của đỉnh. Câu hỏi ở `mid` là "số bên cạnh thấp hơn hay cao hơn?", nó cho biết bạn đang ở sườn nào.
+
+<Viz name="rotated-array-peak" code />
+
+Vẫn là mẫu cũ: `l < r`, `r = mid`, `l = mid + 1`. Ở đây `r` bắt đầu từ ô cuối vì đỉnh luôn tồn tại. Nhờ `mid < r`, đọc `a[mid + 1]` không bao giờ vượt mảng.
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Biết nửa nào đã sắp xếp | O(1): một phép so | O(1) |
+| Tìm đỉnh mảng hình núi | O(log n): mỗi lần bỏ một nửa | O(1): ba biến |
+| Dò lần lượt | O(n) | O(1) |
+
+## Dấu hiệu nhận biết
+
+- Đề nói mảng tăng dần đã bị "xoay" hay "dịch vòng".
+- Mảng không sắp xếp, nhưng đề vẫn đòi O(log n).
+- Mảng gồm hai đoạn, mỗi đoạn có trật tự riêng.
+- Đứng ở một chỗ, nhìn số bên cạnh hoặc hai đầu mút là biết nên đi hướng nào.
+
+**Trông giống mà không dùng được:** mảng xoay có nhiều số **trùng nhau**, như `3, 3, 1, 3`. Đầu trái và giữa bằng nhau thì không biết chỗ gãy ở bên nào. Khi đó xấu nhất phải quay về O(n).
+
+## Lỗi hay gặp
+
+### Bỏ mất ứng viên
+
+Đang ở sườn xuống thì `mid` có thể chính là đỉnh. Viết `r = mid - 1` là vứt đáp án. Hỏi lại câu cũ: sau dòng này, đáp án còn chắc chắn nằm trong `[l, r]` không?
+
+<div class="pair">
+  <Sample file="rotated-array" region="skip-wrong" label="Sai: với 1, 5, 2 thì mất số 5" />
+  <Sample file="rotated-array" region="skip-right" label="Sửa: giữ lại mid" />
+</div>
+
+### Quên dấu bằng khi so với đầu mút
+
+Khi đoạn chỉ còn hai số, `mid` trùng với `l`. Nửa trái gồm đúng một số, mà một số thì luôn đã sắp xếp. Dùng `<` sẽ kết luận ngược lại.
+
+<div class="pair">
+  <Sample file="rotated-array" region="equal-wrong" label="Sai: khi l bằng mid" />
+  <Sample file="rotated-array" region="equal-right" label="Sửa: thêm dấu bằng" />
+</div>
+
+### Quên trường hợp không xoay
+
+Xoay 0 lần, hoặc xoay đủ một vòng, thì mảng vẫn tăng dần và không có chỗ gãy. Code đi tìm chỗ gãy mà không tính tới ca này sẽ trả về vị trí vô nghĩa. Bấm nút "không xoay" ở hình để thấy: cả hai nửa đều đã sắp xếp.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Mảng xoay 6, 8, 9, 1, 3, 4, 5, nhìn vào giữa thấy 1. Nửa nào đã sắp xếp?"
+  options={['Nửa trái', 'Nửa phải', 'Không nửa nào']}
+  answer={1}
+>
+  Đầu trái là 6, lớn hơn 1, nên chỗ gãy nằm bên trái. Nửa phải 1, 3, 4, 5 tăng đều.
+</Quiz>
+
+<Quiz
+  question="Vì sao không thể có trường hợp cả hai nửa đều chưa sắp xếp?"
+  options={[
+    'Vì mid luôn chia mảng thành hai phần bằng nhau',
+    'Vì mảng xoay chỉ có một chỗ gãy',
+    'Vì các số trong mảng khác nhau',
+  ]}
+  answer={1}
+>
+  Muốn một nửa chưa sắp xếp thì chỗ gãy phải nằm trong nửa đó. Chỉ có một chỗ gãy nên nhiều nhất một nửa bị hỏng, dù cắt ở đâu.
+</Quiz>
+
+<Quiz
+  question="Ở mảng hình núi, a[mid] nhỏ hơn a[mid + 1]. Kết luận nào chắc chắn đúng?"
+  options={[
+    'Đỉnh nằm bên phải mid',
+    'Đỉnh chính là mid + 1',
+    'Đỉnh nằm bên trái mid',
+  ]}
+  answer={0}
+>
+  Đang ở sườn lên nên đỉnh còn ở phía trước. Nó có thể là `mid + 1`, nhưng cũng có thể xa hơn.
+</Quiz>
