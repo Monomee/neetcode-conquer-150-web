@@ -1,0 +1,110 @@
+---
+description: Chia dữ liệu thành nửa nhỏ và nửa lớn, mỗi nửa một heap. Chỗ giáp nhau lúc nào cũng nằm ngay ở hai đỉnh.
+---
+
+## Vấn đề
+
+Một heap cho biết ngay số nhỏ nhất, hoặc số lớn nhất. Nhưng nếu dữ liệu đến dần và bạn cần theo dõi chỗ **ở giữa** thì sao? Sắp xếp lại sau mỗi số mới thì quá phí. Một heap thì chỉ nhìn được một đầu.
+
+Mẹo: cắt dữ liệu làm hai nửa ngay chỗ mình quan tâm, rồi đặt một heap ở mỗi bên, **quay đỉnh vào nhau**.
+
+## Hình dung
+
+Như đồng hồ cát: nửa nhỏ ở trên, vẽ lật ngược để đỉnh chạm vào giữa. Nửa lớn ở dưới. Kéo thanh để từng số rơi vào.
+
+<Viz name="two-heaps" />
+
+## Cơ chế
+
+**Mỗi nửa cần cho xem đầu nào?** Chỗ giáp nhau của nửa nhỏ là số **lớn nhất** của nó, nên nửa nhỏ là **max**-heap. Chỗ giáp nhau của nửa lớn là số **nhỏ nhất** của nó, nên nửa lớn là **min**-heap. Nghe ngược tai, nhưng hãy nhớ: đỉnh phải là thứ mình muốn nhìn.
+
+**Hai điều kiện phải luôn đúng:**
+
+1. **Thứ tự:** mọi số ở nửa nhỏ không lớn hơn mọi số ở nửa lớn. Chỉ cần so hai đỉnh là biết.
+2. **Cân bằng:** số lượng hai bên lệch nhau nhiều nhất 1. Bên nào được phép nhiều hơn thì chọn trước, và giữ nguyên lựa chọn đó.
+
+**Khi có số mới:**
+
+- So với đỉnh để biết nó thuộc bên nào. Việc này giữ điều kiện 1.
+- Bên nào quá đông thì chuyển **đỉnh** của nó sang bên kia. Đỉnh nằm sát ranh giới nên chuyển nó không phá điều kiện 1.
+
+Mỗi số mới chỉ tốn vài thao tác trên heap, tức O(log n). Và những gì ở ngay ranh giới lúc nào cũng xem được trong O(1).
+
+**Không phải lúc nào cũng là hai nửa bằng nhau.** Ý tưởng rộng hơn: **hai heap, hai cách nhìn**. Một heap canh "cái gì sắp đủ điều kiện?", heap kia canh "trong những cái đủ điều kiện, cái nào tốt nhất?". Ví dụ dưới đây dùng kiểu này.
+
+## Code C#
+
+**Chọn dự án theo vốn.** Có w đồng vốn. Dự án i cần `capital` để bắt đầu, và lãi `profit` cộng thẳng vào vốn. Làm nhiều nhất k dự án, vốn cuối cùng lớn nhất là bao nhiêu?
+
+Trong những dự án **đủ vốn**, luôn chọn cái lãi nhiều nhất. Vốn không bao giờ giảm, nên làm cái lãi nhiều trước chỉ mở thêm lựa chọn.
+
+<Viz name="two-heaps-ipo" code />
+
+`open` cần lãi nhiều ra trước, nên đưa ưu tiên là `-profit`. Hình vẽ mỗi heap thành một hàng đã xếp cho dễ theo dõi. Heap thật chỉ đảm bảo ô đầu tiên.
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Thêm một số vào hai nửa | O(log n) | O(n) cho cả hai heap |
+| Xem hai số ở ranh giới | O(1) | O(1) |
+| Chọn dự án | O((n + k) log n): mỗi dự án vào ra mỗi heap một lần | O(n) |
+
+So với sắp xếp lại sau mỗi số mới: O(n log n) cho **từng** lần thêm.
+
+## Dấu hiệu nhận biết
+
+- Dữ liệu đến dần, và luôn phải trả lời về chỗ ở giữa.
+- Có hai tiêu chí: một để biết **được phép** chọn, một để biết **nên** chọn.
+- Có thứ mở khóa dần theo thời gian hoặc theo tài nguyên.
+
+**Trông giống mà không cần:** dữ liệu cho sẵn đủ từ đầu và chỉ hỏi chỗ giữa một lần. Sắp xếp rồi lấy là xong.
+
+## Lỗi hay gặp
+
+### Đặt nhầm loại heap
+
+Dùng min-heap cho nửa nhỏ thì đỉnh là số nhỏ nhất của toàn bộ dữ liệu, chẳng nói gì về ranh giới. Kiểm tra nhanh: hai đỉnh phải là hai số **gần nhau nhất** giữa hai nửa.
+
+### Chuyển tùy ý để cân số lượng
+
+Chỉ được chuyển **đỉnh**. Đưa thẳng số mới vào bên đang ít hơn mà không so sánh thì số lượng cân, nhưng thứ tự hỏng: một số rất lớn có thể nằm trong nửa nhỏ.
+
+### Xem đỉnh của heap rỗng
+
+Lúc mới có một số, một bên chắc chắn rỗng. `Peek()` khi đó ném `InvalidOperationException`.
+
+<div class="pair">
+  <Sample file="two-heaps" region="empty-wrong" label="Sai: heap rỗng thì ném lỗi" />
+  <Sample file="two-heaps" region="empty-right" label="Sửa: hỏi và lấy trong một lần" />
+</div>
+
+## Tự kiểm tra
+
+<Quiz
+  question="Nửa nhỏ có đỉnh 10, nửa lớn có đỉnh 15. Số 12 mới đến thì vào bên nào?"
+  options={['Chỉ vào nửa nhỏ được', 'Chỉ vào nửa lớn được', 'Bên nào cũng giữ đúng thứ tự']}
+  answer={2}
+>
+  12 không nhỏ hơn 10 và không lớn hơn 15, nên đứng bên nào của ranh giới cũng đúng. Chọn một quy tắc rồi để bước cân bằng lo phần còn lại.
+</Quiz>
+
+<Quiz
+  question="Vì sao chuyển đỉnh sang bên kia không làm hỏng thứ tự?"
+  options={[
+    'Vì đỉnh là số sát ranh giới nhất của bên đó',
+    'Vì heap tự sắp xếp lại toàn bộ',
+    'Vì hai đỉnh luôn bằng nhau',
+  ]}
+  answer={0}
+>
+  Đỉnh nửa nhỏ là số lớn nhất của nửa nhỏ. Đưa nó sang nửa lớn thì nó vẫn không lớn hơn ai ở đó, và không nhỏ hơn ai ở lại.
+</Quiz>
+
+<Quiz
+  question="Trong bài chọn dự án, vì sao dự án đã sang open thì không bao giờ phải quay lại locked?"
+  options={['Vì vốn không bao giờ giảm', 'Vì heap không cho xóa', 'Vì k giảm dần']}
+  answer={0}
+>
+  Đã đủ vốn một lần thì mãi mãi đủ. Nếu làm dự án phải **trừ** vốn thì cách này không còn đúng.
+</Quiz>
