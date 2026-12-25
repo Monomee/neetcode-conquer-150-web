@@ -32,7 +32,7 @@ export type BucketsRow = {
   kind: 'buckets';
   id: string;
   label: string;
-  incoming?: Cell;
+  incoming?: Cell | false; // false là không có hàng "Đang xét"
   buckets: { name: string; mark?: Mark; chain: Cell[] }[];
 };
 /** Chồng đứng, phần tử cuối của `items` là đỉnh. `room` là số tầng chừa sẵn, bằng nhau ở mọi khung. */
@@ -70,8 +70,11 @@ export type GraphNode = Cell & {
   badgeLeft?: boolean;
   plain?: boolean;
 };
-/** `shift` đẩy mũi tên lệch sang bên vài px, để vẽ hai chiều. `arc` là vòng xuống dưới bao nhiêu ô. */
-export type GraphEdge = { key: string; from: string; to: string; mark?: Mark; shift?: number; arc?: number };
+/**
+ * `shift` đẩy mũi tên lệch sang bên vài px, để vẽ hai chiều. `arc` là vòng xuống dưới bao nhiêu ô.
+ * `text` là trọng số, ghi cạnh điểm giữa.
+ */
+export type GraphEdge = { key: string; from: string; to: string; mark?: Mark; shift?: number; arc?: number; text?: string };
 export type GraphRow = {
   kind: 'graph';
   id: string;

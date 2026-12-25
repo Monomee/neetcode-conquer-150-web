@@ -1,0 +1,130 @@
+---
+description: Đồ thị là các chấm và các đường nối. Phần khó không phải là vẽ nó, mà là nhận ra nó đang nấp trong đề bài.
+---
+
+## Vấn đề
+
+Bản đồ có thành phố và đường đi. Mạng xã hội có người và quan hệ quen biết. Trường học có môn này phải học trước môn kia. Ba chuyện khác hẳn nhau, nhưng cùng một hình: **các thứ**, và **quan hệ giữa hai thứ**.
+
+Cây không đủ để mô tả chúng. Cây cấm đi vòng, và mỗi nút chỉ có một cha. Bản đồ thì đầy đường vòng. Ta cần một thứ tự do hơn: **đồ thị** (graph).
+
+## Hình dung
+
+Bấm một đỉnh rồi bấm đỉnh khác để nối. Bấm lại cặp đó thì bỏ cạnh. Hãy thử tạo rồi phá một chu trình.
+
+<Viz name="intro-to-graphs" />
+
+## Cơ chế
+
+**Từ vựng cần có:**
+
+- **Đỉnh** (vertex, hay node): một thứ. Số đỉnh thường viết là V.
+- **Cạnh** (edge): quan hệ giữa hai đỉnh. Số cạnh thường viết là E.
+- **Vô hướng** hay **có hướng**: đường hai chiều, hay chỉ đi được theo mũi tên. "Là bạn" thì vô hướng, "theo dõi" thì có hướng.
+- **Có trọng số:** mỗi cạnh mang một con số, như độ dài hay giá vé.
+- **Bậc** (degree): số cạnh chạm vào một đỉnh. Có hướng thì tách ra bậc vào và bậc ra.
+- **Chu trình** (cycle): đi theo các cạnh, không cạnh nào hai lần, mà về được chỗ cũ.
+- **Liên thông** (connected): từ đỉnh nào cũng đi được tới mọi đỉnh khác.
+
+**Cây chỉ là một đồ thị đặc biệt:** vô hướng, liên thông, không có chu trình. Cây V đỉnh luôn có đúng V - 1 cạnh. Bớt một cạnh là đứt, thêm một cạnh là có vòng.
+
+**Khác biệt lớn nhất khi viết code:** trên cây, đi xuống mãi thì chắc chắn tới lá. Trên đồ thị, đi mãi có thể quay về chỗ cũ và **không bao giờ dừng**. Vì vậy mọi thuật toán duyệt đồ thị đều phải nhớ đã đi qua đâu.
+
+**Nhận ra đồ thị ẩn trong đề.** Đề hiếm khi nói chữ "đồ thị". Hãy hỏi hai câu:
+
+1. Cái gì là đỉnh? Thường là một **trạng thái** hoặc một **vật**.
+2. Khi nào hai đỉnh nối với nhau? Thường là "một bước thì đi từ cái này sang cái kia được".
+
+| Đề nói về | Đỉnh | Cạnh |
+|---|---|---|
+| Lưới ô vuông | Mỗi ô | Hai ô kề nhau |
+| Các từ | Mỗi từ | Hai từ khác nhau đúng một chữ |
+| Môn học | Mỗi môn | Môn này phải học trước môn kia |
+| Ổ khóa số | Mỗi dãy số đang hiện | Xoay một nấc |
+
+Trả lời được hai câu đó, bài toán thường biến thành một câu quen thuộc: có đường đi không, đường nào ngắn nhất, có mấy nhóm rời nhau.
+
+## Code C#
+
+**Tìm người ai cũng tin.** Có n người, và danh sách "a tin b". Người cần tìm được mọi người khác tin, mà không tin ai cả.
+
+Nhìn như đồ thị có hướng: đó là đỉnh có bậc vào n - 1 và bậc ra 0. Gộp hai con số làm một: được tin thì cộng, tin người khác thì trừ.
+
+<Viz name="intro-to-graphs-judge" code />
+
+<div class="pair">
+
+**Đếm bậc trong đồ thị vô hướng.** Mỗi cạnh có hai đầu nên cộng cho cả hai đỉnh. Vì vậy tổng mọi bậc luôn bằng 2 × E, một cách kiểm tra nhanh xem dữ liệu có đúng không.
+
+<Sample file="intro-to-graphs" region="degree" />
+
+</div>
+
+## Độ phức tạp
+
+Với đồ thị, độ phức tạp viết theo **cả hai** số V và E.
+
+| Việc | Thời gian |
+|---|---|
+| Đọc hết các cạnh, đếm bậc | O(V + E) |
+| Duyệt cả đồ thị bằng DFS hay BFS | O(V + E) |
+| Xét mọi cặp đỉnh | O(V²) |
+
+E có thể nhỏ hơn V, hoặc lớn tới cỡ V² khi đỉnh nào cũng nối với nhau. Đồ thị ít cạnh gọi là **thưa**, nhiều cạnh gọi là **dày**. Viết O(n) mà không nói n là gì thì người nghe sẽ hỏi lại.
+
+## Dấu hiệu nhận biết
+
+- Đề cho danh sách các **cặp**: `edges`, `connections`, `prerequisites`.
+- Có chữ "kết nối", "đi tới được", "phụ thuộc", "lây sang".
+- Có một trạng thái ban đầu, một trạng thái đích, và các bước biến đổi nhỏ.
+
+**Trông giống mà không cần:** đề cho các cặp nhưng chỉ hỏi về từng đỉnh riêng lẻ, như ai được nhắc nhiều nhất. Đếm là đủ, khỏi duyệt.
+
+## Lỗi hay gặp
+
+### Quên đỉnh đánh số từ 1
+
+Có đề đánh số từ 0, có đề từ 1. Đọc nhầm thì tràn mảng, hoặc tệ hơn là sai lặng lẽ.
+
+<div class="pair">
+  <Sample file="intro-to-graphs" region="size-wrong" label="Sai: người số n không có ô" />
+  <Sample file="intro-to-graphs" region="size-right" label="Sửa: thừa một ô cho gọn" />
+</div>
+
+### Quên chiều ngược lại
+
+Đồ thị vô hướng mà chỉ ghi một chiều thì đi được từ a tới b nhưng không về được. Có hướng mà ghi cả hai chiều thì ngược lại, tự thêm đường không có thật.
+
+### Tưởng đồ thị luôn liên thông
+
+Đề không hứa thì phải lo ca có nhiều phần rời nhau, và cả đỉnh đứng một mình không có cạnh nào.
+
+## Trong Unity
+
+Bạn dùng đồ thị mỗi ngày mà không gọi tên. NavMesh là đồ thị các mảnh sàn, kề nhau thì nối. Bản đồ phòng trong game thám hiểm là đồ thị, cửa là cạnh. Cây kỹ năng thường không phải là cây: một kỹ năng có thể cần hai kỹ năng trước đó, nên nó là đồ thị có hướng không vòng.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Đồ thị vô hướng, liên thông, có 6 đỉnh và 6 cạnh. Chắc chắn điều gì?"
+  options={['Nó là cây', 'Nó có chu trình', 'Có đỉnh đứng một mình']}
+  answer={1}
+>
+  Cây 6 đỉnh chỉ có 5 cạnh. Đã liên thông mà còn thừa một cạnh thì cạnh đó khép thành vòng.
+</Quiz>
+
+<Quiz
+  question="Quan hệ nào nên vẽ bằng đồ thị có hướng?"
+  options={['Hai người học chung lớp', 'Trang web này có link tới trang kia', 'Hai phòng chung một cánh cửa']}
+  answer={1}
+>
+  Trang A có link tới B không có nghĩa là B có link về A. Hai quan hệ còn lại luôn đúng theo cả hai chiều.
+</Quiz>
+
+<Quiz
+  question="100 người, ai cũng quen nhau. Có bao nhiêu cạnh?"
+  options={['100', '4950', '10.000']}
+  answer={1}
+>
+  Mỗi người nối với 99 người khác, và mỗi cạnh bị đếm hai lần: 100 × 99 ÷ 2 = 4950.
+</Quiz>

@@ -13,7 +13,8 @@ export function graphNodes(row: GraphRow, width: number): Block {
   const { id, label, columns, rows, nodes, edges, round = false, arrows = true } = row;
   const unit = Math.min(round ? MAX_UNIT_ROUND : MAX_UNIT, width / columns);
   const unitY = round ? 50 : 62;
-  const halfW = round ? Math.min(HALF_H, unit * 0.44) : Math.min(21, unit * 0.36);
+  const longText = nodes.some(({ text }) => text.length > 3);
+  const halfW = round ? Math.min(longText ? 20 : HALF_H, unit * 0.44) : Math.min(21, unit * 0.36);
   const halfH = round ? halfW : HALF_H;
   const center = new Map(nodes.map(({ key, x, y }) => [key, { x: (x + 0.5) * unit, y: LABEL + (y + 0.5) * unitY }]));
 
@@ -27,7 +28,7 @@ export function graphNodes(row: GraphRow, width: number): Block {
   };
 
   const drawn: Node[] = [{ key: `${id}/label`, kind: 'label', x: 0, y: LABEL / 2 - 2, text: label }];
-  for (const { key, from, to, mark, shift = 0, arc = 0 } of edges) {
+  for (const { key, from, to, mark, shift = 0, arc = 0, text } of edges) {
     const [a, b] = [center.get(from)!, center.get(to)!];
     let start, end, bend;
     if (arc) {
@@ -45,6 +46,11 @@ export function graphNodes(row: GraphRow, width: number): Block {
       start = { x: a.x + out.x + side.x, y: a.y + out.y + side.y };
       end = { x: b.x + into.x + side.x, y: b.y + into.y + side.y };
       bend = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+    }
+    if (text !== undefined) {
+      const [dx, dy] = [end.x - start.x, end.y - start.y];
+      const length = Math.hypot(dx, dy) || 1;
+      drawn.push({ key: `${key}/text`, kind: 'index', x: bend.x + (dy / length) * 10, y: bend.y - (dx / length) * 10, text });
     }
     const angle = Math.atan2(end.y - bend.y, end.x - bend.x);
     const wing = (turn: number) =>
