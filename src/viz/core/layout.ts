@@ -5,12 +5,13 @@ import { bucketNodes } from './views/buckets';
 import { chartNodes } from './views/chart';
 import { gridNodes } from './views/grid';
 import { hashNodes } from './views/hash';
+import { lineNodes } from './views/line';
 import { stackNodes } from './views/stack';
 
 /** Một phần tử SVG đã có tọa độ. Có `w` và `h` thì là một ô, không thì chỉ là chữ. */
 export type Node = {
   key: string;
-  kind: 'label' | 'index' | 'pointer' | 'slot' | 'token' | 'name' | 'curve' | 'link' | 'nameBefore' | 'nameAfter' | 'arrow' | 'window';
+  kind: 'label' | 'index' | 'pointer' | 'slot' | 'token' | 'name' | 'curve' | 'link' | 'nameBefore' | 'nameAfter' | 'arrow' | 'window' | 'segment';
   x: number;
   y: number;
   w?: number;
@@ -45,6 +46,8 @@ function nodesOf(row: ViewState['rows'][number], width: number, cell: number): B
       return bucketNodes(row, width);
     case 'grid':
       return gridNodes(row, width);
+    case 'line':
+      return lineNodes(row, width);
     case 'stack':
       return stackNodes(row, width);
   }

@@ -73,15 +73,17 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
       )
     }
     {
-      viz.kind === 'direct' && viz.slider && (
+      viz.kind === 'direct' && viz.sliders && (
         <div class="edges">
-          <label class="single">
-            <span>
-              {viz.slider.label} <code>{viz.slider.id}</code>
-            </span>
-            <input type="range" min="0" max={viz.slider.stops.length - 1} data-slider />
-            <output />
-          </label>
+          {viz.sliders.map(({ id, label, stops }) => (
+            <label class="single">
+              <span>
+                {label} <code>{id}</code>
+              </span>
+              <input type="range" min="0" max={stops.length - 1} data-slider={id} />
+              <output />
+            </label>
+          ))}
         </div>
       )
     }
@@ -400,7 +402,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
     dominant-baseline: central;
   }
 
-  .viz g:is(.token, .name, .index, .pointer) text {
+  .viz g:is(.token, .name, .index, .pointer, .segment) text {
     text-anchor: middle;
   }
 
@@ -464,8 +466,12 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
     transition: width 0.45s ease;
   }
 
-  .viz .still g.window rect {
+  .viz .still g:is(.window, .segment) rect {
     transition: none;
+  }
+
+  .viz g.segment rect {
+    transition: width 0.45s ease;
   }
 
   .viz g:is(.token, .name) rect {
@@ -532,7 +538,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .viz :is(g, g.window rect) {
+    .viz :is(g, g.window rect, g.segment rect) {
       transition: none;
     }
 

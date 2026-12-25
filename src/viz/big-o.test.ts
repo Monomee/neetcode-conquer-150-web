@@ -37,7 +37,7 @@ test('số phép tính khớp với đếm thật', () => {
 });
 
 test('mức n nào trên thanh kéo cũng vẽ được', () => {
-  for (const n of viz.slider!.stops) {
+  for (const n of viz.sliders![0]!.stops) {
     const { view, vars, note } = viz.show({ n: String(n) });
     const { curves, xMax, yMax } = view.rows[0] as ChartRow;
     expect(Object.keys(vars!)).toHaveLength(CLASSES.length);

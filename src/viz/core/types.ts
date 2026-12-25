@@ -46,8 +46,19 @@ export type BarsRow = {
 };
 /** Lưới hàng và cột, `cells[r][c]`. null là ô trống. */
 export type GridRow = { kind: 'grid'; id: string; label: string; cells: (Cell | null)[][] };
+/** Trục số: trước `l` là không được, sau `r` là được, đoạn [l, r] chưa biết. */
+export type LineRow = {
+  kind: 'line';
+  id: string;
+  label: string;
+  min: number;
+  max: number;
+  l: number;
+  r: number;
+  guess?: number;
+};
 export type ViewState = {
-  rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow | BarsRow | GridRow)[];
+  rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow | BarsRow | GridRow | LineRow)[];
 };
 
 export type Frame = {
@@ -82,14 +93,14 @@ export type ActionsViz = {
 
 /**
  * Người học đổi một giá trị, hình đổi ngay: kéo hai mép của một đoạn (`range`),
- * kéo một thanh qua các mốc (`slider`), hoặc chỉ bấm các nút `presets`.
+ * kéo các thanh qua từng mốc (`sliders`), hoặc chỉ bấm các nút `presets`.
  */
 export type DirectViz = {
   kind: 'direct';
   inputs: Input[];
   presets: { label: string; values: Values }[];
   range?: { row: string; start: Input; end: Input; size(values: Values): number };
-  slider?: { id: string; label: string; stops: number[] };
+  sliders?: { id: string; label: string; stops: number[] }[];
   show(values: Values): Frame;
 };
 

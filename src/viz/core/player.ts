@@ -61,11 +61,11 @@ class LessonViz extends HTMLElement {
     );
 
     if (this.viz.kind === 'direct') {
-      const { range, slider } = this.viz;
+      const { range, sliders = [] } = this.viz;
       if (range) this.listenRange(range);
-      if (slider) {
-        this.find<HTMLInputElement>('[data-slider]').addEventListener('input', ({ target }) =>
-          this.use({ [slider.id]: String(slider.stops[Number((target as HTMLInputElement).value)]) }),
+      for (const { id, stops } of sliders) {
+        this.find(`[data-slider="${id}"]`).addEventListener('input', ({ target }) =>
+          this.use({ ...this.values, [id]: String(stops[Number((target as HTMLInputElement).value)]) }),
         );
       }
       return;
@@ -133,7 +133,7 @@ class LessonViz extends HTMLElement {
       } else {
         this.values = values;
         if (viz.range) this.syncRange(viz.range);
-        if (viz.slider) this.syncSlider(viz.slider);
+        viz.sliders?.forEach((slider) => this.syncSlider(slider));
         this.querySelectorAll('[data-preset]').forEach((button, i) => {
           const chosen = Object.entries(viz.presets[i]!.values).every(([key, value]) => this.values[key] === value);
           button.setAttribute('aria-pressed', String(chosen));
@@ -164,8 +164,8 @@ class LessonViz extends HTMLElement {
     }
   }
 
-  private syncSlider({ id, stops }: NonNullable<DirectViz['slider']>) {
-    const input = this.find<HTMLInputElement>('[data-slider]');
+  private syncSlider({ id, stops }: NonNullable<DirectViz['sliders']>[number]) {
+    const input = this.find<HTMLInputElement>(`[data-slider="${id}"]`);
     const value = Number(this.values[id]);
     input.value = String(stops.indexOf(value));
     input.setAttribute('aria-valuetext', String(value));

@@ -1,0 +1,124 @@
+---
+description: Mỗi lần nhìn vào giữa là bỏ được một nửa. Một mẫu code duy nhất để tìm vị trí đầu tiên thỏa điều kiện.
+---
+
+## Vấn đề
+
+Bảng xếp hạng có một triệu điểm số, đã xếp từ thấp tới cao. Người chơi mới được 7.250 điểm. Chèn vào đâu để bảng vẫn đúng thứ tự?
+
+Dò từ đầu thì xấu nhất phải nhìn cả triệu số. Nhưng cách đó phí mất thông tin quý nhất: **mảng đã sắp xếp**. Nhìn một số ở giữa là biết ngay đáp án nằm nửa nào.
+
+## Hình dung
+
+Mỗi bước, một phần mảng bị gạch đi. Để ý hai điều: vì sao phần đó bị loại, và vì sao có lúc `mid` được giữ, có lúc bị bỏ.
+
+<Viz name="search-array" />
+
+## Cơ chế
+
+**Đổi câu hỏi.** Thay vì "7.250 nằm ở đâu?", hãy hỏi "vị trí **đầu tiên** có số từ 7.250 trở lên là đâu?". Câu này luôn có đáp án, kể cả khi 7.250 không có trong mảng. Tên quen dùng của nó là **lower bound**.
+
+**Vì sao bỏ được một nửa.** Đi từ trái sang phải, câu trả lời cho "số này đã đủ lớn chưa?" có dạng: chưa, chưa, chưa, rồi, rồi, rồi. Nó chỉ đổi đúng một lần. Nhìn vào giữa:
+
+- **Rồi:** mọi ô bên phải cũng "rồi". Đáp án là ô này hoặc nằm bên trái. Giữ lại `mid`.
+- **Chưa:** mọi ô bên trái cũng "chưa". Đáp án nằm bên phải. Bỏ luôn `mid`.
+
+**Điều luôn đúng.** Suốt vòng lặp, đáp án luôn nằm trong đoạn `[l, r]`. Mỗi dòng code phải giữ được điều này. Khi `l == r`, đoạn chỉ còn một ô, và đó phải là đáp án.
+
+**Nhanh tới mức nào.** Mỗi lần nhìn, đoạn còn lại giảm một nửa. Một triệu còn 500.000, rồi 250.000, và sau khoảng 20 lần thì còn một. Mảng dài gấp đôi chỉ tốn thêm đúng một lần nhìn. Đó là O(log n).
+
+**Một mẫu cho cả trang.** Tìm nhị phân có nhiều cách viết: `<` hay `<=`, `mid` hay `mid - 1`. Trộn hai cách với nhau là sai ngay. Trang này chỉ dùng một mẫu: `l < r`, `r = mid`, `l = mid + 1`.
+
+## Code C#
+
+`r` bắt đầu ở `nums.Length` chứ không phải ô cuối, vì đáp án có thể là "ngay sau số cuối". Vị trí tìm được cũng chính là chỗ chèn.
+
+<Viz name="search-array" code />
+
+<div class="pair">
+
+**Vị trí đầu và cuối của một giá trị lặp.** Không cần viết thuật toán thứ hai. Số 5 cuối cùng đứng ngay trước chỗ bắt đầu của "từ 6 trở lên". Gọi lại đúng hàm trên với `target + 1` rồi lùi một ô.
+
+Dòng `if` xử lý khi giá trị không có trong mảng. Nhớ kiểm tra `first == nums.Length` **trước** rồi mới đọc `nums[first]`.
+
+<Sample file="search-array" region="first-last" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Tìm vị trí đầu tiên đủ lớn | O(log n): mỗi lần nhìn bỏ một nửa | O(1): ba biến |
+| Vị trí đầu và cuối | O(log n): gọi hai lần | O(1) |
+| Sắp xếp trước rồi mới tìm | O(n log n) | Tùy cách sắp xếp |
+
+Mảng chưa sắp xếp mà chỉ tìm một lần thì dò từ đầu là O(n), rẻ hơn sắp xếp. Sắp xếp chỉ đáng khi phải tìm nhiều lần.
+
+## Dấu hiệu nhận biết
+
+- Mảng **đã sắp xếp**, hoặc đề đòi O(log n).
+- Hỏi "đầu tiên", "cuối cùng", "gần nhất với".
+- Có một câu hỏi có/không mà câu trả lời chỉ đổi một lần khi đi từ trái sang phải.
+- Tìm rất nhiều lần trên cùng một dữ liệu ít thay đổi.
+
+**Trông giống mà không dùng được:** danh sách liên kết đã sắp xếp. Muốn tới giữa vẫn phải đi từng node, nên mất luôn lợi thế. Tìm nhị phân cần lấy được phần tử bất kỳ trong O(1).
+
+## Lỗi hay gặp
+
+### Lặp vô hạn
+
+Viết `l = mid` thì khi còn hai ô, `mid` làm tròn xuống đúng bằng `l`, và không gì thay đổi nữa. Cách thử nhanh: lấy `l = 0, r = 1` rồi chạy tay cả hai nhánh. Nhánh nào không làm đoạn hẹp lại là nhánh hỏng.
+
+<div class="pair">
+  <Sample file="search-array" region="stuck-wrong" label="Sai: không bao giờ dừng" />
+  <Sample file="search-array" region="stuck-right" label="Sửa: bước qua mid" />
+</div>
+
+### Đoạn ban đầu không chứa đáp án
+
+Bắt đầu với `r = nums.Length - 1` là lén giả định rằng luôn có số đủ lớn. Tìm 9 trong `1, 2, 3` sẽ ra vị trí 2 thay vì 3.
+
+<div class="pair">
+  <Sample file="search-array" region="end-wrong" label="Sai: thiếu đáp án cuối cùng" />
+  <Sample file="search-array" region="end-right" label="Sửa: tính cả chỗ sau số cuối" />
+</div>
+
+### Tràn số khi tính mid
+
+`l + r` có thể vượt quá giới hạn của `int`. Với mảng bình thường thì hiếm gặp, nhưng khi `l`, `r` là giá trị chứ không phải vị trí thì rất dễ dính.
+
+<div class="pair">
+  <Sample file="search-array" region="mid-wrong" label="Sai: có thể ra số âm" />
+  <Sample file="search-array" region="mid-right" label="Sửa: cộng nửa khoảng cách" />
+</div>
+
+## Tự kiểm tra
+
+<Quiz
+  question="Mảng dài 1.000 cần khoảng 10 lần nhìn. Mảng dài 2.000 cần khoảng bao nhiêu?"
+  options={['11', '20', '100']}
+  answer={0}
+>
+  Lần nhìn đầu tiên bỏ được một nửa, còn lại 1.000 số, rồi thêm 10 lần như cũ.
+</Quiz>
+
+<Quiz
+  question="Khi nums[mid] >= target, vì sao viết r = mid mà không phải r = mid - 1?"
+  options={[
+    'Vì r = mid - 1 sẽ lặp vô hạn',
+    'Vì mid có thể chính là đáp án',
+    'Vì r phải luôn lớn hơn l',
+  ]}
+  answer={1}
+>
+  Ô `mid` đã đủ lớn, và có thể là ô đầu tiên như vậy. Bỏ nó đi là phá điều luôn đúng: đáp án nằm trong [l, r].
+</Quiz>
+
+<Quiz
+  question="Tìm vị trí đầu tiên có số từ 6 trở lên trong 2, 4, 4, 9. Hàm trả về gì?"
+  options={['-1, vì không có số 6', '4, vì phải chèn vào cuối', '3, vị trí của số 9']}
+  answer={2}
+>
+  Hàm không tìm số 6, nó tìm số đầu tiên đủ lớn. Đó là 9 ở vị trí 3, cũng là chỗ chèn 6 để mảng vẫn tăng dần.
+</Quiz>

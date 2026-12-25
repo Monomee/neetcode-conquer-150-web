@@ -8,7 +8,7 @@ const CHAR = 8.4; // bề rộng một ký tự của tên con trỏ
 
 export const arrayColumns = (row: ViewState['rows'][number]) =>
   row.kind === 'array'
-    ? row.cells.length + (row.shift ?? 0)
+    ? Math.max(row.cells.length, ...(row.pointers ?? []).map(({ index }) => index + 1)) + (row.shift ?? 0)
     : row.kind === 'bars'
       ? row.bars.length
       : 0;
@@ -56,13 +56,14 @@ export function arrayNodes(row: ArrayRow, cell: number): Block {
   for (const [index, pointers] of byIndex) {
     const text = `▲ ${pointers.map((pointer) => pointer.label).join(', ')}`;
     const half = (text.length * CHAR) / 2;
-    const crowded = x(index) + cell / 2 - half < end;
+    const center = Math.max(half, x(index) + cell / 2); // đừng tràn mép trái
+    const crowded = center - half < end;
     if (crowded) lines = 2;
-    else end = x(index) + cell / 2 + half + 4;
+    else end = center + half + 4;
     nodes.push({
       key: `${row.id}/pointer-${pointers[0]!.label}`,
       kind: 'pointer',
-      x: x(index) + cell / 2,
+      x: center,
       y: LABEL + cell + INDEX + POINTER / 2 + (crowded ? POINTER : 0),
       text,
     });

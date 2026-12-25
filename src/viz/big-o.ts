@@ -84,6 +84,6 @@ export default {
     { label: 'n = 100.000', values: { n: '100000' } },
     { label: 'Ca đặc biệt: n = 3', values: { n: '3' } },
   ],
-  slider: { id: 'n', label: 'Kéo để đổi', stops: STOPS },
+  sliders: [{ id: 'n', label: 'Kéo để đổi', stops: STOPS }],
   show,
 } satisfies DirectViz as DirectViz;
