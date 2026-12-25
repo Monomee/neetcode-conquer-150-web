@@ -1,0 +1,123 @@
+---
+description: Lưới ô vuông là một đồ thị đã vẽ sẵn. Mỗi ô là một đỉnh, bốn phía là bốn cạnh, khỏi dựng danh sách kề.
+---
+
+## Vấn đề
+
+Bấm thùng sơn vào một ô trong trình vẽ, cả vùng cùng màu đổi theo và dừng đúng ở viền. Máy biết vùng đó gồm những ô nào bằng cách nào?
+
+Bảng `image[r][c]` trông chẳng giống đồ thị. Nhưng thử hỏi hai câu của bài đồ thị: đỉnh là gì? Mỗi ô. Khi nào hai đỉnh nối nhau? Khi chúng kề cạnh và cùng màu. Vậy "cả vùng" chính là mọi đỉnh tới được từ ô đã bấm.
+
+## Hình dung
+
+Kéo thanh để DFS đi từng ô. Bấm vào ô để đặt hoặc gỡ tường, rồi so với BFS trên cùng lưới.
+
+<Viz name="matrix-dfs" />
+
+## Cơ chế
+
+**Không cần danh sách kề.** Hàng xóm của (r, c) tính ra được ngay: (r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1). Để khỏi viết bốn lần, dùng hai **mảng hướng**:
+
+- `dr = {1, -1, 0, 0}` là hàng đổi bao nhiêu.
+- `dc = {0, 0, 1, -1}` là cột đổi bao nhiêu.
+
+Cặp thứ i là một hướng. Cần cả đường chéo thì thêm bốn cặp nữa, phần còn lại giữ nguyên.
+
+**Mỗi lần bước vào một ô, hỏi theo đúng thứ tự:**
+
+1. Có nằm **trong lưới** không?
+2. Có phải ô mình **quan tâm** không? (cùng màu, không phải tường)
+3. Đã **thăm** chưa?
+
+Câu 1 phải đứng đầu, vì hai câu sau cần đọc ô đó. Hỏi ngay khi vừa bước vào hàm thì gọn hơn là hỏi trước cả bốn lời gọi.
+
+**Đánh dấu ở đâu?**
+
+- **Tại chỗ:** đổi luôn giá trị trong lưới. Không tốn thêm bộ nhớ, nhưng làm hỏng dữ liệu của người gọi. Khi tô màu thì đây đúng là việc cần làm.
+- **Mảng `bool[,] visited` riêng:** tốn thêm R × C ô, giữ nguyên dữ liệu.
+
+Phỏng vấn thì nên hỏi: "Tôi có được sửa lưới không?"
+
+**Đi từ biên vào trong.** Có câu hỏi dạng "vùng nào **không** chạm mép?". Xét từng vùng rồi kiểm tra nó có chạm mép không thì rối. Lật ngược lại: xuất phát từ các ô ở mép, đánh dấu mọi thứ tới được. Những gì còn sót chính là câu trả lời.
+
+## Code C#
+
+**Tô màu loang.** Hàm ngoài nhớ màu cũ và xử lý ca đặc biệt. Hàm trong chỉ lo loang.
+
+<Viz name="matrix-dfs-fill" code />
+
+Không có `visited`, vì ô đã tô thì không còn mang màu cũ nữa. Đó cũng là lý do phải có dòng kiểm tra `old == color`.
+
+## Độ phức tạp
+
+R là số hàng, C là số cột.
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Loang một vùng | O(R × C) | O(R × C) cho call stack |
+
+Mỗi ô được tô một lần, và bị hỏi thăm nhiều nhất bốn lần từ bốn phía.
+
+Phần bộ nhớ đáng chú ý. Trên lưới trống, DFS có thể đi một mạch qua **mọi** ô trước khi lùi. Xem ca lưới trống trong hình: độ sâu bằng đúng số ô. Lưới 1000 × 1000 là một triệu tầng đệ quy, dễ tràn call stack. Khi đó dùng BFS hoặc `Stack` tự giữ.
+
+## Dấu hiệu nhận biết
+
+- Đề cho lưới và nói tới "vùng", "đảo", "mảng liền nhau".
+- Đếm số vùng, đo diện tích một vùng, hoặc đánh dấu cả vùng.
+- Điều kiện lan chỉ phụ thuộc vào hai ô kề nhau.
+
+**Trông giống mà không dùng được:** hỏi **ít bước nhất** từ ô này tới ô kia. DFS tìm được một đường, nhưng thường là đường vòng. Việc đó cần BFS, ở bài sau.
+
+## Lỗi hay gặp
+
+### Đọc ô trước khi xét biên
+
+Trong C#, `||` tính từ trái sang phải và dừng ngay khi gặp `true`. Đặt sai thứ tự thì đọc ra ngoài mảng trước khi kịp kiểm tra.
+
+<div class="pair">
+  <Sample file="matrix-dfs" region="bounds-wrong" label="Sai: hàng -1 ném lỗi ngay" />
+  <Sample file="matrix-dfs" region="bounds-right" label="Sửa: biên trước, giá trị sau" />
+</div>
+
+### Tô bằng đúng màu cũ
+
+Khi màu mới trùng màu cũ, tô xong ô vẫn trông như chưa thăm. Đệ quy không bao giờ dừng.
+
+<div class="pair">
+  <Sample file="matrix-dfs" region="same-wrong" label="Sai: StackOverflowException" />
+  <Sample file="matrix-dfs" region="same-right" label="Sửa: chặn từ đầu" />
+</div>
+
+### Lẫn hàng với cột
+
+Hàng là `r`, đi dọc, chặn bởi `grid.Length`. Cột là `c`, đi ngang, chặn bởi `grid[0].Length`. Dùng tên `x`, `y` rất dễ đảo nhầm. Lưới vuông thì lỗi này không lộ ra, nên hãy thử với lưới chữ nhật.
+
+## Trong Unity
+
+Game xếp hình: người chơi bấm một khối, và cả nhóm khối cùng màu liền nhau nổ. Đó chính là tô loang, chỉ khác là gom các ô vào `List` thay vì đổi màu. Thùng sơn trong công cụ vẽ Tilemap cũng vậy. Với lưới lớn hãy viết bằng `Stack` hoặc `Queue`, vì tràn call stack trong Editor sẽ làm tắt cả Editor.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Muốn loang theo cả 8 hướng thì sửa ở đâu?"
+  options={['Viết thêm 4 lời gọi với điều kiện riêng', 'Thêm 4 cặp vào mảng dr, dc và lặp tới 8', 'Không làm được bằng DFS']}
+  answer={1}
+>
+  Thêm (1, 1), (1, -1), (-1, 1), (-1, -1). Phần kiểm tra biên và đánh dấu không phải đổi gì.
+</Quiz>
+
+<Quiz
+  question="Lưới 3 × 3 toàn số 1, tô từ góc bằng màu 2. Hàm Paint được gọi bao nhiêu lần?"
+  options={['9', '36', '37']}
+  answer={2}
+>
+  Lần đầu tiên, cộng với 4 lần từ mỗi ô được tô: 1 + 9 × 4 = 37. Phần lớn trả về ngay ở các dòng kiểm tra. Vẫn là O(R × C).
+</Quiz>
+
+<Quiz
+  question="Cần giữ nguyên lưới của người gọi. Cách nào hợp lý nhất?"
+  options={['Dùng mảng visited riêng', 'Bỏ đánh dấu, vì lưới có biên nên sẽ dừng', 'Đổi sang mảng hướng khác']}
+  answer={0}
+>
+  Bỏ đánh dấu thì hai ô kề nhau gọi qua gọi lại mãi. Biên chỉ chặn việc đi ra ngoài.
+</Quiz>
