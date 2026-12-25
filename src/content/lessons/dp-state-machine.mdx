@@ -1,0 +1,132 @@
+---
+description: Mỗi ngày bạn ở một trong vài trạng thái. Vẽ sơ đồ trạng thái ra trước, rồi mỗi mũi tên thành một phép tính.
+---
+
+## Vấn đề
+
+Biết trước giá cổ phiếu từng ngày. Mua rồi bán bao nhiêu lần cũng được, mỗi lần bán mất một khoản phí, và không được cầm quá một cổ phiếu. Lời nhiều nhất là bao nhiêu?
+
+Mỗi ngày có thể mua, bán, hoặc không làm gì. Nhưng không phải lúc nào cũng được chọn cả ba: đang cầm thì không mua được, không cầm thì không có gì để bán. Viết thẳng bằng `if` thì rối rất nhanh.
+
+## Hình dung
+
+Hai ô ở trên là hai trạng thái, con số là số tiền tốt nhất nếu cuối ngày đang ở đó. Kéo thanh qua từng ngày và xem mũi tên nào được chọn.
+
+<Viz name="dp-state-machine" />
+
+## Cơ chế
+
+**Trạng thái** ở đây là "cuối ngày hôm nay, tôi đang ở tình huống nào". Bài này có hai: **không cầm** và **đang cầm**.
+
+**Bước 1. Vẽ sơ đồ.** Mỗi trạng thái một ô. Mỗi việc được phép làm là một mũi tên:
+
+- Không cầm → đang cầm: **mua**, trừ giá hôm nay.
+- Đang cầm → không cầm: **bán**, cộng giá, trừ phí.
+- Từ mỗi ô vòng về chính nó: **không làm gì**.
+
+Việc không được phép thì đơn giản là **không có mũi tên**. Luật chơi nằm hết trong hình.
+
+**Bước 2. Mỗi ô thành một công thức.** Nhìn các mũi tên **đi vào** ô đó, lấy cái tốt nhất:
+
+> không cầm hôm nay = lớn hơn giữa (không cầm hôm qua) và (đang cầm hôm qua + giá - phí)
+>
+> đang cầm hôm nay = lớn hơn giữa (đang cầm hôm qua) và (không cầm hôm qua - giá)
+
+**Bước 3. Giá trị khởi đầu.** Ngày đầu, không cầm thì có 0. Đang cầm nghĩa là vừa mua, nên có `-giá`.
+
+**Bước 4. Đáp án ở ô nào?** Ở ô "không cầm" của ngày cuối. Còn cầm cổ phiếu thì tiền chưa về tay.
+
+**Vì sao gọi là quy hoạch động?** Bảng có một chiều là ngày, một chiều là trạng thái. Mỗi cột chỉ cần cột ngay trước, nên giữ đúng hai con số là đủ.
+
+**Luật thay đổi thì sửa hình.** Thêm một luật là thêm một ô hoặc đổi một mũi tên. Cách nhận ra cần thêm ô: hai tình huống được phép làm **những việc khác nhau** vào ngày mai thì phải là hai trạng thái khác nhau. Vẽ lại hình, rồi đọc công thức từ hình.
+
+## Code C#
+
+<Viz name="dp-state-machine-run" code />
+
+`newFree` và `newHold` đều tính từ số của **hôm qua**. Gán cả hai cùng lúc ở cuối để không lẫn số mới với số cũ.
+
+## Độ phức tạp
+
+Có n ngày, S trạng thái, M mũi tên trong sơ đồ.
+
+| | Thời gian | Bộ nhớ |
+|---|---|---|
+| Tổng quát | O(n × M) | O(S) |
+| Bài này | O(n) | O(1) |
+| Thử mọi cách | Cỡ 2ⁿ | O(n) |
+
+## Dấu hiệu nhận biết
+
+- Đi qua từng ngày, từng phần tử, và **việc được làm phụ thuộc vào tình huống hiện tại**.
+- Các luật kiểu "phải xong A mới được B", "sau khi làm X thì phải nghỉ".
+- Số tình huống ít, đếm được trên đầu ngón tay.
+- Bạn đang định thêm một biến `bool` vào hàm đệ quy.
+
+**Trông giống mà không cần:** chỉ được mua bán **một lần**. Nhớ giá thấp nhất đã qua là đủ, một lượt quét là xong.
+
+## Lỗi hay gặp
+
+### Khởi đầu trạng thái chưa thể xảy ra bằng 0
+
+Cho "đang cầm" bằng 0 nghĩa là được tặng một cổ phiếu miễn phí. Thuật toán sẽ bán nó ngay.
+
+<div class="pair">
+  <Sample file="dp-state-machine" region="start-wrong" label="Sai: giá 9, 5 mà vẫn lời 9" />
+  <Sample file="dp-state-machine" region="min-right" label="Sửa: chưa thể xảy ra là rất âm" />
+</div>
+
+Dùng `-prices[0]` rồi bắt đầu từ ngày thứ hai như code ở trên cũng đúng.
+
+### Dùng int.MinValue rồi trừ tiếp
+
+Số âm nhỏ nhất mà còn trừ nữa thì tràn thành số dương khổng lồ.
+
+<div class="pair">
+  <Sample file="dp-state-machine" region="min-wrong" label="Sai: có thể ra hơn hai tỷ" />
+  <Sample file="dp-state-machine" region="min-right" label="Sửa: chừa chỗ cho phép trừ" />
+</div>
+
+### Cập nhật lần lượt
+
+Sửa `free` trước rồi dùng luôn số mới để tính `hold` là cho phép bán rồi mua lại **trong cùng một ngày**. Có bài thì vô hại, có bài thì phá luật. Tính xong hết rồi mới gán là cách không phải nghĩ.
+
+## Trong Unity
+
+Đây chính là **Animator Controller**: các ô là trạng thái (Idle, Run, Jump), mũi tên là chuyển tiếp có điều kiện. Khác một chỗ: Animator chỉ đứng ở **một** trạng thái mỗi lúc. Quy hoạch động thì giữ kết quả tốt nhất cho **mọi** trạng thái cùng lúc, vì chưa biết trạng thái nào sẽ thắng.
+
+Cùng cách nghĩ dùng được cho AI chọn chuỗi hành động: đánh, đỡ, hồi chiêu. Vẽ sơ đồ, gắn điểm cho mũi tên, rồi tính qua từng lượt.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Hôm qua: không cầm có 5, đang cầm có 2. Hôm nay giá 6, phí 1. Cuối hôm nay, không cầm có bao nhiêu?"
+  options={['5', '7', '8']}
+  answer={1}
+>
+  Chờ thì có 5. Bán thì có 2 + 6 - 1 = 7. Lấy 7.
+</Quiz>
+
+<Quiz
+  question="Luật mới: chỉ được bán khi đã cầm ít nhất hai ngày. Phải sửa sơ đồ thế nào?"
+  options={[
+    'Tách ô đang cầm thành hai: vừa mua, và cầm đủ lâu',
+    'Chỉ cần đổi giá trị khởi đầu',
+    'Không vẽ được bằng trạng thái',
+  ]}
+  answer={0}
+>
+  Hai tình huống này được làm những việc khác nhau vào ngày mai, nên phải là hai ô riêng.
+</Quiz>
+
+<Quiz
+  question="Vì sao đáp án không phải là số lớn hơn trong hai ô của ngày cuối?"
+  options={[
+    'Lấy số lớn hơn cũng ra như vậy, nhưng ô không cầm luôn là số đó',
+    'Vì ô đang cầm luôn âm',
+    'Vì ô đang cầm chưa trừ phí',
+  ]}
+  answer={0}
+>
+  Đang cầm ở ngày cuối nghĩa là đã trả tiền mua mà chưa bán. Không mua lần đó thì chỉ có hơn, nên ô không cầm không bao giờ thua.
+</Quiz>
