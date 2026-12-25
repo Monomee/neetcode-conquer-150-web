@@ -1,0 +1,124 @@
+---
+description: SortedSet và SortedDictionary luôn giữ thứ tự khi thêm bớt. Khi nào nên trả giá O(log n) thay vì dùng hash.
+---
+
+## Vấn đề
+
+Game có bảng xếp hạng cập nhật liên tục. Dùng `Dictionary` thì đổi điểm của một người rất nhanh, nhưng muốn biết ba người đứng đầu phải sắp xếp lại tất cả. Bảng băm không biết gì về thứ tự.
+
+Cây tìm kiếm ở bài trước giữ được thứ tự. Nhưng nó có điểm yếu: chèn dãy đã sắp sẵn thì thành đường thẳng và chậm như danh sách.
+
+## Hình dung
+
+Kéo thanh để chèn từng số vào hai cây. Một cây chèn bình thường, một cây tự xoay lại khi bị lệch.
+
+<Viz name="bst-sets-maps" />
+
+## Cơ chế
+
+**Cây tự cân bằng** (self-balancing tree) chèn như BST thường, rồi kiểm tra trên đường quay về. Chỗ nào hai bên lệch quá mức cho phép thì **xoay**: đưa nút con lên, hạ nút cha xuống. Phép xoay chỉ đổi vài con trỏ, và thứ tự trái, cha, phải vẫn nguyên.
+
+Nhờ vậy độ cao luôn cỡ log n, bất kể thứ tự chèn. Tìm, thêm, xóa đều chắc chắn O(log n).
+
+**C# đã làm sẵn.** `SortedSet<T>` và `SortedDictionary<TKey, TValue>` bên trong là cây đỏ đen, một loại cây tự cân bằng. Bạn không cần tự cài, và phỏng vấn cũng gần như không bao giờ bắt viết phép xoay.
+
+**Có gì mà hash không có?**
+
+- `Min` và `Max`: số nhỏ nhất, lớn nhất.
+- `foreach`: ra theo thứ tự tăng dần.
+- `GetViewBetween(a, b)`: các phần tử từ a tới b, tính cả hai đầu. Từ đây lấy được số gần x nhất về mỗi phía.
+
+**Khi nào chọn cái nào?** Chỉ hỏi "có không?" thì dùng `HashSet`, nhanh hơn. Hỏi "nhỏ nhất?", "kế tiếp?", "trong khoảng này?" trong lúc dữ liệu còn thay đổi thì dùng `SortedSet`. Dữ liệu không đổi nữa thì một mảng đã sắp xếp cùng tìm nhị phân là đủ.
+
+## Code C#
+
+**Số gần x nhất.** Nhìn sang hai phía: số lớn nhất không quá x, và số nhỏ nhất không dưới x.
+
+<Viz name="bst-sets-maps-closest" code />
+
+<div class="pair">
+
+**Bảng điểm luôn sắp thứ tự.** `Dictionary` trả lời "người này bao nhiêu điểm?". `SortedSet` giữ thứ hạng. Mỗi cấu trúc lo phần nó giỏi.
+
+Đổi điểm nghĩa là **gỡ** mục cũ rồi **cắm** mục mới. Muốn gỡ thì phải biết điểm cũ, và `Dictionary` cho biết ngay.
+
+<Sample file="bst-sets-maps" region="leaderboard" />
+
+</div>
+
+## Độ phức tạp
+
+| Cấu trúc | Tìm | Thêm, xóa | Nhỏ nhất | Đi theo thứ tự |
+|---|---|---|---|---|
+| `HashSet` | O(1) trung bình | O(1) trung bình | O(n) | Phải sắp xếp |
+| `SortedSet` | O(log n) | O(log n) | O(log n) | O(n) |
+| `SortedList` | O(log n) | O(n): dời phần sau | O(1) | O(n) |
+
+Cả ba tốn O(n) bộ nhớ. `SortedSet` nặng hơn mảng khá nhiều, vì mỗi phần tử là một nút riêng với các con trỏ.
+
+## Dấu hiệu nhận biết
+
+- Dữ liệu thêm bớt liên tục, **và** lúc nào cũng cần thứ tự.
+- Hỏi số gần nhất, số ngay trên, số ngay dưới một giá trị.
+- Hỏi mọi phần tử trong một khoảng.
+- Cần cả nhỏ nhất lẫn lớn nhất, và phải xóa được phần tử bất kỳ.
+
+**Trông giống mà không cần:** chỉ lấy ra phần tử nhỏ nhất, lặp đi lặp lại. Heap ở bước sau làm việc đó nhẹ hơn.
+
+## Lỗi hay gặp
+
+### Min và Max của tập rỗng
+
+Tập rỗng không ném lỗi. Với `int`, nó trả về 0, trông như một đáp án thật. Lỗi này hay gặp với `GetViewBetween`, vì khoảng không có phần tử nào là chuyện thường.
+
+<div class="pair">
+  <Sample file="bst-sets-maps" region="empty-wrong" label="Sai: tập có 5 và 9, x = 3 thì ra 0" />
+  <Sample file="bst-sets-maps" region="empty-right" label="Sửa: hỏi có phần tử không đã" />
+</div>
+
+### Bộ so sánh coi hai người bằng điểm là một
+
+`SortedSet` coi hai phần tử là trùng khi bộ so sánh trả về 0. So điểm thôi thì người thứ hai có cùng điểm bị **bỏ qua**, không báo gì. Luôn so thêm một thứ duy nhất, như tên hay id.
+
+<div class="pair">
+  <Sample file="bst-sets-maps" region="ties-wrong" label="Sai: mất người bằng điểm" />
+  <Sample file="bst-sets-maps" region="ties-right" label="Sửa: thêm tên để phân biệt" />
+</div>
+
+### Sửa phần tử đang nằm trong tập
+
+Đổi điểm của một object đang ở trong `SortedSet` thì cây không hề biết để xếp lại. Từ đó tìm không ra nữa. Luôn gỡ ra, sửa, rồi thêm lại.
+
+## Trong Unity
+
+Bảng xếp hạng trong trận hợp với đúng khuôn ở trên. Nhưng hãy ước lượng trước: với 20 người chơi, một `List` và `Sort` mỗi khi điểm đổi vẫn rất nhanh và dễ đọc hơn. `SortedSet` đáng dùng khi có hàng nghìn mục và cập nhật dày.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Chèn 1, 2, 3, ..., 1000 vào SortedSet. Tìm một số cần khoảng bao nhiêu lần so sánh?"
+  options={['Khoảng 1000', 'Khoảng 10 đến 20', 'Đúng 1']}
+  answer={1}
+>
+  Cây tự xoay lại nên độ cao cỡ log 1000, tức khoảng 10, và cây đỏ đen cao nhất khoảng gấp đôi mức đó.
+</Quiz>
+
+<Quiz
+  question="Đọc hết dữ liệu một lần, sau đó chỉ hỏi số gần x nhất hàng nghìn lần. Chọn gì?"
+  options={['SortedSet', 'Mảng sắp xếp một lần, rồi tìm nhị phân', 'HashSet']}
+  answer={1}
+>
+  Dữ liệu không đổi nữa thì không cần trả giá cho việc thêm bớt. Mảng gọn hơn và nhanh hơn trong thực tế.
+</Quiz>
+
+<Quiz
+  question="SortedSet so các tuple (điểm, tên). Đổi điểm của An từ 10 thành 15 thế nào?"
+  options={[
+    'Thêm (15, An), mục cũ tự mất',
+    'Xóa (10, An) rồi thêm (15, An)',
+    'Tìm (10, An) rồi gán điểm mới vào',
+  ]}
+  answer={1}
+>
+  Tuple khác nhau là hai phần tử khác nhau, nên chỉ thêm thì An có mặt hai lần. Và không sửa tại chỗ được vì cây không tự xếp lại.
+</Quiz>
