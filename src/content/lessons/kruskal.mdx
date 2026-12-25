@@ -1,0 +1,121 @@
+---
+description: Xếp mọi cạnh từ rẻ tới đắt rồi lấy lần lượt, cạnh nào khép vòng thì bỏ. Union-Find lo phần nhận ra vòng.
+---
+
+## Vấn đề
+
+Vẫn là 6 tòa nhà của bài trước, vẫn cần nối tất cả với tổng giá nhỏ nhất. Prim mọc ra từ một tòa, nên phải biết mỗi tòa có những cạnh nào.
+
+Nhưng nếu đầu vào chỉ là một **danh sách cạnh** thì sao? Có cách nào cứ cầm danh sách đó mà làm, khỏi dựng đồ thị?
+
+## Hình dung
+
+Cạnh đã xếp sẵn ở hàng dưới, xét từ trái sang phải. Để ý: các mảnh rời nhau mọc lên ở nhiều chỗ, rồi mới dính lại.
+
+<Viz name="kruskal" code />
+
+## Cơ chế
+
+**Kruskal** nghĩ đơn giản hết mức: muốn rẻ thì lấy cạnh rẻ trước.
+
+1. Xếp mọi cạnh theo giá tăng dần.
+2. Xét từng cạnh. Hai đầu **chưa** nối với nhau thì nhận. **Đã** nối rồi thì bỏ, vì thêm vào chỉ tạo ra vòng.
+3. Nhận đủ V - 1 cạnh là xong.
+
+**"Đã nối với nhau chưa?"** chính là câu hỏi của Union-Find. `Union(a, b)` trả về `false` khi hai đỉnh đã cùng nhóm, tức là cạnh này thừa. Một lời gọi vừa hỏi vừa gộp.
+
+**Vì sao đúng?** Cùng lập luận với Prim. Lúc nhận cạnh a-b, hãy nhìn nhóm đang chứa a. Trong các cạnh đi ra khỏi nhóm đó, a-b là rẻ nhất, vì mọi cạnh rẻ hơn đều đã xét rồi. Chọn cạnh rẻ nhất đi ra khỏi một nhóm thì không bao giờ hỏng.
+
+**Vì sao cạnh bị bỏ thì bỏ luôn?** Hai đầu của nó đã nối bằng những cạnh không đắt hơn. Về sau các nhóm chỉ gộp lại chứ không tách ra, nên nó mãi mãi là cạnh thừa.
+
+**So với Prim:** Prim có **một** vùng lớn dần. Kruskal có **nhiều** mảnh rời nhau, cuối cùng nhập làm một. Cùng 6 tòa nhà, cả hai đều ra tổng **13**.
+
+## Code C#
+
+Code nằm ngay cạnh hình ở trên. Lớp `UnionFind` lấy nguyên từ bài Union-Find, không sửa gì.
+
+<div class="pair">
+
+**Phần phải nhớ** chỉ có hai việc: xếp cạnh, và hỏi Union-Find. Bấm từng bước để xem dòng nào chạy khi nhận, dòng nào chạy khi loại.
+
+**Dừng sớm:** nhận đủ V - 1 cạnh thì các cạnh còn lại chắc chắn đều thừa. Thêm một điều kiện dừng ở đó cũng được. Phần đắt nhất là xếp cạnh thì đã làm rồi, nên không nhanh hơn nhiều.
+
+</div>
+
+## Độ phức tạp
+
+| Phần việc | Chi phí |
+|---|---|
+| Xếp E cạnh | O(E log E) |
+| E lần Union | Gần như O(E) |
+| Cả bài | O(E log E) |
+| Bộ nhớ | O(V), chưa kể danh sách cạnh |
+
+**Chọn Kruskal hay Prim?**
+
+| Tình huống | Nên dùng |
+|---|---|
+| Đầu vào là danh sách cạnh, đồ thị thưa | Kruskal |
+| Cạnh đã xếp sẵn | Kruskal, gần như O(E) |
+| Cặp đỉnh nào cũng có cạnh | Prim dùng mảng, O(V²) |
+
+Với 1.000 đỉnh nối đủ mọi cặp, Kruskal phải tạo ra và xếp gần nửa triệu cạnh. Prim dùng mảng thì không cần cất cạnh nào.
+
+## Dấu hiệu nhận biết
+
+- Nối tất cả với tổng nhỏ nhất, mà đề cho sẵn **danh sách cạnh**.
+- Cần chia thành **k nhóm** sao cho các nhóm xa nhau nhất: chạy Kruskal và dừng khi còn k nhóm.
+- Cần biết cạnh nào thừa.
+
+**Trông giống mà không dùng được:** đồ thị **có hướng**. Union-Find coi cạnh là hai chiều. Bài toán cây khung có hướng cần thuật toán khác.
+
+## Lỗi hay gặp
+
+### Trả về tổng khi chưa nối hết
+
+Đồ thị rời thì vòng lặp vẫn chạy xong êm đẹp, và tổng vẫn là một con số trông hợp lý.
+
+<div class="pair">
+  <Sample file="kruskal" region="connected-wrong" label="Sai: có tòa chưa có mạng" />
+  <Sample file="kruskal" region="connected-right" label="Sửa: đếm số nhóm còn lại" />
+</div>
+
+### Kiểm tra vòng bằng "đã gặp hai đỉnh này chưa"
+
+Đánh dấu đỉnh đã có cạnh, rồi bỏ cạnh nào có cả hai đầu được đánh dấu. Nghe hợp lý, nhưng sai: hai đầu có thể nằm ở **hai mảnh rời nhau**, và cạnh này chính là thứ nối chúng lại. Phải hỏi "cùng nhóm không", đừng hỏi "gặp chưa".
+
+### Sửa mảng của người gọi
+
+`Array.Sort` xếp ngay trên mảng truyền vào. Người gọi còn cần thứ tự cũ thì hãy xếp trên một bản sao.
+
+## Trong Unity
+
+Sinh dungeon ngẫu nhiên: rải các phòng ra bản đồ, tạo cạnh giữa những phòng gần nhau với giá là khoảng cách, rồi chạy Kruskal. Kết quả là một bộ hành lang ngắn nhất mà phòng nào cũng tới được.
+
+Cây khung thì không có đường vòng, nên người chơi hay phải quay lại lối cũ. Mẹo thường dùng: lấy thêm ngẫu nhiên một ít cạnh đã bị loại, cỡ 10 đến 15 phần trăm, để có vài lối tắt.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Các cạnh: 0-1 giá 1, 2-3 giá 2, 1-2 giá 3, 0-3 giá 4. Kruskal loại cạnh nào?"
+  options={['1-2', '0-3', 'Không loại cạnh nào']}
+  answer={1}
+>
+  Ba cạnh đầu nối đủ bốn đỉnh. Khi xét 0-3 thì 0 và 3 đã cùng nhóm.
+</Quiz>
+
+<Quiz
+  question="Xét cạnh a-b, cả a và b đều đã có cạnh khác. Kết luận gì?"
+  options={['Cạnh này khép vòng, bỏ', 'Chưa biết, phải hỏi a và b có cùng nhóm không', 'Cạnh này chắc chắn được nhận']}
+  answer={1}
+>
+  a và b có thể ở hai mảnh khác nhau. Lúc đó cạnh a-b nối hai mảnh lại, và ta cần nó.
+</Quiz>
+
+<Quiz
+  question="Có 2.000 điểm trên mặt phẳng, cặp nào cũng nối được. Nên dùng gì?"
+  options={['Kruskal', 'Prim dùng mảng', 'Hai cách như nhau']}
+  answer={1}
+>
+  Có gần 2 triệu cạnh. Kruskal phải cất và xếp hết chúng. Prim dùng mảng chỉ tốn O(V²) thời gian, O(V) bộ nhớ.
+</Quiz>
