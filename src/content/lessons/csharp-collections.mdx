@@ -1,0 +1,155 @@
+---
+description: Chín collection hay dùng trong C#, mỗi loại rẻ ở việc gì, và cách chọn đúng loại cho bài toán.
+---
+
+## Vấn đề
+
+Game cần một hàng chờ: ai vào trước được phục vụ trước. Bạn dùng `List`, lấy người đầu bằng `RemoveAt(0)`. Code chạy đúng. Nhưng mỗi lần lấy, cả hàng phía sau phải dời lên một chỗ.
+
+Đổi sang `Queue`, thuật toán y nguyên mà mỗi lần lấy chỉ còn O(1). Chọn đúng **collection** (kiểu dữ liệu chứa nhiều phần tử) nhiều khi đã là nửa lời giải. Muốn chọn đúng thì phải biết loại nào rẻ ở việc gì.
+
+## Hình dung
+
+Chọn việc bạn cần làm. Các collection tự xếp lại từ rẻ tới đắt, loại rẻ nhất có dấu tích. Ô gạch chéo nghĩa là loại đó không có sẵn thao tác này.
+
+<Viz name="csharp-collections" />
+
+## Cơ chế
+
+Không loại nào đứng đầu ở mọi việc. Mỗi loại sắp dữ liệu theo một kiểu để làm nhanh vài việc, và chấp nhận chậm ở việc khác.
+
+| Loại | Hình dung như | Dùng khi |
+|---|---|---|
+| `int[]` | Dãy tủ đánh số | Biết trước số lượng |
+| `List<T>` | Dãy tủ tự nới dài | Mặc định, khi chưa có lý do chọn loại khác |
+| `Stack<T>` | Chồng đĩa | Cái vào sau cần ra trước |
+| `Queue<T>` | Hàng người chờ | Cái vào trước cần ra trước |
+| `LinkedList<T>` | Đoàn tàu móc toa | Thêm, bớt ở chỗ đang đứng sẵn |
+| `HashSet<T>` | Danh sách khách mời | Chỉ cần biết có hay không |
+| `Dictionary<K, V>` | Tủ có dán nhãn | Từ khóa tra ra giá trị |
+| `SortedDictionary<K, V>` | Từ điển giấy | Vừa tra vừa cần thứ tự |
+| `PriorityQueue<T, P>` | Phòng cấp cứu | Luôn lấy cái gấp nhất |
+
+Vài con số O(1) trong hình có điều kiện đi kèm. `Add`, `Push`, `Enqueue` là O(1) khấu hao: thỉnh thoảng hết chỗ thì phải chép sang mảng lớn hơn. `HashSet` và `Dictionary` là O(1) trung bình. Các bài sau sẽ mở chúng ra xem.
+
+**string cũng là một collection**, nhưng nó **bất biến** (immutable): tạo xong thì không sửa được nữa. Mọi thao tác "sửa" đều tạo ra chuỗi mới. Cần ghép nhiều lần thì dùng `StringBuilder`, nó giữ một vùng nhớ sửa được và chỉ tạo chuỗi khi bạn gọi `ToString()`.
+
+## Code C#
+
+Cùng một việc: đếm mỗi chữ cái xuất hiện mấy lần trong chuỗi `s`.
+
+<div class="pair">
+
+**Dùng `List`.** Mỗi ký tự phải dò lại danh sách để tìm mục của nó. Có k ký tự khác nhau thì tốn O(n × k).
+
+<Sample file="csharp-collections" region="count-list" />
+
+**Dùng `Dictionary`.** Tra thẳng tới mục cần tăng, nên chỉ còn O(n). `GetValueOrDefault` trả về 0 nếu khóa chưa có.
+
+<Sample file="csharp-collections" region="count-dictionary" />
+
+**Dùng `int[26]`,** khi chắc chắn chỉ có chữ thường a–z. Trong C#, `char` thực chất là một số, nên `c - 'a'` cho ra vị trí 0 đến 25. Cũng O(n), nhưng không phải tính hash nên nhẹ hơn nữa.
+
+<Sample file="csharp-collections" region="count-array" />
+
+**Sắp xếp theo ý mình.** `Array.Sort` nhận một hàm so sánh (**comparer**): trả về số âm nếu `a` đứng trước, số dương nếu `b` đứng trước, 0 nếu ngang nhau. Mỗi người chơi ở đây là một **tuple**, tức vài giá trị gói chung mà không cần khai báo class.
+
+<Sample file="csharp-collections" region="sort-tuple" />
+
+</div>
+
+## Độ phức tạp
+
+| Cách đếm | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| `List` | O(n × k): mỗi ký tự dò tối đa k mục | O(k) |
+| `Dictionary` | O(n) trung bình: mỗi ký tự tra một lần | O(k) |
+| `int[26]` | O(n): mỗi ký tự một phép cộng | O(1): luôn 26 ô |
+
+k là số ký tự khác nhau. Khi k nhỏ, cả ba nhanh gần như nhau. Khi đếm hàng nghìn tên khác nhau, cách dùng `List` tụt lại rất xa.
+
+`Array.Sort` tốn O(n log n) lần so sánh.
+
+## Dấu hiệu nhận biết
+
+- "Đã gặp chưa", "có trong danh sách không": `HashSet`.
+- "Mỗi thứ mấy lần", "tra theo tên": `Dictionary`.
+- "Cái gần đây nhất", "hoàn tác": `Stack`.
+- "Lần lượt theo thứ tự đến": `Queue`.
+- "Liên tục lấy cái nhỏ nhất trong khi vẫn thêm cái mới": `PriorityQueue`.
+
+**Trông giống mà không cần:** chỉ lấy số nhỏ nhất đúng một lần thì duyệt một lượt O(n) là xong, không cần `PriorityQueue`. Cần thứ tự đúng một lần ở cuối thì sắp xếp một lần, không cần `SortedDictionary`.
+
+## Lỗi hay gặp
+
+### Tưởng PriorityQueue lấy số lớn trước
+
+`PriorityQueue` của C# lấy ưu tiên **nhỏ nhất** trước (min-heap). Muốn ngược lại thì đưa vào một comparer so ngược.
+
+<div class="pair">
+  <Sample file="csharp-collections" region="min-heap-wrong" label="Sai: lấy ra con yếu nhất" />
+  <Sample file="csharp-collections" region="min-heap-right" label="Sửa: comparer so ngược" />
+</div>
+
+Nó cũng không giữ thứ tự vào khi hai phần tử bằng ưu tiên. Nếu cần vào trước ra trước, dùng ưu tiên là tuple `(ưu tiên, số thứ tự)`.
+
+### So sánh bằng phép trừ
+
+`a - b` trông gọn, nhưng hiệu của hai số `int` có thể vượt giới hạn của `int`. Khi đó dấu bị đảo và mảng xếp sai, không có thông báo nào.
+
+<div class="pair">
+  <Sample file="csharp-collections" region="compare-wrong" label="Sai: tràn số thì đảo dấu" />
+  <Sample file="csharp-collections" region="compare-right" label="Sửa: dùng CompareTo" />
+</div>
+
+### Ghép chuỗi bằng += trong vòng lặp
+
+Chuỗi không sửa được, nên mỗi `+=` chép lại toàn bộ phần đã ghép. Ghép n lần là O(n²).
+
+<div class="pair">
+  <Sample file="csharp-collections" region="string-wrong" label="Chậm: chép đi chép lại" />
+  <Sample file="csharp-collections" region="string-right" label="Sửa: dùng StringBuilder" />
+</div>
+
+### Tra Dictionary hai lần
+
+`ContainsKey` rồi mới đọc là tra cùng một khóa hai lần. `TryGetValue` vừa hỏi vừa lấy giá trị trong một lần tra.
+
+<div class="pair">
+  <Sample file="csharp-collections" region="lookup-twice" label="Thừa: hai lần tra" />
+  <Sample file="csharp-collections" region="lookup-once" label="Gọn: một lần tra" />
+</div>
+
+## Trong Unity
+
+`PriorityQueue` chỉ có từ .NET 6. Project Unity dùng .NET Standard 2.1 chưa có nó, nên bạn cần tự viết heap. Chủ đề Heap sẽ làm việc đó.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Cần nhớ 50.000 mã quà đã dùng và liên tục hỏi “mã này dùng chưa”. Chọn gì?"
+  options={['`List<string>`', '`HashSet<string>`', '`Queue<string>`']}
+  answer={1}
+>
+  Câu hỏi là "có hay không", đúng việc của `HashSet`: O(1) trung bình mỗi lần hỏi. `List` và `Queue` cũng có `Contains`, nhưng phải dò tới 50.000 mã.
+</Quiz>
+
+<Quiz
+  question="`'d' - 'a'` trong C# cho ra gì?"
+  options={['Chuỗi `da`', 'Số 3', 'Lỗi biên dịch']}
+  answer={1}
+>
+  `char` là một số, các chữ a–z có mã liền nhau. Lấy hiệu thì được khoảng cách: a là 0, b là 1, c là 2, d là 3.
+</Quiz>
+
+<Quiz
+  question="Vì sao không dùng `SortedDictionary` thay luôn cho `Dictionary`, vừa tra được vừa có thứ tự?"
+  options={[
+    'Vì mỗi lần thêm hay tra tốn O(log n) thay vì O(1)',
+    'Vì nó không cho sửa giá trị',
+    'Vì nó chỉ nhận khóa là số',
+  ]}
+  answer={0}
+>
+  Giữ thứ tự có giá của nó: mỗi thao tác phải lần xuống một cây để tìm đúng chỗ. Không cần thứ tự thì đừng trả khoản đó.
+</Quiz>

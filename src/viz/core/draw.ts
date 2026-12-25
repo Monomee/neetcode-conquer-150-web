@@ -36,7 +36,8 @@ function fill(g: SVGGElement, { w, h, text = '', mark, pulse, d }: Node) {
   rect.setAttribute('height', String(h));
   label.setAttribute('x', String(w / 2));
   label.setAttribute('y', String(h / 2));
-  label.style.fontSize = `${Math.max(13, Math.min(18, w * 0.42))}px`;
+  const fit = (w - 10) / (0.6 * text.length); // chữ đều nét rộng khoảng 0,6 cỡ chữ
+  label.style.fontSize = `${Math.max(13, Math.min(18, w * 0.42, fit))}px`;
   g.querySelector('.tick')?.setAttribute('d', `M${w - 11} 7l3 3 5-6`);
   g.querySelector('.slash')?.setAttribute('d', `M4 ${h - 4}L${w - 4} 4`);
   if (pulse) {
