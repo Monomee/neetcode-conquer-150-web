@@ -1,0 +1,128 @@
+---
+description: Biến cả mảng thành heap trong O(n), nhanh hơn thêm từng số. Rồi dùng heap để sắp xếp mà không tốn thêm bộ nhớ.
+---
+
+## Vấn đề
+
+Có sẵn n số và cần một heap. Cách tự nhiên là thêm từng số: n lần, mỗi lần O(log n), tổng O(n log n). Bằng đúng chi phí sắp xếp cả mảng, mà ta chỉ cần heap chứ chưa cần thứ tự.
+
+Các số đã nằm sẵn trong mảng rồi. Sao không sửa ngay tại chỗ?
+
+## Hình dung
+
+Hình dưới dựng **max-heap**, vì lát nữa cần nó để sắp xếp. Để ý các con số theo tầng: tầng càng đông nút thì mỗi nút càng ít phải đi.
+
+<Viz name="heapify" />
+
+## Cơ chế
+
+**Heapify** là đi ngược từ nút trong cuối cùng về gốc, cho từng nút chìm xuống.
+
+**Bắt đầu từ đâu?** Lá không có con nên đã là heap một phần tử. Nút cuối cùng **có con** nằm ở ô n / 2 - 1. Một nửa số nút là lá, và được bỏ qua ngay.
+
+**Vì sao đi từ dưới lên?** Khi xét một nút, hai cây con của nó **đã là heap** rồi. Chỉ còn mình nó có thể sai chỗ, nên cho nó chìm xuống là cả cây con đúng luật.
+
+**Vì sao là O(n), không phải O(n log n)?** Nhìn theo tầng, với cây có n nút:
+
+- Khoảng n / 2 nút là lá: chìm 0 tầng.
+- Khoảng n / 4 nút ngay trên đó: chìm nhiều nhất 1 tầng.
+- Khoảng n / 8 nút: nhiều nhất 2 tầng.
+- Chỉ có 1 gốc: chìm nhiều nhất log n tầng.
+
+Cộng lại: n/4 × 1 + n/8 × 2 + n/16 × 3 + ... không bao giờ vượt quá n. Nút đi xa thì hiếm, nút đông thì đi gần.
+
+Thêm từng số thì ngược lại: một nửa số nút nằm ở đáy, và mỗi nút có thể phải nổi lên **cả** log n tầng. Đông nút lại đi xa, nên ra O(n log n).
+
+**Heap sort** ghép hai ý:
+
+1. Dựng max-heap: số lớn nhất ở ô 0.
+2. Đổi nó với ô cuối cùng của heap. Nó đã đúng chỗ. Heap ngắn lại một ô.
+3. Cho số vừa lên gốc chìm xuống, rồi lặp lại bước 2.
+
+Phần đã xếp lớn dần từ cuối mảng, phần heap nhỏ dần. Cả hai dùng chung một mảng nên không tốn thêm bộ nhớ.
+
+## Code C#
+
+**Heap sort.** Sắp tăng dần thì dùng **max**-heap, vì mỗi lượt ta cần đưa số lớn nhất về cuối.
+
+<Viz name="heapify-sort" code />
+
+<div class="pair">
+
+**Trong C#.** Hàm dựng của `PriorityQueue` nhận sẵn cả danh sách và heapify một lần. `EnqueueRange` trên hàng đợi đang rỗng cũng vậy. Cả hai nhanh hơn gọi `Enqueue` n lần.
+
+<Sample file="heapify" region="from-list" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Thêm từng số vào heap | O(n log n) xấu nhất | O(n) |
+| Heapify tại chỗ | O(n) | O(1) |
+| Heap sort | O(n log n) trong mọi trường hợp | O(1) |
+| Dựng heap rồi lấy ra k số | O(n + k log n) | O(1) nếu dùng ngay mảng đó |
+
+Heap sort không bao giờ chậm hơn O(n log n) và không cần bộ nhớ phụ. Nhưng trên máy thật, quick sort thường nhanh hơn: heap sort nhảy khắp mảng nên bộ nhớ đệm của CPU giúp được ít. Nó cũng không ổn định.
+
+## Dấu hiệu nhận biết
+
+- Đã có đủ dữ liệu từ đầu, rồi mới lấy ra từng số nhỏ nhất.
+- Chỉ cần vài phần tử đầu, không cần sắp xếp hết.
+- Cần sắp xếp với O(1) bộ nhớ phụ và chắc chắn không bị chậm bất ngờ.
+
+**Trông giống mà không giúp gì:** dữ liệu đến từng cái một, và sau mỗi cái phải trả lời ngay. Lúc đó buộc phải thêm từng số, heapify không dùng được.
+
+## Lỗi hay gặp
+
+### Cho chìm từ gốc xuống
+
+Đi từ trên xuống thì hai cây con chưa phải heap. Số lớn nằm sâu dưới đáy chỉ nhích lên được một tầng, rồi không ai quay lại đưa nó lên tiếp.
+
+<div class="pair">
+  <Sample file="heapify" region="order-wrong" label="Sai: gốc chưa chắc là lớn nhất" />
+  <Sample file="heapify" region="order-right" label="Sửa: từ nút trong cuối cùng về gốc" />
+</div>
+
+### Quên thu nhỏ heap khi sắp xếp
+
+Lúc chìm xuống phải truyền **size** mới. Vẫn dùng `nums.Length` thì số lớn vừa đưa về cuối lại bị kéo ngược lên gốc.
+
+### Gọi heapify là O(n log n)
+
+Nói vậy không sai hẳn, vì đó vẫn là một chặn trên. Nhưng phỏng vấn hay hỏi đúng chỗ này. Câu trả lời ngắn: một nửa số nút không phải đi đâu cả, và chỉ một nút phải đi hết chiều cao.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Mảng có 10 phần tử. Heapify bắt đầu từ ô nào?"
+  options={['Ô 9', 'Ô 5', 'Ô 4']}
+  answer={2}
+>
+  10 / 2 - 1 = 4. Con của ô 4 là ô 9, vẫn trong mảng. Con của ô 5 sẽ là ô 11, đã ra ngoài, nên ô 5 là lá.
+</Quiz>
+
+<Quiz
+  question="Heap sort muốn ra thứ tự tăng dần. Vì sao dùng max-heap?"
+  options={[
+    'Vì số lớn nhất cần về cuối mảng trước, đúng chỗ heap vừa nhường ra',
+    'Vì min-heap chậm hơn',
+    'Vì C# chỉ hỗ trợ max-heap',
+  ]}
+  answer={0}
+>
+  Mỗi lượt heap bỏ trống ô cuối của nó. Ô đó phải nhận số lớn nhất còn lại. Dùng min-heap thì ra thứ tự giảm dần.
+</Quiz>
+
+<Quiz
+  question="Cần 3 số nhỏ nhất của mảng 1 triệu số có sẵn, được phép sửa mảng. Cách nào hợp lý?"
+  options={[
+    'Sắp xếp cả mảng rồi lấy 3 số đầu',
+    'Dựng min-heap O(n) rồi lấy ra 3 lần',
+    'Thêm từng số vào SortedSet',
+  ]}
+  answer={1}
+>
+  Dựng heap O(n), mỗi lần lấy ra khoảng 20 bước. Tổng gần như chỉ là O(n), trong khi sắp xếp tốn O(n log n).
+</Quiz>
