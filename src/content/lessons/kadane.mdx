@@ -1,0 +1,107 @@
+---
+description: Ở mỗi vị trí chỉ có một câu hỏi, đi tiếp với đoạn cũ hay bắt đầu lại từ đây. Trả lời xong là quên hết phần trước.
+---
+
+## Vấn đề
+
+Mỗi ngày bạn lời hoặc lỗ một số tiền. Đoạn ngày liên tiếp nào lời nhiều nhất? Có n(n + 1) ÷ 2 đoạn. Dùng cộng dồn thì mỗi đoạn tính trong O(1), nhưng vẫn phải thử O(n²) đoạn.
+
+Cửa sổ trượt cũng không giúp được. Có số âm thì mở rộng cửa sổ có khi làm tổng tăng, có khi làm tổng giảm, nên không biết khi nào nên thu hẹp.
+
+## Hình dung
+
+Mỗi cột là tổng của đoạn **kết thúc tại** vị trí đó. Kéo thanh và để ý ngay sau một cột âm: phần cũ bị cắt bỏ, cột mới đứng một mình.
+
+<Viz name="kadane" />
+
+## Cơ chế
+
+**Đổi câu hỏi.** Thay vì hỏi "đoạn tốt nhất là đoạn nào?", hãy đứng ở từng vị trí i và hỏi: "đoạn tốt nhất **kết thúc đúng tại i** là gì?". Đây là trạng thái "kết thúc tại i" của bài quy hoạch động một chiều.
+
+Phần tử i chắc chắn có mặt. Chỉ còn một lựa chọn:
+
+- **Đi tiếp:** nối vào đoạn tốt nhất kết thúc tại i - 1.
+- **Bắt đầu lại:** bỏ hết phần trước, đoạn mới chỉ có phần tử i.
+
+**Khi nào nên cắt?** Phần cộng dồn phía trước là số âm thì mang theo chỉ làm nhỏ đi. Nó âm thì cắt, bất kể phần tử i là gì. Đây là toàn bộ thuật toán Kadane.
+
+**Vì sao không sợ cắt nhầm?** Giả sử đoạn tốt nhất có phần đầu cộng lại ra số âm. Bỏ phần đầu đó đi thì tổng tăng lên, mâu thuẫn với chuyện nó tốt nhất. Vậy đoạn tốt nhất không bao giờ chứa một phần đầu âm, và cắt là an toàn.
+
+**Vừa là tham lam, vừa là quy hoạch động.** Nhìn từng bước thì là tham lam: thấy âm là bỏ. Nhìn cả bài thì là DP có bảng một chiều, mỗi ô chỉ cần ô ngay trước, nên giữ một biến là đủ.
+
+**Hai con số khác nhau:** kết quả tốt nhất **tại đây**, và kết quả tốt nhất **từ đầu tới giờ**. Con số thứ hai chỉ tăng chứ không giảm. Đáp án là nó.
+
+**Câu hỏi này dùng rộng hơn chuyện tính tổng.** Bất cứ khi nào tìm đoạn liên tiếp tốt nhất, hãy thử hỏi: biết đáp án kết thúc tại i - 1, thì tại i nối tiếp được không, và khi nào phải bắt đầu lại?
+
+## Code C#
+
+**Đoạn dao động dài nhất.** Dao động nghĩa là các bước xen kẽ: lên, xuống, lên, xuống. Tại mỗi vị trí phải biết **hai** điều: đoạn dài nhất có bước cuối đi lên, và đoạn dài nhất có bước cuối đi xuống.
+
+<Viz name="kadane-turbulent" code />
+
+Nối tiếp được khi bước mới **ngược chiều** bước trước, nên `up` mới lấy từ `down` cũ. Gán cả hai trong một dòng để không lỡ dùng nhầm số vừa đổi.
+
+## Độ phức tạp
+
+| Cách | Thời gian | Bộ nhớ |
+|---|---|---|
+| Thử mọi đoạn, cộng từng số | O(n³) | O(1) |
+| Thử mọi đoạn, có cộng dồn | O(n²) | O(n) |
+| Đi tiếp hay bắt đầu lại | O(n) | O(1) |
+
+## Dấu hiệu nhận biết
+
+- Tìm **đoạn liên tiếp** tốt nhất: tổng lớn nhất, dài nhất, tích lớn nhất.
+- Biết đáp án kết thúc ở phần tử trước thì cập nhật được trong O(1).
+- Có số âm, hoặc điều kiện có thể "gãy" giữa chừng.
+
+**Trông giống mà không dùng được:** đếm số đoạn có tổng **bằng đúng** k. Ở đó cắt bỏ phần âm là mất đáp án. Hãy dùng cộng dồn với hash map.
+
+## Lỗi hay gặp
+
+### Mảng toàn số âm
+
+Khởi đầu kết quả bằng 0 thì ra 0, trong khi không có đoạn nào có tổng bằng 0. Đáp án đúng là số âm **gần 0 nhất**. Hãy khởi đầu bằng phần tử đầu tiên. Ca này gần như chắc chắn có trong bộ kiểm thử, nên luôn thử tay trước khi nộp. Xem ca đặc biệt ở hình trên.
+
+### Bắt đầu lại sai chỗ
+
+"Bắt đầu lại" không phải lúc nào cũng là từ con số không. Với đoạn dao động, 6 → 9 cùng chiều với bước trước nên phải bỏ đoạn cũ. Nhưng chính cặp (6, 9) đã là một đoạn mới dài 2.
+
+<div class="pair">
+  <Sample file="kadane" region="restart-wrong" label="Sai: [1, 2] ra 1 thay vì 2" />
+  <Sample file="kadane" region="restart-right" label="Sửa: chỉ về 1 khi bằng nhau" />
+</div>
+
+### Trả về con số tại vị trí cuối
+
+Đoạn tốt nhất có thể kết thúc từ lâu rồi. Trả về "tốt nhất từ đầu tới giờ", đừng trả về "tốt nhất tại đây".
+
+## Tự kiểm tra
+
+<Quiz
+  question="Đoạn kết thúc tại i - 1 có tổng tốt nhất là -3, phần tử i là -8. Nên làm gì?"
+  options={['Đi tiếp, được -11', 'Bắt đầu lại, được -8', 'Bỏ qua i, giữ -3']}
+  answer={1}
+>
+  Đoạn phải kết thúc đúng tại i nên không bỏ qua được. Giữa -11 và -8 thì -8 tốt hơn.
+</Quiz>
+
+<Quiz
+  question="Vì sao cửa sổ trượt không dùng được khi có số âm?"
+  options={[
+    'Vì thêm phần tử có thể làm tổng giảm, nên không biết lúc nào nên thu hẹp',
+    'Vì số âm không cộng dồn được',
+    'Vì cửa sổ phải có độ dài cố định',
+  ]}
+  answer={0}
+>
+  Cửa sổ trượt cần một quy luật một chiều: mở ra thì tăng, thu lại thì giảm. Số âm phá quy luật đó.
+</Quiz>
+
+<Quiz
+  question="Dãy 5, 3, 3, 8, 1. Đoạn dao động dài nhất có mấy số?"
+  options={['2', '3', '5']}
+  answer={1}
+>
+  3, 8, 1: lên rồi xuống. Hai số 3 bằng nhau nên đoạn 5, 3 không nối sang được.
+</Quiz>
