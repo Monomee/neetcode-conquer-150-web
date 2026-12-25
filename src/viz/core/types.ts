@@ -13,6 +13,7 @@ export type ArrayRow = {
   cells: (Cell | null)[]; // null là ô trống
   shift?: number; // lệch sang phải bao nhiêu ô, để xếp hai hàng so le
   pointers?: { index: number; label: string }[]; // có mặt ở mọi khung nếu hàng có con trỏ
+  window?: { from: number; to: number; mark?: Mark }; // khung bao một đoạn, tính cả hai mép
 };
 export type HashRow = { kind: 'hash'; id: string; label: string; entries: Entry[] };
 /** Biểu đồ đường, trục bắt đầu từ 0. Điểm cuối chạm `yMax` trước `xMax` nghĩa là đường vọt ra ngoài. */

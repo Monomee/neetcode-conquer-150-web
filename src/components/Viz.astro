@@ -455,6 +455,19 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
     stroke: var(--cell-line);
   }
 
+  /* Khung cửa sổ: viền dày bao quanh các ô, trượt và co giãn theo đoạn. */
+  .viz g.window rect {
+    fill: none !important;
+    stroke: var(--held);
+    stroke-width: 4;
+    rx: 3px;
+    transition: width 0.45s ease;
+  }
+
+  .viz .still g.window rect {
+    transition: none;
+  }
+
   .viz g:is(.token, .name) rect {
     fill: var(--bg);
   }
@@ -519,7 +532,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .viz g {
+    .viz :is(g, g.window rect) {
       transition: none;
     }
 

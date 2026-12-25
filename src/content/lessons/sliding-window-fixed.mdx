@@ -1,0 +1,120 @@
+---
+description: Trượt một khung dài k trên mảng, mỗi bước chỉ thêm một số và bỏ một số thay vì cộng lại cả đoạn.
+---
+
+## Vấn đề
+
+Bạn ghi lại điểm của người chơi trong từng phút. Cần tìm 30 phút **liên tiếp** có điểm trung bình cao nhất.
+
+Cách ngây thơ là với mỗi điểm bắt đầu, cộng lại 30 số từ đầu. Mảng dài n, đoạn dài k thì tốn khoảng n × k phép cộng. Với 100.000 phút và đoạn dài 1.000 phút, con số đó là gần 100 triệu. Mà hai đoạn kề nhau giống nhau gần hết: chỉ khác đúng một số ở mỗi đầu.
+
+## Hình dung
+
+Khung xanh là cửa sổ. Ở mỗi lượt, nhìn xem số nào vừa vào, số nào vừa ra, và những số ở giữa có ai bị đụng tới không.
+
+<Viz name="sliding-window-fixed" />
+
+## Cơ chế
+
+**Cửa sổ** là một đoạn liên tiếp của mảng, có mép trái và mép phải. Ở bài này độ dài luôn là k.
+
+**Dùng lại thay vì tính lại.** Dịch cửa sổ sang phải một ô thì chỉ hai thứ đổi: một số mới vào bên phải, một số cũ ra bên trái. Tổng mới bằng tổng cũ, cộng số vào, trừ số ra. Dài k bằng 3 hay bằng 3.000 thì vẫn chỉ hai phép tính.
+
+**Thứ tự ba việc trong một lượt:**
+
+1. **Thêm** số ở vị trí `r` vào tổng.
+2. **Ghi nhận** nếu cửa sổ đã đủ k số.
+3. **Bỏ** số ở mép trái, để dành chỗ cho lượt sau.
+
+Giữ đúng thứ tự này thì lúc ghi nhận, cửa sổ luôn có đúng k số. Đảo việc 2 và việc 3 là ghi nhận một đoạn thiếu mất một số.
+
+**Mép trái nằm ở đâu?** Đoạn dài k kết thúc ở `r` thì bắt đầu ở `r - k + 1`. Có thể thử nhanh: k = 1 thì đầu và cuối phải trùng nhau, và `r - 1 + 1` đúng là `r`.
+
+**Không chỉ dùng cho tổng.** Thứ bạn theo dõi có thể là số lượng, hay một bảng đếm. Chỉ cần trả lời được hai câu: thêm một phần tử thì cập nhật thế nào, bỏ một phần tử thì cập nhật thế nào.
+
+## Code C#
+
+Trung bình lớn nhất của một đoạn dài k. Vì k không đổi, đoạn có tổng lớn nhất cũng là đoạn có trung bình lớn nhất, nên chỉ cần chia một lần ở cuối.
+
+<Viz name="sliding-window-fixed" code />
+
+## Độ phức tạp
+
+| Cách làm | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Cộng lại từng đoạn | O(n × k) | O(1) |
+| Cửa sổ trượt | O(n): mỗi số vào một lần, ra một lần | O(1): vài biến |
+
+Mảng cộng dồn cũng cho ra O(n), nhưng tốn thêm O(n) bộ nhớ. Đổi lại, nó trả lời được đoạn bất kỳ, còn cửa sổ chỉ đi lần lượt từ trái sang.
+
+## Dấu hiệu nhận biết
+
+- Đề nói "đoạn con **liên tiếp**" và cho sẵn độ dài k.
+- "k ngày liền nhau", "k phần tử gần nhất".
+- Cách ngây thơ là tính lại cùng một thứ cho từng đoạn gần giống nhau.
+- Thêm và bớt một phần tử đều cập nhật được trong O(1).
+
+**Trông giống mà không dùng được:** chọn k phần tử **bất kỳ**, không cần liền nhau. Khi đó không có cửa sổ nào để trượt. Muốn tổng lớn nhất thì sắp xếp rồi lấy k số lớn nhất.
+
+## Lỗi hay gặp
+
+### Lệch một ô khi bỏ số bên trái
+
+Viết `r - k` là lỗi hay gặp nhất. Ở cửa sổ đầu tiên nó ra vị trí -1.
+
+<div class="pair">
+  <Sample file="sliding-window-fixed" region="off-by-one-wrong" label="Sai: IndexOutOfRangeException" />
+  <Sample file="sliding-window-fixed" region="off-by-one-right" label="Sửa: r - k + 1" />
+</div>
+
+### Ghi nhận khi chưa đủ k số
+
+Những lượt đầu cửa sổ còn đang lớn dần. Ghi nhận lúc đó là so một đoạn ngắn với các đoạn dài k. Với `9, -5, 1` và k = 2, bản sai trả về 9, trong khi đáp án là 4.
+
+<div class="pair">
+  <Sample file="sliding-window-fixed" region="too-early-wrong" label="Sai: tính cả đoạn chưa đủ dài" />
+  <Sample file="sliding-window-fixed" region="too-early-right" label="Sửa: chờ đủ k số" />
+</div>
+
+### Bắt đầu best từ 0 và chia hai số int
+
+Mọi tổng đều âm thì 0 thắng hết, dù không đoạn nào có tổng bằng 0. Còn `7 / 2` trong C# ra 3, vì chia hai số `int` thì phần thập phân bị cắt.
+
+<div class="pair">
+  <Sample file="sliding-window-fixed" region="start-wrong" label="Sai: hai lỗi trong bốn dòng" />
+  <Sample file="sliding-window-fixed" region="start-right" label="Sửa: int.MinValue và ép sang double" />
+</div>
+
+## Trong Unity
+
+Hiện FPS trung bình của 60 khung hình gần nhất là một cửa sổ trượt. Giữ một `Queue<float>` và một biến tổng: mỗi `Update()` thêm thời gian của khung hình mới, quá 60 số thì `Dequeue` và trừ số cũ nhất ra.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Mảng có 10 số, k = 4. Cửa sổ dừng ở bao nhiêu vị trí khác nhau?"
+  options={['6', '7', '10']}
+  answer={1}
+>
+  Mép trái có thể đứng từ ô 0 đến ô 6, tổng cộng 7 chỗ. Công thức là n - k + 1. Quên cộng 1 cũng là một kiểu lệch một ô.
+</Quiz>
+
+<Quiz
+  question="k tăng từ 10 lên 1.000, mảng giữ nguyên 100.000 số. Cách cửa sổ trượt chậm đi bao nhiêu?"
+  options={['Khoảng 100 lần', 'Khoảng 10 lần', 'Gần như không đổi']}
+  answer={2}
+>
+  Mỗi lượt vẫn chỉ một phép cộng và một phép trừ, không phụ thuộc k. Cách cộng lại từng đoạn thì mới chậm đi khoảng 100 lần.
+</Quiz>
+
+<Quiz
+  question="Thay vì tổng, đề hỏi số lớn nhất trong từng cửa sổ. Vì sao không làm y hệt được?"
+  options={[
+    'Vì khi số lớn nhất ra khỏi cửa sổ, không biết ngay số lớn nhì là ai',
+    'Vì không thêm được số mới vào cửa sổ',
+    'Vì số lớn nhất không phải là số nguyên',
+  ]}
+  answer={0}
+>
+  Tổng thì trừ lại được, còn "lớn nhất" thì không có phép trừ. Kỹ thuật này chỉ rẻ khi cả việc thêm lẫn việc bỏ đều cập nhật được nhanh.
+</Quiz>

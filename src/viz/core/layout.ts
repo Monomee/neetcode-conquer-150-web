@@ -9,7 +9,7 @@ import { stackNodes } from './views/stack';
 /** Một phần tử SVG đã có tọa độ. Có `w` và `h` thì là một ô, không thì chỉ là chữ. */
 export type Node = {
   key: string;
-  kind: 'label' | 'index' | 'pointer' | 'slot' | 'token' | 'name' | 'curve' | 'link' | 'nameBefore' | 'nameAfter' | 'arrow';
+  kind: 'label' | 'index' | 'pointer' | 'slot' | 'token' | 'name' | 'curve' | 'link' | 'nameBefore' | 'nameAfter' | 'arrow' | 'window';
   x: number;
   y: number;
   w?: number;

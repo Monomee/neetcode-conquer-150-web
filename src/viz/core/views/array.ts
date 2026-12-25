@@ -36,6 +36,19 @@ export function arrayNodes(row: ArrayRow, cell: number): Block {
     if (item) nodes.push({ ...item, kind: 'token', x: x(i), ...box });
   });
 
+  if (row.window && row.window.from <= row.window.to) {
+    const { from, to, mark } = row.window;
+    nodes.push({
+      key: `${row.id}/window`,
+      kind: 'window',
+      x: x(from),
+      y: LABEL - 1,
+      w: (to - from + 1) * cell,
+      h: cell + 2,
+      mark,
+    });
+  }
+
   // Hai con trỏ đứng sát mà tên dài thì tên sau xuống một dòng, để không đè lên nhau.
   const byIndex = [...Map.groupBy(row.pointers ?? [], (pointer) => pointer.index)].sort(([a], [b]) => a - b);
   let lines = 1;
