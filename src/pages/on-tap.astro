@@ -1,0 +1,183 @@
+---
+import Base from '../layouts/Base.astro';
+import { getProblem, stepProblems, steps } from '../lib/roadmap';
+
+// Không ghi bài thuộc bước nào: tên bước là tên kỹ thuật, mà ôn là để tự nhớ ra nó.
+const problems = steps.flatMap(stepProblems).map((id) => {
+  const { name, difficulty, neetcode, leetcode } = getProblem(id);
+  return { id, name, difficulty, neetcode, leetcode };
+});
+---
+
+<Base
+  title="Ôn tập | NeetCode 150"
+  description="Các bài NeetCode 150 đến hạn làm lại, tính theo lần bạn đánh dấu gần nhất."
+>
+  <h1>Ôn tập</h1>
+  <p class="intro">
+    Tự làm lại từ đầu, không mở code cũ, rồi bấm kết quả. Trang này không ghi bài thuộc bước nào,
+    để bạn tự nhớ ra cách làm.
+  </p>
+
+  <h2 id="den-han">Đến hạn hôm nay</h2>
+  <p id="summary" role="status">Chưa có bài nào đến hạn ôn.</p>
+  <ul id="due" aria-labelledby="den-han"></ul>
+  <p id="upcoming" class="muted" hidden></p>
+
+  <h2>Lịch ôn</h2>
+  <ul>
+    <li>Bài cần xem gợi ý: ôn sau 3 ngày, rồi 7 ngày, rồi 21 ngày.</li>
+    <li>Qua đủ ba lần đó, hoặc tự giải được ngay từ đầu: 30 ngày ôn một lần.</li>
+    <li>Ôn mà vẫn phải xem gợi ý: quay về mốc 3 ngày.</li>
+  </ul>
+
+  <template id="row">
+    <li class="row">
+      <div>
+        <a class="name" target="_blank" rel="noopener"></a>
+        <div class="meta">
+          <span class="difficulty"></span>
+          <a class="leetcode" target="_blank" rel="noopener">LeetCode</a>
+          <span class="last"></span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" data-result="solved">✓ Tự giải được</button>
+        <button type="button" data-result="hint">• Cần xem gợi ý</button>
+      </div>
+      <div class="actions" hidden>
+        <span class="result"></span>
+        <button type="button" data-undo>Hoàn tác</button>
+      </div>
+    </li>
+  </template>
+  <script type="application/json" id="problems" set:html={JSON.stringify(problems).replaceAll('<', '\\u003c')} />
+</Base>
+
+<style>
+  .intro {
+    max-width: 46rem;
+  }
+
+  #due {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    border-top: 1px solid var(--line);
+    padding: 0.75rem 0;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .meta a {
+    color: inherit;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .actions button {
+    padding-inline: 0.875rem;
+  }
+</style>
+
+<script>
+  import { dueDate, isDue, load, onProgress, review, today, type Entry } from '../lib/progress';
+  import { saveOrWarn } from '../lib/save-alert';
+
+  type Problem = {
+    id: string;
+    name: string;
+    difficulty: string;
+    neetcode: string;
+    leetcode: string;
+  };
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const problems: Problem[] = JSON.parse(byId('problems').textContent!);
+  const template = byId<HTMLTemplateElement>('row');
+  const list = byId('due');
+  const upcoming = byId('upcoming');
+  const show = (date: string) => new Date(`${date}T00:00`).toLocaleDateString('vi-VN');
+
+  // Bài vừa ôn xong vẫn nằm trong danh sách để còn hoàn tác. Giữ trạng thái trước khi ôn.
+  const before = new Map<string, Entry>();
+
+  function row({ id, name, difficulty, neetcode, leetcode }: Problem, entry: Entry) {
+    const item = (template.content.cloneNode(true) as DocumentFragment).firstElementChild!;
+    const find = <T extends HTMLElement>(selector: string) => item.querySelector<T>(selector)!;
+    Object.assign(find('.name'), { textContent: name, href: neetcode });
+    Object.assign(find('.leetcode'), { href: leetcode, ariaLabel: `${name} trên LeetCode` });
+    find('.difficulty').textContent = difficulty;
+    find('.last').textContent = `Lần trước: ${show((before.get(id) ?? entry).date)}`;
+
+    const [ask, answer] = item.querySelectorAll<HTMLElement>('.actions');
+    ask!.hidden = before.has(id);
+    answer!.hidden = !before.has(id);
+    find('.result').textContent = `Ôn lại ngày ${show(dueDate(entry))}`;
+
+    // Vẽ lại cả danh sách sau khi lưu, nên phải tự đưa focus về đúng dòng.
+    const change = (next: Entry, keep: Entry | undefined, focus: string) => {
+      const old = before.get(id);
+      if (keep) before.set(id, keep);
+      else before.delete(id);
+      if (saveOrWarn({ ...load(), [id]: next })) {
+        list.querySelector<HTMLElement>(`[data-id="${id}"] ${focus}`)?.focus();
+      } else if (old) before.set(id, old);
+      else before.delete(id);
+    };
+    (item as HTMLElement).dataset.id = id;
+    for (const button of item.querySelectorAll<HTMLElement>('[data-result]')) {
+      button.addEventListener('click', () =>
+        change(review(entry, button.dataset.result as Entry['status'], today()), entry, '[data-undo]'),
+      );
+    }
+    find('[data-undo]').addEventListener('click', () =>
+      change(before.get(id)!, undefined, '[data-result]'),
+    );
+    return item;
+  }
+
+  onProgress((progress) => {
+    const now = today();
+    const marked = problems.filter(({ id }) => progress[id]);
+    const due = marked.filter(({ id }) => isDue(progress[id]!, now));
+    // Quá hạn lâu nhất đứng trước, cùng ngày thì theo lộ trình.
+    const key = ({ id }: Problem) => dueDate(before.get(id) ?? progress[id]!);
+    const rows = marked
+      .filter((problem) => due.includes(problem) || before.has(problem.id))
+      .sort((a, b) => key(a).localeCompare(key(b)));
+    list.replaceChildren(...rows.map((problem) => row(problem, progress[problem.id]!)));
+
+    byId('summary').textContent = due.length
+      ? `Còn ${due.length} bài.`
+      : rows.length
+        ? 'Đã ôn xong hôm nay.'
+        : marked.length
+          ? 'Hôm nay không có bài nào đến hạn.'
+          : 'Bạn chưa đánh dấu bài tập nào. Làm xong một bài ở trang Lộ trình thì chọn kết quả, trang này sẽ tự hẹn ngày ôn.';
+
+    const later = marked.map(({ id }) => dueDate(progress[id]!)).filter((date) => date > now).sort();
+    upcoming.hidden = later.length === 0;
+    upcoming.textContent = later.length
+      ? `Lần ôn kế tiếp: ngày ${show(later[0]!)}, ${later.filter((date) => date === later[0]).length} bài.`
+      : '';
+  });
+</script>

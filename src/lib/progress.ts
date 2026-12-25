@@ -1,4 +1,8 @@
-export type Entry = { status: 'solved' | 'hint'; date: string }; // date: YYYY-MM-DD, giờ địa phương
+export type Entry = {
+  status: 'solved' | 'hint';
+  date: string; // YYYY-MM-DD, giờ địa phương
+  passed?: number; // bài 'hint' đã ôn đạt bao nhiêu mốc liên tiếp
+};
 /** Khóa là id bài tập, hoặc `lessonKey(id)` cho bài học (đã học xong thì là 'solved'). */
 export type Progress = Record<string, Entry>;
 
@@ -9,13 +13,28 @@ export const lessonKey = (id: string) => `hoc/${id}`;
 const KEY = 'neetcode150:tien-do';
 const CHANGED = 'progress-changed';
 
-// ponytail: chỉ có mốc ôn đầu tiên, thêm mốc 7 và 21 ngày khi làm trang ôn tập (giai đoạn 7)
-const REVIEW_AFTER = { hint: 3, solved: 30 };
+// Số ngày chờ tới lần ôn kế tiếp. Bài 'hint' qua hết các mốc này thì thành 'solved'.
+const HINT_DAYS = [3, 7, 21];
+const SOLVED_DAYS = 30;
 
 export const today = () => new Date().toLocaleDateString('sv-SE');
 
-export const isDue = ({ status, date }: Entry, now: string) =>
-  (Date.parse(now) - Date.parse(date)) / 86_400_000 >= REVIEW_AFTER[status];
+/** Ngày cần ôn lại, dạng YYYY-MM-DD. */
+export function dueDate({ status, date, passed = 0 }: Entry): string {
+  const days = status === 'solved' ? SOLVED_DAYS : HINT_DAYS[passed]!;
+  return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+export const isDue = (entry: Entry, now: string) => dueDate(entry) <= now;
+
+/** Kết quả một lần ôn: đạt thì sang mốc kế tiếp, phải xem gợi ý thì về mốc đầu. */
+export function review(entry: Entry, result: Entry['status'], now: string): Entry {
+  if (result === 'hint') return { status: 'hint', date: now };
+  const passed = (entry.passed ?? 0) + 1;
+  return entry.status === 'solved' || passed === HINT_DAYS.length
+    ? { status: 'solved', date: now }
+    : { status: 'hint', date: now, passed };
+}
 
 /** Bài chưa làm đầu tiên. Bài tùy chọn (Hard, ngày nhẹ) đã bị bỏ lại phía sau thì để đến cuối. */
 export function nextItem<T extends { id: string; optional: boolean }>(
@@ -40,7 +59,10 @@ const isDate = (value: unknown) =>
   new Date(value).toISOString().startsWith(value);
 
 const isEntry = (value: unknown): value is Entry =>
-  isRecord(value) && (value.status === 'solved' || value.status === 'hint') && isDate(value.date);
+  isRecord(value) &&
+  (value.status === 'solved' || value.status === 'hint') &&
+  isDate(value.date) &&
+  (value.passed === undefined || HINT_DAYS.some((_, i) => i === value.passed));
 
 export function parse(text: string): Progress {
   let data: unknown;

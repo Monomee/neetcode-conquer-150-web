@@ -65,7 +65,7 @@ const first = items[0]!;
   <section aria-labelledby="on-tap">
     <h2 id="on-tap">Ôn hôm nay</h2>
     <p id="due-count">Chưa có bài nào đến hạn ôn.</p>
-    <ul id="due-list" hidden></ul>
+    <p id="review" hidden><a href={url('on-tap/')}>Mở trang ôn tập</a></p>
   </section>
   </div>
 
@@ -178,7 +178,6 @@ const first = items[0]!;
   const items: Item[] = JSON.parse(byId('items').textContent!);
   const problems = items.filter((item) => !item.lesson);
   const button = byId('continue') as HTMLAnchorElement;
-  const dueList = byId('due-list');
 
   onProgress((progress) => {
     const next = nextItem(items, progress);
@@ -192,15 +191,7 @@ const first = items[0]!;
     byId('due-count').textContent = due.length
       ? `Có ${due.length} bài cần ôn.`
       : 'Chưa có bài nào đến hạn ôn.';
-    dueList.hidden = due.length === 0;
-    dueList.replaceChildren(
-      ...due.map(({ name, href }) => {
-        const link = Object.assign(document.createElement('a'), { textContent: name, href });
-        const item = document.createElement('li');
-        item.append(link);
-        return item;
-      }),
-    );
+    byId('review').hidden = due.length === 0;
 
     for (const stage of document.querySelectorAll('[data-stage]')) {
       stage.querySelector('[data-done]')!.textContent = String(

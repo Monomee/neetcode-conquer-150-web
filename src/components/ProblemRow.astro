@@ -1,5 +1,6 @@
 ---
 import { getProblem, problemAnchor } from '../lib/roadmap';
+import { url } from '../lib/url';
 
 interface Props {
   id: string;
@@ -15,7 +16,7 @@ const problem = getProblem(Astro.props.id);
       <a href={problem.leetcode} target="_blank" rel="noopener" aria-label={`${problem.name} trên LeetCode`}>
         LeetCode
       </a>
-      <span class="due" data-due hidden>Đến hạn ôn</span>
+      <a class="due" href={url('on-tap/')} data-due hidden>Đến hạn ôn</a>
     </div>
   </div>
   <select aria-label={`Trạng thái bài ${problem.name}`} autocomplete="off">
@@ -26,12 +27,8 @@ const problem = getProblem(Astro.props.id);
 </div>
 
 <script>
-  import { isDue, load, onProgress, save, today, type Entry } from '../lib/progress';
-
-  const alert = document.createElement('p');
-  alert.className = 'save-error';
-  alert.setAttribute('role', 'alert');
-  document.body.append(alert);
+  import { isDue, load, onProgress, today, type Entry } from '../lib/progress';
+  import { saveOrWarn } from '../lib/save-alert';
 
   const rows = [...document.querySelectorAll<HTMLElement>('[data-problem]')].map((row) => ({
     id: row.dataset.problem!,
@@ -57,11 +54,7 @@ const problem = getProblem(Astro.props.id);
       } else {
         delete progress[id];
       }
-      const saved = save(progress);
-      if (!saved) render();
-      alert.textContent = saved
-        ? ''
-        : 'Chưa lưu được: trình duyệt đang chặn trang lưu dữ liệu. Hãy tắt chế độ ẩn danh hoặc cho phép trang lưu dữ liệu.';
+      if (!saveOrWarn(progress)) render();
     });
   }
 </script>
@@ -93,7 +86,7 @@ const problem = getProblem(Astro.props.id);
     color: inherit;
   }
 
-  .due {
+  .meta .due {
     color: var(--text);
     font-weight: 600;
   }

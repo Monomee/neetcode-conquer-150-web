@@ -1,5 +1,18 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { isDue, lessonKey, load, merge, nextItem, parse, save, serialize, type Progress } from './progress';
+import {
+  dueDate,
+  isDue,
+  lessonKey,
+  load,
+  merge,
+  nextItem,
+  parse,
+  review,
+  save,
+  serialize,
+  type Entry,
+  type Progress,
+} from './progress';
 
 const solved = (date: string) => ({ status: 'solved', date }) as const;
 const hint = (date: string) => ({ status: 'hint', date }) as const;
@@ -12,6 +25,34 @@ test('bài cần xem gợi ý đến hạn sau đúng 3 ngày, kể cả qua th�
 test('bài tự giải được đến hạn sau đúng 30 ngày', () => {
   expect(isDue(solved('2026-12-01'), '2026-12-30')).toBe(false);
   expect(isDue(solved('2026-12-01'), '2026-12-31')).toBe(true);
+});
+
+test('lần nào ôn cũng tự giải được: 3, 7, 21 ngày, rồi 30 ngày một lần', () => {
+  let entry: Entry = hint('2026-12-01');
+  const days = [];
+  for (let i = 0; i < 5; i++) {
+    const due = dueDate(entry);
+    days.push((Date.parse(due) - Date.parse(entry.date)) / 86_400_000);
+    entry = review(entry, 'solved', due);
+  }
+  expect(days).toEqual([3, 7, 21, 30, 30]);
+  expect(entry.status).toBe('solved');
+});
+
+test('ôn mà vẫn phải xem gợi ý thì quay về mốc 3 ngày, dù đang ở mốc nào', () => {
+  const entries: Entry[] = [
+    hint('2026-12-01'),
+    { ...hint('2026-12-01'), passed: 2 },
+    solved('2026-12-01'),
+  ];
+  for (const entry of entries) {
+    expect(review(entry, 'hint', '2026-12-31')).toEqual(hint('2026-12-31'));
+    expect(dueDate(review(entry, 'hint', '2026-12-31'))).toBe('2027-01-03');
+  }
+});
+
+test('ôn trễ thì mốc kế tiếp tính từ ngày ôn thật', () => {
+  expect(dueDate(review(hint('2026-12-01'), 'solved', '2026-12-20'))).toBe('2026-12-27');
 });
 
 // hard và light là phần tùy chọn: được phép bỏ qua để đi tiếp
@@ -54,7 +95,7 @@ test('hết bài chính thì quay lại bài tùy chọn, hết sạch thì khô
 });
 
 test('xuất rồi nhập lại ra đúng dữ liệu cũ', () => {
-  const progress: Progress = { a: solved('2026-12-01'), b: hint('2026-12-02') };
+  const progress: Progress = { a: solved('2026-12-01'), b: { ...hint('2026-12-02'), passed: 1 } };
   expect(parse(serialize(progress))).toEqual(progress);
 });
 
@@ -67,6 +108,7 @@ test.each([
   ['trạng thái lạ', '{"version":1,"problems":{"a":{"status":"x","date":"2026-12-01"}}}'],
   ['bài là null', '{"version":1,"problems":{"a":null}}'],
   ['ngày không có thật', '{"version":1,"problems":{"a":{"status":"hint","date":"2026-02-30"}}}'],
+  ['mốc ôn lạ', '{"version":1,"problems":{"a":{"status":"hint","date":"2026-12-01","passed":3}}}'],
   ['ngày sai dạng', '{"version":1,"problems":{"a":{"status":"hint","date":"hôm qua"}}}'],
 ])('từ chối file sai: %s', (_name, text) => {
   expect(() => parse(text)).toThrow('Không đọc được file');
