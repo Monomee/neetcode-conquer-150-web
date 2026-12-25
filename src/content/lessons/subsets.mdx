@@ -1,0 +1,113 @@
+---
+description: Biến một bài liệt kê thành cây quyết định, mỗi tầng hỏi một câu có hoặc không. Vẽ cây trước, code sau.
+---
+
+## Vấn đề
+
+Cửa hàng có n món nâng cấp. Người chơi có thể mua món nào cũng được, kể cả không mua gì. Có bao nhiêu cách mua, và liệt kê chúng thế nào cho **không sót, không trùng**?
+
+Liệt kê bằng tay: không mua gì, mua a, mua b, mua a và b... Tới món thứ tư là bắt đầu rối. Ta cần một cách đi có trật tự.
+
+## Hình dung
+
+Mỗi tầng của cây quyết định đúng một món. Đi sang trái là lấy, sang phải là không. Mỗi lá là một kết quả.
+
+<Viz name="subsets" />
+
+## Cơ chế
+
+**Cây quyết định** (decision tree) không có sẵn trong bộ nhớ. Nó là hình vẽ của các lời gọi đệ quy: mỗi lời gọi là một nút, mỗi lựa chọn là một cạnh.
+
+**Ba câu hỏi để vẽ cây**, trước khi viết dòng code nào:
+
+1. Mỗi **tầng** quyết định điều gì? Ở đây: món thứ i.
+2. Tại một nút có những **nhánh** nào? Ở đây: lấy, hoặc không lấy.
+3. Khi nào là **lá**? Ở đây: đã quyết định xong mọi món.
+
+Trả lời được ba câu thì code gần như tự viết ra: tầng là tham số, nhánh là các lần gọi, lá là trường hợp dừng.
+
+**Đếm số lá.** Mỗi tầng nhân đôi số nút. Với n món thì có 2ⁿ lá. 10 món là 1024, 20 món là hơn một triệu, 30 món là hơn một tỷ. Vì vậy những bài kiểu này luôn cho n nhỏ.
+
+**Khi có món giống nhau.** Chạy thử "a b b": lấy b thứ nhất mà bỏ b thứ hai cũng ra "ab", giống hệt lấy b thứ hai mà bỏ b thứ nhất. Hai lá trùng nhau.
+
+Cách tránh: **sắp xếp** để các món giống nhau đứng cạnh nhau. Rồi đặt luật: trong cùng một chỗ cần quyết định, mỗi **giá trị** chỉ được thử một lần. Lần đầu đã đi hết mọi cách có dùng nó. Thử lại một món giống hệt chỉ ra những lá đã có, nên bỏ qua.
+
+## Code C#
+
+**Mọi chuỗi nhị phân dài n.** Mỗi tầng quyết định một ký tự, hai nhánh là 0 và 1. Đúng cái cây ở trên, chỉ khác tên gọi.
+
+<Viz name="subsets-binary" code />
+
+`StringBuilder` cho phép bớt một ký tự ở cuối bằng `path.Length--`. `ToString()` tạo chuỗi mới nên không lo lỗi quên chép như với `List`.
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Mọi chuỗi nhị phân dài n | O(n × 2ⁿ) | O(n) cho call stack và `path` |
+| Cất hết kết quả | | O(n × 2ⁿ) |
+
+Có 2ⁿ lá, và ở mỗi lá phải **chép** n ký tự. Quên nhân với n là câu trả lời thiếu hay gặp nhất khi phỏng vấn.
+
+Không có cách nào nhanh hơn hẳn: riêng việc ghi ra 2ⁿ kết quả đã tốn từng đó rồi.
+
+## Dấu hiệu nhận biết
+
+- "Mọi tập con", "mọi cách chọn", "mọi chuỗi có thể".
+- Mỗi phần tử có một câu hỏi độc lập: lấy hay không, cộng hay trừ, viết hoa hay thường.
+- n nhỏ, thường không quá 20.
+
+**Trông giống mà không cần:** đề chỉ hỏi **có bao nhiêu** cách. Số cách mua là 2ⁿ, tính ngay được. Liệt kê ra để đếm là phí.
+
+## Lỗi hay gặp
+
+### Không trả lại giữa hai nhánh
+
+Nhánh 0 xong thì phải gỡ số 0 ra rồi mới thêm số 1. Gỡ một lần ở cuối là thiếu một lần.
+
+<div class="pair">
+  <Sample file="subsets" region="undo-wrong" label="Sai: số 0 còn nằm lại" />
+  <Sample file="subsets" region="undo-right" label="Sửa: mỗi lần thêm, một lần gỡ" />
+</div>
+
+### Lọc trùng bằng HashSet
+
+Bỏ mọi kết quả vào `HashSet` để loại trùng thì phải biến mỗi `List` thành chuỗi trước, vì hai `List` khác nhau không bao giờ bằng nhau trong C#. Mà vẫn phải đi hết các nhánh thừa. Sắp xếp rồi bỏ qua ngay từ trên cây vừa gọn vừa nhanh hơn.
+
+### Code trước khi vẽ cây
+
+Khi kết quả thiếu hoặc thừa mà không hiểu vì sao, hãy vẽ cây cho n = 2 hoặc 3 rồi so từng nút với code. Lỗi gần như luôn nằm ở một trong ba câu hỏi phía trên.
+
+## Trong Unity
+
+Khi cân bằng game, bạn có thể liệt kê mọi tổ hợp nâng cấp để xem có bộ nào quá mạnh. 12 nâng cấp chỉ có 4096 tổ hợp, chạy trong Editor mất chưa tới một giây. Nhưng 40 nâng cấp thì không bao giờ xong, lúc đó phải thử ngẫu nhiên.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Có 5 món, mỗi món chọn một trong ba màu. Cây quyết định có bao nhiêu lá?"
+  options={['15', '125', '243']}
+  answer={2}
+>
+  Mỗi tầng nhân ba: 3 × 3 × 3 × 3 × 3 = 243. Số tầng là số món, số nhánh là số màu.
+</Quiz>
+
+<Quiz
+  question="Vì sao phải sắp xếp trước khi bỏ qua phần tử trùng?"
+  options={[
+    'Để các phần tử giống nhau đứng cạnh nhau, so với phần tử liền trước là biết',
+    'Để kết quả in ra đẹp hơn',
+    'Vì đệ quy chỉ chạy đúng trên mảng đã sắp',
+  ]}
+  answer={0}
+>
+  Không sắp thì hai phần tử giống nhau có thể cách xa, và phải nhớ thêm mọi giá trị đã thử ở chỗ đó.
+</Quiz>
+
+<Quiz
+  question="n = 20 thì cây có khoảng bao nhiêu nút tất cả, tính cả nút trong?"
+  options={['Khoảng 1 triệu', 'Khoảng 2 triệu', 'Khoảng 20 triệu']}
+  answer={1}
+>
+  2²⁰ lá là khoảng 1 triệu, và các tầng trên cộng lại cũng xấp xỉ chừng đó.
+</Quiz>
