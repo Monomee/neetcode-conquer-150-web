@@ -1,0 +1,136 @@
+---
+description: Chọn thứ tốt nhất trước mắt và không bao giờ nhìn lại. Nhanh và ngắn, nhưng chỉ đúng khi bạn chứng minh được.
+---
+
+## Vấn đề
+
+Máy bán hàng cần thối 6 đồng, với các xu 1, 3 và 4. Cách tự nhiên nhất: lấy xu to nhất còn vừa. Lấy 4, rồi 1, rồi 1. Ba xu.
+
+Nhưng 3 + 3 chỉ cần **hai** xu. Cách tự nhiên vừa cho đáp án sai, mà chương trình vẫn chạy trơn tru, không báo lỗi gì.
+
+## Hình dung
+
+Đổi số tiền và tìm mọi chỗ tham lam thua. Rồi thử bộ xu 1, 2, 5.
+
+<Viz name="greedy" />
+
+## Cơ chế
+
+**Tham lam** (greedy) là ở mỗi bước chọn thứ trông tốt nhất ngay lúc đó, và **không bao giờ đổi ý**. Quy hoạch động thử mọi lựa chọn rồi mới quyết. Tham lam quyết luôn.
+
+Được gì? Code ngắn và nhanh, thường là xếp rồi quét một lượt. Mất gì? Sự chắc chắn. Với bộ xu 1, 2, 5 thì đúng, với 1, 3, 4 thì sai, mà code giống hệt nhau.
+
+**Tìm phản ví dụ trước khi code.** Đây là thói quen đáng giá nhất của bài này:
+
+1. Viết quy tắc chọn thành **một câu**. "Luôn lấy xu to nhất còn vừa."
+2. Thử với dữ liệu **thật nhỏ**: hai, ba phần tử, các con số nhỏ.
+3. Cố tình làm khó: chọn thứ to nhất trước mắt mà khiến phần còn lại **dở dang**.
+4. So với đáp án thử hết bằng tay.
+
+Tìm ra một phản ví dụ là đủ để bỏ quy tắc đó. Năm phút không tìm ra thì chuyển sang chứng minh.
+
+**Chứng minh bằng lập luận đổi chỗ.** Khuôn chung:
+
+- Lấy một đáp án tối ưu bất kỳ, và giả sử nó **khác** lựa chọn tham lam ở bước đầu.
+- Đổi bước đầu của nó thành lựa chọn tham lam.
+- Chỉ ra rằng sau khi đổi, đáp án **không tệ đi**.
+
+Vậy luôn có một đáp án tối ưu bắt đầu bằng lựa chọn tham lam. Lặp lại lập luận cho các bước sau.
+
+**Thử với bài chia bánh:** cho bé dễ tính nhất cái bánh nhỏ nhất mà bé chịu. Giả sử đáp án tối ưu cho bé đó một cái to hơn. Đổi sang cái nhỏ: bé vẫn chịu. Cái to được thả ra, và ai đang cầm cái nhỏ thì nhận cái to, càng tốt. Không ai thiệt. Vậy tham lam đúng.
+
+**Khi tham lam hỏng** thì thường là vì lựa chọn hôm nay ảnh hưởng tới ngày mai theo cách không thấy trước được. Chuyển sang quy hoạch động: giữ lại đáp án cho mọi trạng thái thay vì chỉ một.
+
+**Một dạng hay gặp: giữ mốc xa nhất.** Quét từ trái sang phải, chỉ nhớ một con số: tới giờ đã phủ được tới đâu. Mỗi vị trí hoặc đẩy mốc đi xa hơn, hoặc không giúp gì.
+
+<Viz name="greedy-reach" />
+
+Vì sao không cần nhớ trạm nào đã phủ tới đó? Vì mọi câu hỏi phía sau chỉ phụ thuộc vào mốc, không phụ thuộc vào ai tạo ra nó.
+
+## Code C#
+
+**Chia bánh.** Xếp cả hai hàng, rồi đi hai con trỏ. Bánh không đủ cho bé dễ tính nhất thì không đủ cho ai cả, nên bỏ luôn.
+
+<Viz name="greedy-cookies" code />
+
+<div class="pair">
+
+**Trả lại tiền thối.** Ly nước 5 đồng, khách đưa tờ 5, 10 hoặc 20. Thối 15 có hai cách: 10 + 5, hoặc 5 + 5 + 5.
+
+Quy tắc: dùng tờ 10 trước. Tờ 10 chỉ có ích khi thối cho tờ 20, còn tờ 5 thì lúc nào cũng cần. Giữ lại thứ linh hoạt hơn không bao giờ thiệt.
+
+<Sample file="greedy" region="lemonade" />
+
+</div>
+
+## Độ phức tạp
+
+| Bài | Thời gian | Bộ nhớ |
+|---|---|---|
+| Chia bánh | O(n log n + m log m), do xếp | O(log n) |
+| Trả tiền thối | O(n) | O(1) |
+| Giữ mốc xa nhất | O(n) | O(1) |
+
+Phần quét luôn là O(n). Tham lam mà ra O(n²) thì thường là đang tìm lại thứ tốt nhất ở mỗi bước, và một heap sẽ giúp.
+
+## Dấu hiệu nhận biết
+
+- Đề hỏi nhiều nhất, ít nhất, hoặc có làm được không, và n rất lớn (hàng trăm nghìn) nên O(n²) không kịp.
+- Xếp dữ liệu xong thì lựa chọn trông hiển nhiên.
+- Một lựa chọn không làm hại các lựa chọn sau.
+
+**Trông giống mà không dùng được:** balo 0/1 và đổi tiền với bộ xu bất kỳ. Lấy thứ to nhất trước làm mất cơ hội ghép vừa khít.
+
+## Lỗi hay gặp
+
+### Tin vào ví dụ của đề
+
+Ví dụ trong đề thường qua được với cả quy tắc sai. Tự nghĩ ít nhất ba ca nhỏ, và viết một bản thử hết để so kết quả với nhiều dữ liệu ngẫu nhiên.
+
+### Tiêu thứ linh hoạt trước
+
+<div class="pair">
+  <Sample file="greedy" region="change-wrong" label="Sai: hết tờ 5 cho khách sau" />
+  <Sample file="greedy" region="change-right" label="Sửa: tiêu tờ 10 trước" />
+</div>
+
+Thử với khách đưa 5, 5, 5, 5, 10, 20, 10: bản sai thua ở khách cuối.
+
+### Quên xếp
+
+Lập luận tham lam gần như luôn dựa vào thứ tự. Chưa xếp thì lập luận không còn đúng.
+
+<div class="pair">
+  <Sample file="greedy" region="unsorted-wrong" label="Sai: bé khó tính chặn cả hàng" />
+  <Sample file="greedy" region="unsorted-right" label="Sửa: xếp cả hai hàng" />
+</div>
+
+## Tự kiểm tra
+
+<Quiz
+  question="Bộ xu 1, 5, 7, đổi 10 đồng. Tham lam dùng mấy xu, ít nhất là mấy?"
+  options={['4 và 2', '2 và 2', '4 và 3']}
+  answer={0}
+>
+  Tham lam: 7 + 1 + 1 + 1. Tối ưu: 5 + 5. Thêm một phản ví dụ cho bộ sưu tập.
+</Quiz>
+
+<Quiz
+  question="Bạn thử 5 ví dụ và quy tắc tham lam đều đúng. Kết luận gì?"
+  options={['Quy tắc đúng', 'Chưa đủ, cần lập luận hoặc thử ngẫu nhiên so với bản thử hết', 'Quy tắc sai']}
+  answer={1}
+>
+  Một phản ví dụ đủ để bác bỏ, nhưng bao nhiêu ví dụ đúng cũng không đủ để chứng minh.
+</Quiz>
+
+<Quiz
+  question="Vì sao trong bài chia bánh lại bắt đầu từ bé dễ tính nhất?"
+  options={[
+    'Vì bánh không đủ cho bé này thì cũng không đủ cho ai khác, nên bỏ được ngay',
+    'Vì bé đó đáng được ăn trước',
+    'Bắt đầu từ bé khó tính nhất thì chắc chắn sai',
+  ]}
+  answer={0}
+>
+  Mỗi cái bánh được quyết định một lần, không phải quay lại. Bắt đầu từ bé khó nhất với bánh to nhất cũng làm được, với lập luận tương tự.
+</Quiz>
