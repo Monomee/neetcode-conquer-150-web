@@ -38,10 +38,10 @@ public static class TopologicalSortMistakes
             // hai đường gặp nhau cũng bị coi là vòng
             if (seen[node]) return true;
             seen[node] = true;
+            #endregion
             foreach (int to in next[node])
                 if (Visit(to)) return true;
             return false;
-            #endregion
         }
         return Enumerable.Range(0, next.Length).Any(node => !seen[node] && Visit(node));
     }
@@ -52,14 +52,14 @@ public static class TopologicalSortMistakes
         bool Visit(int node)
         {
             #region state-right
-            // chỉ là vòng khi gặp đỉnh ĐANG thăm
+            // 1 là đang thăm: có vòng. 2 là đã xong: bỏ qua
             if (state[node] != 0) return state[node] == 1;
             state[node] = 1;
+            #endregion
             foreach (int to in next[node])
                 if (Visit(to)) return true;
             state[node] = 2;
             return false;
-            #endregion
         }
         return Enumerable.Range(0, next.Length).Any(node => state[node] == 0 && Visit(node));
     }
