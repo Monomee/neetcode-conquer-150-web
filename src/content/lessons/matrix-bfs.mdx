@@ -1,0 +1,125 @@
+---
+description: Sóng lan từng vòng, nên ô nào được chạm tới trước là ô gần hơn. Nhiều nguồn cùng phát sóng cũng chỉ tốn một lần duyệt.
+---
+
+## Vấn đề
+
+Nhân vật đứng ở một góc mê cung. Ra tới cửa cần ít nhất bao nhiêu bước? DFS tìm được một đường, nhưng nó cứ đâm đầu đi hết một hướng, nên đường đó thường vòng vèo. Muốn chắc là ngắn nhất thì nó phải thử **mọi** đường, và số đường đi trong lưới nhiều kinh khủng.
+
+BFS cho câu trả lời ngay trong một lần duyệt.
+
+## Hình dung
+
+Kéo thanh để sóng lan từng vòng. Bấm vào ô để đổi giữa trống, nguồn và tường. Đặt vài nguồn ở xa nhau và xem chúng gặp nhau ở đâu.
+
+<Viz name="matrix-bfs" />
+
+## Cơ chế
+
+**Vì sao BFS cho đường ngắn nhất?** Hàng đợi luôn trả ra ô gần trước, ô xa sau. Mọi ô cách 1 bước ra hết rồi mới tới ô cách 2 bước. Nên lần **đầu tiên** chạm vào một ô cũng là lần gần nhất, và không bao giờ phải sửa lại.
+
+Điều này chỉ đúng khi **mỗi bước có giá bằng nhau**. Đi qua bùn tốn gấp ba đi qua cỏ thì BFS sai.
+
+**Đếm vòng = đo khoảng cách.** Có hai cách, chọn một:
+
+- **Chốt `Count` đầu mỗi vòng,** như khi duyệt cây theo tầng. Biến `steps` tăng một lần sau mỗi vòng.
+- **Ghi khoảng cách vào từng ô:** `distance[mới] = distance[cũ] + 1`. Không cần vòng `for` bên trong, và kiêm luôn việc đánh dấu.
+
+**BFS nhiều nguồn.** Câu hỏi: mỗi ô cách số 0 **gần nhất** bao nhiêu bước? Chạy BFS riêng từ từng ô thì tốn O((R × C)²).
+
+Mẹo: cho **mọi** nguồn vào hàng đợi ngay từ đầu, đều với khoảng cách 0, rồi chạy BFS đúng một lần. Các đợt sóng lan cùng lúc, ô nào bị sóng nào chạm trước thì sóng đó là của nguồn gần nhất.
+
+Có thể hình dung như có một nguồn giả, nối tới mọi nguồn thật. BFS từ nguồn giả đó thì vòng đầu tiên chính là tất cả nguồn thật.
+
+**Đảo chiều câu hỏi.** "Mỗi ô tìm nguồn gần nhất" khó hơn "mỗi nguồn lan ra các ô". Khi thấy rất nhiều điểm xuất phát và ít đích, hãy thử đi từ đích ngược ra.
+
+## Code C#
+
+**Đường ngắn nhất trong lưới nhị phân.** Đi từ góc trên trái tới góc dưới phải, số 1 là tường. Mỗi khung hình là một vòng.
+
+<Viz name="matrix-bfs-shortest" code />
+
+<div class="pair">
+
+**Khoảng cách tới số 0 gần nhất.** Mọi số 0 cùng vào hàng đợi trước khi vòng `while` bắt đầu.
+
+`distance` làm hai việc: -1 nghĩa là chưa tới, còn lại là khoảng cách. Khỏi cần `visited`.
+
+<Sample file="matrix-bfs" region="nearest-zero" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| BFS từ một nguồn | O(R × C) | O(R × C) |
+| BFS từ k nguồn cùng lúc | O(R × C), không phụ thuộc k | O(R × C) |
+| Chạy riêng k lần | O(k × R × C) | O(R × C) |
+
+Mỗi ô vẫn chỉ vào hàng đợi một lần, dù có bao nhiêu nguồn.
+
+## Dấu hiệu nhận biết
+
+- "Ít bước nhất", "sớm nhất", "sau bao nhiêu phút thì lan hết".
+- Có thứ lan ra đều đặn từ một hoặc nhiều chỗ: lửa, nước, bệnh.
+- Hỏi khoảng cách tới thứ **gần nhất** trong nhiều thứ.
+
+**Trông giống mà không dùng được:** mỗi ô có chi phí khác nhau, và hỏi đường tốn ít nhất. Ít bước hơn chưa chắc rẻ hơn, phải dùng Dijkstra.
+
+## Lỗi hay gặp
+
+### Đếm thừa vòng cuối
+
+Vòng cuối cùng lấy hết các ô xa nhất ra, và không ô mới nào được thêm. Nhưng nếu cứ hết vòng là tăng biến đếm thì nó vẫn được tính. Đáp án dư đúng 1.
+
+<div class="pair">
+  <Sample file="matrix-bfs" region="rounds-wrong" label="Sai: hàng 4 ô ra 4 vòng" />
+  <Sample file="matrix-bfs" region="rounds-right" label="Sửa: chỉ đếm vòng có ô mới" />
+</div>
+
+### Chỉ cho một nguồn vào trước
+
+Cho một nguồn vào, chạy, rồi lặp lại với nguồn kế sau khi đã đánh dấu. Lúc đó nguồn đầu đã chiếm hết các ô, và khoảng cách sai cho mọi ô gần nguồn sau. Phải cho **tất cả** vào trước khi bắt đầu lan.
+
+### Đếm bước hay đếm ô?
+
+Đường qua 5 ô có 4 bước. Đề này tính ô, đề kia tính bước. Thử với lưới 1 × 1: đáp án là 0 hay 1? Đọc ví dụ trong đề để biết.
+
+### Quên ca xuất phát ở tường
+
+Ô đầu hoặc ô đích là tường thì không có đường. Ô đích thì vòng lặp tự lo, vì không ai cho nó vào hàng đợi. Ô đầu thì ta tự tay cho vào, nên phải tự kiểm tra.
+
+## Trong Unity
+
+Game chiến thuật theo lượt: chọn nhân vật, và các ô đi tới được trong 4 bước sáng lên. Đó là BFS dừng ở vòng 4, với `distance` để biết mỗi ô tốn mấy bước. Lưu thêm "tới ô này từ ô nào" thì vẽ được cả đường đi. Nhiều quái cùng đuổi một người chơi thì chạy **một** BFS từ người chơi, rồi mỗi con cứ đi sang ô có số nhỏ hơn.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Lưới 4 × 4 trống, nguồn ở một góc. Cần mấy vòng để phủ hết?"
+  options={['4', '6', '16']}
+  answer={1}
+>
+  Góc đối diện cách 3 bước dọc và 3 bước ngang, tổng là 6. Đặt thêm nguồn ở góc đối diện thì chỉ còn 3.
+</Quiz>
+
+<Quiz
+  question="Vì sao BFS không phải quay lại sửa khoảng cách của ô đã đánh dấu?"
+  options={[
+    'Vì lần chạm đầu tiên luôn là lần gần nhất',
+    'Vì mỗi ô chỉ có một đường tới',
+    'Vì hàng đợi tự sắp xếp',
+  ]}
+  answer={0}
+>
+  Ô ra khỏi hàng đợi theo thứ tự khoảng cách không giảm. Ai chạm tới sau thì không thể gần hơn.
+</Quiz>
+
+<Quiz
+  question="Có 500 cửa hàng trên lưới 1000 × 1000. Tính khoảng cách tới cửa hàng gần nhất cho mọi ô, cách nào hợp lý?"
+  options={['500 lần BFS, giữ số nhỏ nhất', 'Một lần BFS với 500 nguồn', 'Một triệu lần BFS, mỗi ô một lần']}
+  answer={1}
+>
+  Một lần duyệt là một triệu ô. Cách đầu tốn gấp 500 lần, cách cuối tốn gấp một triệu lần.
+</Quiz>
