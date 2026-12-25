@@ -1,0 +1,131 @@
+---
+description: Mỗi món chỉ có một cái, lấy hoặc không. Bảng món và sức chứa, rồi nén còn một hàng bằng cách duyệt ngược.
+---
+
+## Vấn đề
+
+Balo chứa được 7 kg. Có ba món: nặng 2 kg giá 3, nặng 3 kg giá 4, nặng 4 kg giá 5. Mỗi món **chỉ có một cái**. Mang gì để tổng giá trị cao nhất?
+
+Mỗi món hai lựa chọn, n món là 2ⁿ cách. Món đáng giá nhất chưa chắc nên lấy, vì nó có thể chiếm chỗ của hai món khác.
+
+Bài trước dùng một mảng `dp[c]`. Ở đây chỉ biết sức chứa là chưa đủ: còn phải biết món nào **đã dùng**.
+
+## Hình dung
+
+Mỗi hàng xét thêm một món. Rê chuột vào một ô để thấy nó lấy số từ đâu. Lúc nào cũng chỉ có hai nguồn, và cả hai nằm ở **hàng trên**.
+
+<Viz name="knapsack-01" />
+
+## Cơ chế
+
+**Trạng thái có hai con số.** `dp[i, c]` là giá trị cao nhất khi chỉ được chọn trong **i món đầu**, với sức chứa c.
+
+**Chuyển:** nhìn vào món thứ i, chỉ có hai khả năng.
+
+- **Không lấy:** đáp án như khi chưa có món này. Đó là `dp[i - 1, c]`, ô ngay trên.
+- **Lấy:** cộng giá trị v, và phải chừa chỗ w cho nó. Phần còn lại là `dp[i - 1, c - w]`, hàng trên, lùi trái w ô.
+
+Lấy số lớn hơn. Cả hai đều ở hàng i - 1, nơi món thứ i **chưa tồn tại**. Nhờ vậy nó không thể bị lấy hai lần.
+
+**Nén còn một hàng.** Hàng i chỉ nhìn hàng i - 1, nên giữ một mảng là đủ, và sửa thẳng lên đó. Nhưng cẩn thận: lúc tính `dp[c]`, ô `dp[c - w]` phải **vẫn còn là số của hàng trên**.
+
+- Duyệt **giảm dần:** ô lớn tính trước, các ô nhỏ hơn chưa bị sửa. Đúng.
+- Duyệt **tăng dần:** ô nhỏ vừa bị sửa, đã có món này bên trong. Ô lớn dùng lại nó, và món bị lấy lần thứ hai.
+
+<Viz name="knapsack-01-direction" />
+
+**Đặt cạnh balo không giới hạn:** hai bài có code giống hệt, chỉ khác chiều của một vòng lặp. Chỗ này là lỗi ở bài kia là đúng, vì ở đó ta **muốn** dùng lại.
+
+| | Balo 0/1 | Không giới hạn |
+|---|---|---|
+| Mỗi món | Nhiều nhất một lần | Bao nhiêu lần cũng được |
+| Nguồn khi lấy | `dp[i - 1, c - w]` | `dp[i, c - w]` |
+| Một mảng thì duyệt c | Giảm dần | Tăng dần |
+
+## Code C#
+
+**Bản một hàng.** Vòng `for` dừng ở `c >= w`, nên những ô không đủ chỗ tự động giữ nguyên, tức là không lấy.
+
+<Viz name="knapsack-01-row" code />
+
+<div class="pair">
+
+**Bản bảng đầy đủ.** Viết bản này trước. Nó dễ dò lỗi hơn, và từ bảng mới lần ngược ra được **những món nào** đã lấy: đi từ ô cuối lên, ô khác với ô ngay trên thì món đó được lấy.
+
+<Sample file="knapsack-01" region="table" />
+
+</div>
+
+## Độ phức tạp
+
+W là sức chứa, n là số món.
+
+| Bản | Thời gian | Bộ nhớ |
+|---|---|---|
+| Thử mọi tập con | O(2ⁿ) | O(n) |
+| Bảng | O(n × W) | O(n × W) |
+| Một hàng | O(n × W) | O(W) |
+
+Sức chứa quá lớn (hàng tỷ) mà ít món thì bảng không dùng được. Khi đó thử mọi tập con lại hợp lý hơn.
+
+## Dấu hiệu nhận biết
+
+- Mỗi thứ dùng nhiều nhất một lần, và có một giới hạn tổng.
+- Hỏi có chọn được một nhóm có **tổng** bằng một số nào đó không.
+- Chia đồ thành hai phần theo một điều kiện về tổng.
+- n vừa phải, và các tổng cũng không quá lớn.
+
+Khi chỉ hỏi "được hay không" thì ô chứa `bool`, và "lấy số lớn hơn" thành "hoặc". Khi đếm số cách thì thành "cộng". Bộ khung không đổi.
+
+**Trông giống mà không cần:** được lấy một phần của món, như gạo hay nước. Khi đó cứ lấy thứ có giá trên mỗi kg cao nhất trước.
+
+## Lỗi hay gặp
+
+### Duyệt sai chiều
+
+<div class="pair">
+  <Sample file="knapsack-01" region="direction-wrong" label="Sai: món 2 kg được lấy ba lần" />
+  <Sample file="knapsack-01" region="direction-right" label="Sửa: từ lớn về nhỏ" />
+</div>
+
+### Lệch chỉ số món
+
+Hàng 0 dành cho "chưa có món nào", nên món ở hàng i là `weights[i - 1]`. Đặt tên `w`, `v` ngay đầu vòng lặp để chỉ phải nghĩ về nó một lần.
+
+### Chọn món theo giá trị trên mỗi kg
+
+Trực giác tham lam sai với balo 0/1. Balo 6 kg, có một món 4 kg giá 7 và hai món 3 kg giá 5. Món 4 kg đáng giá nhất trên mỗi kg, nhưng lấy nó thì hết chỗ cho món khác: được 7. Hai món kia cộng lại được 10.
+
+## Trong Unity
+
+Nhân vật mang được 30 kg, trong kho có 20 món. Nút "tự chọn trang bị tốt nhất" chính là balo 0/1: 20 × 30 ô, tính xong trong chớp mắt. Cân nặng lẻ như 2,5 kg thì nhân 10 để thành số nguyên, vì sức chứa phải làm được chỉ số mảng.
+
+## Tự kiểm tra
+
+<Quiz
+  question="dp[i, c] bằng đúng dp[i - 1, c]. Kết luận gì?"
+  options={['Món i nặng hơn c', 'Không cần lấy món i mà vẫn đạt giá trị tốt nhất', 'Bảng tính sai']}
+  answer={1}
+>
+  Có thể vì món quá nặng, hoặc vừa mà không đáng. Hai lý do khác nhau, cùng một kết quả.
+</Quiz>
+
+<Quiz
+  question="Vì sao bản bảng hai chiều duyệt c theo chiều nào cũng đúng?"
+  options={[
+    'Vì mọi ô nó cần đều ở hàng trên, đã xong từ trước',
+    'Vì bảng lớn hơn nên không bị ghi đè',
+    'Không đúng, vẫn phải duyệt giảm dần',
+  ]}
+  answer={0}
+>
+  Chỉ khi dùng chung một mảng cho hai hàng thì chiều duyệt mới quan trọng.
+</Quiz>
+
+<Quiz
+  question="100 món, sức chứa 10.000. Bản một hàng tốn khoảng bao nhiêu?"
+  options={['1 triệu phép tính, 10.000 ô nhớ', '1 triệu phép tính, 1 triệu ô nhớ', '2¹⁰⁰ phép tính']}
+  answer={0}
+>
+  Nén hàng chỉ tiết kiệm bộ nhớ. Số phép tính vẫn là n × W.
+</Quiz>
