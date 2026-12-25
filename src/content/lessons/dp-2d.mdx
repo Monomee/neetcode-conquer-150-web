@@ -1,0 +1,129 @@
+---
+description: Khi một con số không đủ để nói mình đang ở đâu, hãy dùng hai. Vẽ bảng, nhìn mỗi ô cần những ô nào, rồi điền theo thứ tự đó.
+---
+
+## Vấn đề
+
+Nhân vật đi từ góc trên trái xuống góc dưới phải, mỗi bước chỉ sang phải hoặc xuống dưới. Mỗi ô có một giá. Đường nào tốn ít nhất?
+
+Tham lam thì chọn ô rẻ hơn ở mỗi bước. Thử với lưới này:
+
+| | | |
+|---|---|---|
+| 1 | 2 | 9 |
+| 3 | 9 | 9 |
+| 1 | 1 | 1 |
+
+Bước đầu, 2 rẻ hơn 3 nên sang phải, rồi kẹt giữa những ô 9: tổng 22. Đi xuống trước thì chỉ tốn 7. Còn thử hết mọi đường thì lưới 16 × 16 đã có hơn 155 triệu đường.
+
+## Hình dung
+
+Rê chuột vào một ô, hoặc bấm trên điện thoại. Bảng dưới cho thấy nó lấy từ ô nào, bảng trên cho thấy cả con đường.
+
+<Viz name="dp-2d" />
+
+## Cơ chế
+
+**Trạng thái cần mấy con số?** Ở quy hoạch động một chiều, chỉ cần biết "đang ở vị trí i". Trên lưới, biết hàng mà không biết cột thì chưa đủ. Trạng thái là cặp `(r, c)`, nên bảng có hai chiều.
+
+Hai con số không nhất thiết là hàng và cột của một bản đồ. Có thể là "xét tới món thứ i, còn sức chứa c", hoặc "i ký tự đầu của chuỗi này, j ký tự đầu của chuỗi kia".
+
+**Bốn câu phải trả lời, trước khi viết code:**
+
+1. **Ô `dp[r, c]` nghĩa là gì?** Viết thành một câu đầy đủ. "Tổng nhỏ nhất để đi từ góc trên trái tới ô (r, c), tính cả hai đầu."
+2. **Bước cuối cùng là gì?** Tới được (r, c) thì ngay trước đó phải ở ô trên hoặc ô trái. Lấy ô rẻ hơn, cộng giá của chính nó.
+3. **Ô nào không theo quy tắc chung?** Hàng đầu không có ô trên. Cột đầu không có ô trái. Ô góc không có gì cả.
+4. **Đáp án nằm ở đâu?** Ở đây là góc dưới phải. Có bài là số lớn nhất trong cả bảng.
+
+**Thứ tự điền do mũi tên quyết định.** Mỗi ô cần ô trên và ô trái, vậy điền từ trên xuống, từ trái sang là đủ. Bài khác cần ô dưới thì phải điền từ dưới lên. Vẽ mũi tên ra giấy, rồi chọn thứ tự sao cho mọi mũi tên đều đi từ ô **đã điền**.
+
+**Nén bảng.** Tính một hàng chỉ cần hàng ngay trên. Các hàng cũ hơn không ai dùng nữa, nên giữ **một hàng** và ghi đè lên nó. Đổi lại, không truy lại được đường đi, chỉ còn con số.
+
+## Code C#
+
+**Đường đi có tổng nhỏ nhất.** Bốn nhánh `if` là bốn loại ô. Bấm từng bước để thấy hàng đầu và cột đầu đi vào nhánh riêng.
+
+<Viz name="dp-2d-run" code />
+
+<div class="pair">
+
+**Bản một hàng.** Trước khi ghi đè, `dp[c]` vẫn là số của hàng trên, còn `dp[c - 1]` đã là số của hàng này. Đúng hai số mà công thức cần.
+
+Cách nén an toàn: viết bản hai chiều trước, chạy đúng rồi mới nén. Bộ nhớ thường đủ, nên có khi không cần nén.
+
+<Sample file="dp-2d" region="row" />
+
+</div>
+
+## Độ phức tạp
+
+| Cách | Thời gian | Bộ nhớ |
+|---|---|---|
+| Thử mọi đường | Cỡ 2^(R + C) | O(R + C) |
+| Bảng hai chiều | O(R × C) | O(R × C) |
+| Nén còn một hàng | O(R × C) | O(C) |
+
+Công thức chung: số ô nhân với việc phải làm ở **mỗi ô**. Ở đây mỗi ô chỉ nhìn hai ô khác. Có bài mỗi ô phải thử cả một dãy lựa chọn thì nhân thêm.
+
+## Dấu hiệu nhận biết
+
+- Đi trên lưới mà **không quay lại** được: chỉ sang phải và xuống.
+- Hai thứ cùng thay đổi: hai chuỗi, món đồ và sức chứa, vị trí và số lượt còn lại.
+- Hàm đệ quy của bạn có đúng hai tham số thay đổi.
+- Hỏi nhỏ nhất, lớn nhất, có mấy cách, có được không.
+
+**Trông giống mà không dùng được:** lưới cho đi cả **bốn hướng**. Lúc đó ô này cần ô kia và ngược lại, không có thứ tự điền nào đúng. Đó là bài toán đồ thị, dùng BFS hoặc Dijkstra.
+
+## Lỗi hay gặp
+
+### Viền ngoài để nguyên số 0
+
+Thêm một hàng và một cột đệm thì khỏi phải viết `if` cho biên. Nhưng số 0 mặc định nghĩa là "tới được mà không tốn gì".
+
+<div class="pair">
+  <Sample file="dp-2d" region="border-wrong" label="Sai: 1 2 3 ra 3 thay vì 6" />
+  <Sample file="dp-2d" region="border-right" label="Sửa: ngoài lưới là vô cực" />
+</div>
+
+Tìm nhỏ nhất thì viền là vô cực. Đếm số cách thì viền là 0. Luôn hỏi: con số ở viền **nghĩa là gì**?
+
+### Nhầm hai kiểu mảng của C#
+
+`int[,]` là một khối chữ nhật, tạo một lần là xong. `int[][]` là mảng chứa các mảng, mỗi hàng phải tự tạo.
+
+<div class="pair">
+  <Sample file="dp-2d" region="jagged-wrong" label="Sai: hàng còn là null" />
+  <Sample file="dp-2d" region="jagged-right" label="Sửa: tạo từng hàng" />
+</div>
+
+Với `int[,]`, số hàng là `dp.GetLength(0)`, số cột là `dp.GetLength(1)`. Còn `dp.Length` là **tổng số ô**.
+
+### Code trước khi có bảng tay
+
+Lấy một ví dụ 3 × 3, điền hết bảng ra giấy bằng công thức của mình. Sai ở đâu thấy ngay ở đó, nhanh hơn nhiều so với dò lỗi trong code.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Ô cần ba ô: trên, trái, và chéo trên trái. Điền từng hàng từ trên xuống, trong hàng từ trái sang, có đúng không?"
+  options={['Đúng, cả ba ô đều đã điền', 'Sai, phải điền theo đường chéo', 'Sai, phải điền từ dưới lên']}
+  answer={0}
+>
+  Hai ô ở hàng trên đã xong từ lượt trước, ô trái vừa điền xong. Mọi mũi tên đều đi từ ô đã có.
+</Quiz>
+
+<Quiz
+  question="Hàm đệ quy có ba tham số: i, j và một mảng không bao giờ đổi. Bảng cần mấy chiều?"
+  options={['1', '2', '3']}
+  answer={1}
+>
+  Chỉ tính những thứ thay đổi giữa các lời gọi. Mảng không đổi thì không phải là một phần của trạng thái.
+</Quiz>
+
+<Quiz
+  question="Nén bảng còn một hàng thì mất gì?"
+  options={['Không truy lại được đường đi', 'Kết quả chỉ còn gần đúng', 'Chạy chậm hơn hẳn']}
+  answer={0}
+>
+  Các hàng cũ đã bị ghi đè, nên không lần ngược được. Con số cuối cùng vẫn chính xác.
+</Quiz>

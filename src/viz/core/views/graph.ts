@@ -50,7 +50,7 @@ export function graphNodes(row: GraphRow, width: number): Block {
     if (text !== undefined) {
       const [dx, dy] = [end.x - start.x, end.y - start.y];
       const length = Math.hypot(dx, dy) || 1;
-      drawn.push({ key: `${key}/text`, kind: 'index', x: bend.x + (dy / length) * 10, y: bend.y - (dx / length) * 10, text });
+      drawn.push({ key: `${key}/text`, kind: 'index', x: bend.x + (dy / length) * 10, y: (arc ? (start.y + end.y) / 4 + bend.y / 2 : bend.y) - (dx / length) * 10, text });
     }
     const angle = Math.atan2(end.y - bend.y, end.x - bend.x);
     const wing = (turn: number) =>
