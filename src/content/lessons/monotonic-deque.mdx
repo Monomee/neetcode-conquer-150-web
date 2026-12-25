@@ -1,0 +1,105 @@
+---
+description: Biết ngay số lớn nhất và nhỏ nhất của một cửa sổ đang trượt, bằng cách chỉ giữ những số còn cơ hội.
+---
+
+## Vấn đề
+
+Cửa sổ trượt tính tổng rất rẻ: cộng số vào, trừ số ra. Nhưng nếu cần số **lớn nhất** trong cửa sổ thì sao? Khi số lớn nhất rời đi, không có phép trừ nào cho biết số lớn nhì là ai.
+
+Dò lại cả cửa sổ mỗi lần trượt thì tốn O(n × k). Ta cần nhớ thêm một ít, nhưng nhớ đúng thứ cần nhớ.
+
+## Hình dung
+
+Hàng dưới là danh sách ứng viên. Mỗi số bị loại vì một trong hai lý do: **hết hạn** nên ra ở đầu, hoặc **thua** nên ra ở cuối.
+
+<Viz name="monotonic-deque" />
+
+## Cơ chế
+
+**Deque** (double-ended queue) là hàng đợi thêm và lấy được ở cả hai đầu.
+
+**Ai không còn cơ hội?** Giả sử 3 đang trong cửa sổ, rồi 5 vào sau. Số 5 vừa lớn hơn, vừa rời đi **muộn hơn**. Từ giờ tới lúc 3 rời đi, 5 luôn có mặt, nên 3 không bao giờ là lớn nhất nữa. Bỏ 3 ngay được.
+
+**Hai quy tắc loại:**
+
+- **Thua, ra ở cuối.** Khi x vào, bỏ mọi số ở cuối không lớn hơn x. Rồi thêm x vào cuối.
+- **Hết hạn, ra ở đầu.** Khi cửa sổ trượt qua vị trí của số ở đầu, bỏ nó đi.
+
+**Kết quả là một hàng giảm dần.** Số ở đầu luôn là lớn nhất của cửa sổ. Các số phía sau là người kế vị, xếp sẵn theo thứ tự. Người đang giữ ngôi hết hạn thì người kế lên thay ngay.
+
+**So với stack đơn điệu.** Phần "thua thì ra ở cuối" giống hệt stack đơn điệu. Cái mới là đầu bên kia: phần tử còn có hạn sử dụng.
+
+**Vì sao là O(n).** Mỗi số vào deque một lần và ra nhiều nhất một lần, dù ra ở đầu nào. Tổng cộng không quá 2n thao tác.
+
+## Code C#
+
+Bài toán: tìm đoạn dài nhất mà số lớn nhất trừ số nhỏ nhất không quá `limit`. Đây là cửa sổ co giãn. Mép phải mở ra, vi phạm thì co mép trái. Muốn biết có vi phạm không, ta cần cả lớn nhất lẫn nhỏ nhất, nên dùng **hai** deque.
+
+<Viz name="monotonic-deque-longest" code />
+
+Deque của `min` chỉ là bản lật ngược: đổi chiều so sánh thì hàng thành tăng dần, và số nhỏ nhất đứng ở đầu. Vì `limit` không âm, đoạn gồm một số luôn hợp lệ, nên hai deque không bao giờ rỗng ở vòng `while`.
+
+## Độ phức tạp
+
+| Cách làm | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Dò lại cả cửa sổ mỗi lần | O(n × k) | O(1) |
+| Deque đơn điệu | O(n): mỗi số vào một lần, ra một lần | O(k): nhiều nhất cả cửa sổ |
+| Hai deque, cửa sổ co giãn | O(n) | O(n): xấu nhất cửa sổ là cả mảng |
+
+## Dấu hiệu nhận biết
+
+- Cần số lớn nhất hoặc nhỏ nhất của **mọi** cửa sổ.
+- Cửa sổ trượt mà điều kiện nói về max, min, hoặc hiệu của chúng.
+- Phần tử vừa có giá trị vừa có hạn dùng, và phần tử mới có thể làm phần tử cũ thành vô ích.
+
+**Trông giống mà không cần:** hỏi số lớn nhất từ đầu mảng tới vị trí hiện tại. Không có gì hết hạn, nên một biến `max` là đủ.
+
+## Lỗi hay gặp
+
+### Lưu giá trị thay vì vị trí
+
+Để biết số ở đầu đã hết hạn chưa, phải biết nó nằm **ở đâu**. Lưu giá trị thì khi mảng có số trùng, bạn có thể đuổi nhầm một số vẫn còn trong cửa sổ.
+
+<div class="pair">
+  <Sample file="monotonic-deque" region="value-wrong" label="Sai: nhầm giữa hai số bằng nhau" />
+  <Sample file="monotonic-deque" region="value-right" label="Sửa: so vị trí" />
+</div>
+
+### Loại nhầm đầu
+
+Hết hạn ra ở **đầu**, thua ra ở **cuối**. Lẫn hai đầu thì code vẫn chạy, và vài ví dụ nhỏ vẫn đúng. Cách nhớ: người đứng đầu hàng là người vào sớm nhất, nên hết hạn trước.
+
+### Tìm lớp Deque trong C\#
+
+C# không có sẵn `Deque`. `LinkedList<int>` có đủ `AddLast`, `RemoveFirst`, `RemoveLast`, đều O(1). Muốn nhanh hơn thì dùng một mảng `int[n]` với hai chỉ số đầu và cuối, vì mỗi phần tử chỉ được thêm một lần nên không bao giờ hết chỗ.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Deque đang có giá trị 9, 6, 4 (đầu tới cuối). Số 6 mới vào. Deque thành gì?"
+  options={['9, 6, 4, 6', '9, 6', '9, 6, 6']}
+  answer={1}
+>
+  Bỏ 4 vì nhỏ hơn, bỏ cả 6 cũ vì bằng mà hết hạn sớm hơn. Rồi thêm 6 mới. Trông vẫn là 9, 6 nhưng vị trí của số 6 đã khác.
+</Quiz>
+
+<Quiz
+  question="Vì sao số nhỏ hơn x nhưng đứng TRƯỚC x bị loại, còn số nhỏ hơn x đứng SAU x thì được giữ?"
+  options={[
+    'Vì số đứng sau hết hạn muộn hơn, nên còn có lúc lên thay x',
+    'Vì deque chỉ xóa được ở đầu',
+    'Vì số đứng sau luôn lớn hơn',
+  ]}
+  answer={0}
+>
+  Khi x hết hạn, những số đứng sau nó vẫn còn trong cửa sổ và cần người lên ngôi. Số đứng trước x thì hết hạn trước cả x, nên không còn cơ hội.
+</Quiz>
+
+<Quiz
+  question="Mảng giảm dần, cửa sổ dài k. Deque có nhiều nhất bao nhiêu phần tử?"
+  options={['1', '2', 'k']}
+  answer={2}
+>
+  Không số nào thua ai, vì số vào sau luôn nhỏ hơn. Mọi số trong cửa sổ đều là người kế vị, và chỉ ra khi hết hạn.
+</Quiz>
