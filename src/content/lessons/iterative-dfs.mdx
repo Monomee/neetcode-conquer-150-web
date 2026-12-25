@@ -1,0 +1,121 @@
+---
+description: Tự giữ một stack thay cho call stack, để duyệt cây rất sâu mà không tràn và dừng được bất cứ lúc nào.
+---
+
+## Vấn đề
+
+Cây lệch có một triệu nút. Bản đệ quy cần một triệu khung trong call stack, và chương trình tắt với `StackOverflowException`. Bạn không tăng được chỗ chứa đó trên trang chấm bài.
+
+Đệ quy không có phép màu gì: nó chỉ nhờ call stack nhớ hộ đường quay về. Nếu ta tự nhớ bằng `Stack<TreeNode>`, dữ liệu sẽ nằm trên heap, nơi rộng hơn nhiều.
+
+## Hình dung
+
+Hai chồng chạy song song trên cùng một cây, duyệt giữa. Chồng trên là thứ C# giữ hộ khi viết đệ quy. Chồng dưới là thứ ta tự giữ.
+
+<Viz name="iterative-dfs" />
+
+## Cơ chế
+
+**Điều cần nhớ là gì?** Khi đi sang trái, ta bỏ lại nút hiện tại và cả nhánh phải của nó. Đẩy nút đó vào stack là đủ, vì từ nó sẽ lấy được nhánh phải.
+
+**Duyệt giữa bằng stack** lặp lại ba việc:
+
+1. Đi trái hết mức, vừa đi vừa đẩy mỗi nút vào stack.
+2. Hết đường thì lấy đỉnh ra và ghi. Mọi thứ bên trái nó đã xong.
+3. Sang nhánh phải của nó, rồi quay lại việc 1.
+
+**Vì sao chồng dưới thường ngắn hơn?** Khi sang phải, bản đệ quy vẫn giữ khung của cha, dù cha không còn việc gì để làm. Bản tự viết đã lấy cha ra rồi. Với cây lệch hẳn về bên phải, stack tự giữ không bao giờ quá 1 nút. Chạy thử ca đặc biệt để thấy.
+
+**Duyệt trước còn đơn giản hơn.** Lấy một nút ra, ghi, rồi đẩy hai con vào. Muốn bên trái ra trước thì phải đẩy bên **phải** trước, vì stack là vào sau ra trước.
+
+## Code C#
+
+**Duyệt trước.** Xem hai con vào stack theo thứ tự nào.
+
+<Viz name="iterative-dfs-preorder" code />
+
+<div class="pair">
+
+**Duyệt giữa.** `node` là chỗ đang đứng, có thể là `null`. `stack` là những nút đi ngang qua mà chưa ghi.
+
+Còn một trong hai thứ thì còn việc. Cả hai cùng hết mới là xong.
+
+<Sample file="iterative-dfs" region="inorder" />
+
+</div>
+
+**Duyệt sau** khó viết hơn cả, vì mỗi nút phải chờ xong **hai** nhánh. Có một mẹo: duyệt theo thứ tự cha, phải, trái, rồi đảo ngược danh sách kết quả. Kết quả là trái, phải, cha.
+
+## Độ phức tạp
+
+| Cách viết | Thời gian | Bộ nhớ |
+|---|---|---|
+| Đệ quy | O(n) | O(h) trong call stack, chỗ chứa nhỏ |
+| Stack tự giữ | O(n): mỗi nút vào một lần, ra một lần | O(h) trên heap |
+
+Cùng bậc với nhau. Khác biệt là **chỗ chứa**: call stack thường chỉ khoảng 1 MB, còn heap thì tùy bộ nhớ của máy.
+
+## Dấu hiệu nhận biết
+
+- Cây có thể rất sâu, đề cho tới hàng trăm nghìn nút và không hứa cân bằng.
+- Muốn **dừng giữa chừng**: chỉ cần `return` khỏi vòng lặp. Với đệ quy phải báo ngược lên qua từng tầng.
+- Muốn lấy từng nút một, tạm dừng rồi đi tiếp sau. Trạng thái nằm gọn trong `node` và `stack`.
+- Người phỏng vấn hỏi thêm: "làm không dùng đệ quy được không?"
+
+**Trông giống mà không nên dùng:** cha cần gộp kết quả của hai con. Đệ quy trả kết quả lên rất tự nhiên, còn viết bằng stack thì phải tự cất kết quả của từng nút. Cây không quá sâu thì cứ dùng đệ quy.
+
+## Lỗi hay gặp
+
+### Đẩy con trái trước
+
+<div class="pair">
+  <Sample file="iterative-dfs" region="order-wrong" label="Sai: đi bên phải trước" />
+  <Sample file="iterative-dfs" region="order-right" label="Sửa: đẩy phải, rồi trái" />
+</div>
+
+### Thiếu một nửa điều kiện của vòng while
+
+Duyệt giữa có hai nguồn việc. Quên `node != null` thì vòng lặp không chạy lần nào. Quên `stack.Count > 0` thì dừng ngay khi chạm chỗ trống đầu tiên.
+
+<div class="pair">
+  <Sample file="iterative-dfs" region="loop-wrong" label="Sai: trả về danh sách rỗng" />
+  <Sample file="iterative-dfs" region="loop-right" label="Sửa: đủ cả hai" />
+</div>
+
+### Quên cho node sang phải
+
+Sau khi lấy đỉnh ra, phải gán `node = node.right`, kể cả khi nó là `null`. Quên dòng này thì vòng `while` bên trong lại đi trái từ chính nút đó, và lặp mãi không dừng.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Duyệt giữa, vừa lấy nút 5 từ stack ra. Điều gì chắc chắn đúng?"
+  options={[
+    'Mọi nút trong cây con trái của 5 đã được ghi',
+    'Mọi nút trong cây con phải của 5 đã được ghi',
+    'Stack bây giờ rỗng',
+  ]}
+  answer={0}
+>
+  5 chỉ lên tới đỉnh khi mọi nút đẩy vào sau nó, tức nhánh trái, đã ra hết. Nhánh phải thì chưa đụng tới.
+</Quiz>
+
+<Quiz
+  question="Cây lệch hẳn sang trái, n nút. Khi duyệt giữa, stack tự giữ nhiều nhất bao nhiêu nút?"
+  options={['1', 'log n', 'n']}
+  answer={2}
+>
+  Vòng đi trái đẩy cả n nút vào trước khi lấy nút đầu tiên ra. Bộ nhớ vẫn là O(n), nhưng nằm trên heap nên không tràn.
+</Quiz>
+
+<Quiz
+  question="Vì sao dừng giữa chừng ở bản đệ quy khó hơn?"
+  options={[
+    'Vì C# không cho return trong hàm đệ quy',
+    'Vì return chỉ thoát một tầng, các tầng dưới vẫn chạy tiếp',
+    'Vì đệ quy luôn phải ghé hết cây',
+  ]}
+  answer={1}
+>
+  Muốn dừng hẳn, mỗi tầng phải biết là đã xong, thường qua giá trị trả về hoặc một biến chung. Vòng lặp chỉ có một tầng để thoát.
+</Quiz>
