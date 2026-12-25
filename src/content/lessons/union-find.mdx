@@ -1,0 +1,130 @@
+---
+description: Mỗi nhóm cử một đại diện. Hỏi hai thứ có cùng nhóm không, hay gộp hai nhóm lại, đều gần như tức thì.
+---
+
+## Vấn đề
+
+Người chơi xây đường nối các thành phố, mỗi lúc một đoạn. Sau mỗi đoạn, game cần biết: từ thành A đã tới được thành B chưa?
+
+Chạy BFS sau mỗi lần xây thì đúng, nhưng mỗi lần lại duyệt cả bản đồ. Có 10.000 lần xây là 10.000 lần duyệt. Mà mỗi đoạn đường mới chỉ thay đổi một chuyện nhỏ: hai nhóm thành phố nhập làm một.
+
+## Hình dung
+
+Trên là bản đồ, dưới là cách máy nhớ các nhóm. Bấm hai đỉnh để nối. Rồi lần lượt bấm ba nút đầu để xem cây lùn đi thế nào.
+
+<Viz name="union-find" />
+
+## Cơ chế
+
+**Union-Find** (còn gọi là DSU) giữ mỗi nhóm thành một cái cây. Gốc của cây là **đại diện** của nhóm. Khác với cây nhị phân, ở đây mỗi đỉnh chỉ nhớ **cha** của mình, trong mảng `parent`. Gốc thì trỏ vào chính nó.
+
+**Hai thao tác:**
+
+- **Find(x):** leo từ x lên cha, lên nữa, tới khi gặp gốc. Hai đỉnh cùng nhóm khi và chỉ khi chung gốc.
+- **Union(a, b):** tìm hai gốc. Khác nhau thì treo gốc này dưới gốc kia. Chỉ sửa đúng **một** ô trong mảng, mà cả nhóm đổi đại diện.
+
+**Vấn đề:** treo bừa thì cây có thể cao như một sợi dây, và Find thành O(n). Hai mẹo giữ cây thấp:
+
+1. **Nối theo cỡ:** treo nhóm **nhỏ** dưới gốc của nhóm **lớn**. Đỉnh chỉ bị sâu thêm một tầng khi nhóm của nó ít nhất gấp đôi, nên không sâu quá log₂(n) tầng.
+2. **Nén đường:** trong lúc leo, tiện tay treo mỗi đỉnh lên thẳng ông của nó. Lần sau leo ngắn hơn. Cây tự lùn đi khi được dùng.
+
+Dùng cả hai thì mỗi thao tác tốn trung bình gần như hằng số.
+
+**Union trả về `false`** khi hai đỉnh đã cùng nhóm. Đây là thông tin quý: đã có đường nối chúng rồi, nên cạnh mới **tạo ra chu trình**. Bài Kruskal sau này dựa hoàn toàn vào điều đó.
+
+**Điểm yếu:** chỉ gộp được, không tách được. Xây thêm đường thì hợp, phá đường thì không.
+
+## Code C#
+
+**Cả lớp Union-Find.** Nên thuộc lòng, vì viết đi viết lại nhiều lần mà gần như không đổi.
+
+<Viz name="union-find-run" code />
+
+<div class="pair">
+
+**Đếm số tỉnh.** Các thành phố nối với nhau, trực tiếp hoặc qua thành khác, là một tỉnh. Đầu vào là ma trận kề.
+
+Ban đầu có n nhóm, mỗi lần gộp thành công bớt một. Còn lại bao nhiêu là đáp án. DFS cũng giải được bài này, và nhanh ngang nhau.
+
+<Sample file="union-find" region="provinces" />
+
+</div>
+
+## Độ phức tạp
+
+| Cách | Mỗi Find hoặc Union |
+|---|---|
+| Treo bừa | O(n) xấu nhất |
+| Nối theo cỡ | O(log n) |
+| Nối theo cỡ và nén đường | O(α(n)) trung bình |
+
+α(n) là một hàm tăng chậm tới mức không quá 4 với mọi n gặp trong thực tế. Cứ coi là hằng số. Bộ nhớ O(n) cho hai mảng.
+
+**So với DFS hay BFS:** đồ thị cho sẵn, hỏi một lần thì DFS đơn giản hơn. Cạnh đến dần và hỏi xen kẽ thì Union-Find thắng xa.
+
+## Dấu hiệu nhận biết
+
+- Cạnh **thêm dần**, và phải trả lời giữa chừng.
+- "Hai thứ này có cùng nhóm không?", "còn mấy nhóm?".
+- Tìm cạnh thừa, cạnh khép vòng trong đồ thị **vô hướng**.
+- Quan hệ có tính bắc cầu: a cùng nhóm b, b cùng nhóm c, thì a cùng nhóm c.
+
+**Trông giống mà không dùng được:** đồ thị **có hướng**. Đi được từ a tới b không có nghĩa là về được, nên không có khái niệm "cùng nhóm" đơn giản như vậy.
+
+## Lỗi hay gặp
+
+### Nối đỉnh thay vì nối gốc
+
+Treo riêng b dưới a thì b bỏ nhóm cũ mà đi, để lại những người khác trong nhóm.
+
+<div class="pair">
+  <Sample file="union-find" region="root-wrong" label="Sai: tách b khỏi nhóm của nó" />
+  <Sample file="union-find" region="root-right" label="Sửa: treo gốc dưới gốc" />
+</div>
+
+### So cha thay vì so gốc
+
+`parent[x]` chỉ là cha trực tiếp. Hai đỉnh cùng nhóm ở hai tầng khác nhau có cha khác nhau.
+
+<div class="pair">
+  <Sample file="union-find" region="together-wrong" label="Sai: chỉ nhìn lên một tầng" />
+  <Sample file="union-find" region="together-right" label="Sửa: leo tới gốc" />
+</div>
+
+### Đếm nhóm bằng số cha khác nhau
+
+Muốn đếm nhóm thì đếm số đỉnh có `parent[x] == x`. Hoặc tiện hơn, giữ một biến và trừ đi mỗi lần Union thành công, như code trên.
+
+## Trong Unity
+
+Game xây dựng: ống nước, dây điện, đường sá. Mỗi khi người chơi đặt một ô, gộp nó với các ô kề có cùng loại. "Nhà này có nước chưa?" thành câu hỏi: nhà và trạm bơm có chung gốc không? Khi người chơi **phá** một đoạn thì phải dựng lại từ đầu, và thường vẫn đủ nhanh vì phá ít hơn xây.
+
+## Tự kiểm tra
+
+<Quiz
+  question="8 đỉnh, gọi Union 10 lần, trong đó 4 lần trả về false. Còn mấy nhóm?"
+  options={['2', '4', '6']}
+  answer={0}
+>
+  Có 6 lần gộp thành công, mỗi lần bớt một nhóm: 8 - 6 = 2.
+</Quiz>
+
+<Quiz
+  question="Nhóm 5 đỉnh và nhóm 2 đỉnh nhập lại, nối theo cỡ. Đỉnh nào bị sâu thêm một tầng?"
+  options={['5 đỉnh của nhóm lớn', '2 đỉnh của nhóm nhỏ', 'Cả 7 đỉnh']}
+  answer={1}
+>
+  Gốc nhóm nhỏ bị treo dưới gốc nhóm lớn, nên cả nhóm nhỏ xuống một tầng. Vì vậy mới chọn nhóm ít người để chịu thiệt.
+</Quiz>
+
+<Quiz
+  question="Vì sao nén đường không làm sai kết quả?"
+  options={[
+    'Vì đổi cha nhưng gốc vẫn như cũ',
+    'Vì nó chỉ chạy một lần',
+    'Vì cây được sắp xếp lại theo giá trị',
+  ]}
+  answer={0}
+>
+  Ông của một đỉnh nằm trong cùng cây với nó. Treo lên ông thì đỉnh vẫn leo tới đúng gốc đó, chỉ là nhanh hơn.
+</Quiz>
