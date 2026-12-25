@@ -1,0 +1,121 @@
+---
+description: Mở mép phải cho tới khi đủ, co mép trái cho tới khi hết đủ, và tìm được đoạn ngắn nhất hay dài nhất chỉ trong một lượt.
+---
+
+## Vấn đề
+
+Mỗi con quái cho một lượng vàng. Bạn cần gom đủ 7 vàng bằng cách đánh các con **đứng liền nhau**, và muốn đánh ít con nhất có thể. Phải chọn đoạn nào?
+
+Lần này không ai cho biết đoạn dài bao nhiêu. Thử mọi điểm đầu với mọi điểm cuối thì tốn O(n²), tức là khoảng 5 tỷ đoạn khi mảng có 100.000 số. Ta muốn bỏ qua những đoạn mà nhìn là biết không cần thử.
+
+## Hình dung
+
+Kéo hai thanh trượt để dời từng mép, tìm đoạn ngắn nhất có tổng đủ `target`. Bạn cũng có thể quét chọn một đoạn ngay trên hình. Khung xanh lá là hợp lệ, khung đỏ nét đứt là vi phạm. Để ý xem lúc nào bạn kéo mép phải, lúc nào kéo mép trái.
+
+<Viz name="sliding-window-variable-edges" />
+
+## Cơ chế
+
+Cửa sổ vẫn là đoạn từ `l` tới `r`, nhưng độ dài thay đổi. Mỗi mép có một việc:
+
+- **Mép phải mở rộng**, mỗi lượt đúng một ô, để đi tìm.
+- **Mép trái co lại**, có thể nhiều ô một lượt, để sửa hoặc để tối ưu.
+
+**Vì sao mép trái không bao giờ phải lùi.** Giả sử với `r` hiện tại, đoạn bắt đầu từ `l` đã đủ và ta đã ghi nhận nó. Mọi đoạn cũng bắt đầu từ `l` nhưng kết thúc xa hơn đều dài hơn, nên không cần xét. Bỏ luôn `l` là an toàn.
+
+**Điều kiện để dùng được.** Mở rộng và co lại phải đẩy kết quả theo hai hướng ngược nhau, và luôn như vậy. Ở đây mọi số đều không âm: mở rộng thì tổng không giảm, co lại thì tổng không tăng. Nhờ đó, khi đang thiếu, ta biết chắc co lại là vô ích.
+
+**Ghi đáp án ở đâu?** Đây là chỗ hay nhầm nhất. Hai kiểu đề ghi ở hai chỗ khác nhau:
+
+| Đề hỏi | Co mép trái khi | Ghi đáp án |
+|---|---|---|
+| Đoạn **ngắn nhất** thỏa điều kiện | Cửa sổ **đang** hợp lệ | **Trong** lúc co, trước mỗi lần bỏ |
+| Đoạn **dài nhất** không vi phạm | Cửa sổ **đang** vi phạm | **Sau** khi co xong |
+
+Cách nhớ: chỉ ghi khi cửa sổ chắc chắn hợp lệ. Tìm ngắn nhất thì co để ngắn thêm. Tìm dài nhất thì chỉ co khi bắt buộc, để hợp lệ trở lại.
+
+**Vì sao là O(n) dù có `while` trong `for`.** Hãy đếm bước đi của hai mép. `r` đi tối đa n bước. `l` chỉ tiến và không vượt quá `r`, nên cả bài cũng chỉ đi tối đa n bước. Tổng cộng không quá 2n.
+
+## Code C#
+
+Độ dài của đoạn ngắn nhất có tổng từ `target` trở lên. Không có đoạn nào thì trả về 0, nên `best` bắt đầu từ `int.MaxValue` và phải kiểm tra lại ở cuối.
+
+<Viz name="sliding-window-variable" code />
+
+## Độ phức tạp
+
+| Cách làm | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| Thử mọi đoạn, cộng dồn dần | O(n²) | O(1) |
+| Cửa sổ co giãn | O(n): mỗi số vào một lần, ra nhiều nhất một lần | O(1): vài biến |
+
+Nếu cửa sổ phải nhớ nhiều hơn một con số, ví dụ một bảng đếm, thì bộ nhớ phụ là kích thước của bảng đó.
+
+## Dấu hiệu nhận biết
+
+- Đề hỏi đoạn **liên tiếp** dài nhất hoặc ngắn nhất thỏa một điều kiện.
+- Độ dài đoạn không cho trước.
+- Đoạn đang vi phạm thì mở rộng thêm vẫn vi phạm, chỉ co lại mới cứu được. Hoặc ngược lại, như ví dụ ở trên.
+- Thêm và bớt một phần tử đều cập nhật được nhanh.
+
+**Trông giống mà không dùng được:** tìm đoạn có tổng bằng đúng k khi mảng có số âm. Lúc này thêm một số có thể làm tổng tăng hoặc giảm, nên không biết nên kéo mép nào. Hãy nghĩ tới mảng cộng dồn.
+
+## Lỗi hay gặp
+
+### Dùng cho mảng có số âm
+
+Lấy `3, -5, 4, 1` với `target` bằng 5. Đoạn `4, 1` có tổng đúng bằng 5, nên đáp án là 2. Nhưng code trên trả về 0.
+
+Lý do: số -5 kéo tổng xuống, nên cửa sổ cứ thiếu mãi và mép trái không bao giờ nhúc nhích. Muốn đủ thì phải **co lại** để vứt -5 đi, trong khi thuật toán tin rằng co lại chỉ làm thiếu thêm. Bấm nút "Có số âm" ở hình phía trên để xem từng bước.
+
+### Dùng if thay cho while khi co
+
+Một số lớn vừa vào có thể cho phép bỏ nhiều số bên trái. Dùng `if` thì mỗi lượt chỉ bỏ được một số, và bỏ lỡ đoạn ngắn hơn.
+
+<div class="pair">
+  <Sample file="sliding-window-variable" region="if-wrong" label="Sai: chỉ co một ô" />
+  <Sample file="sliding-window-variable" region="if-right" label="Sửa: co tới khi hết đủ" />
+</div>
+
+### Ghi đáp án sai chỗ
+
+Khi tìm ngắn nhất, bỏ số bên trái rồi mới ghi là ghi nhầm một đoạn có thể đã thiếu. Với `2, 3` và `target` bằng 5, bản sai trả về 1, trong khi phải cần cả hai số.
+
+<div class="pair">
+  <Sample file="sliding-window-variable" region="late-wrong" label="Sai: bỏ rồi mới ghi" />
+  <Sample file="sliding-window-variable" region="late-right" label="Sửa: ghi rồi mới bỏ" />
+</div>
+
+## Tự kiểm tra
+
+<Quiz
+  question="Tìm đoạn dài nhất có tổng không quá 10, các số đều dương. Ghi đáp án lúc nào?"
+  options={[
+    'Trong vòng `while`, trước mỗi lần bỏ số bên trái',
+    'Sau vòng `while`, khi tổng đã không quá 10',
+    'Chỉ một lần, sau khi hết mảng',
+  ]}
+  answer={1}
+>
+  Trong `while` thì tổng đang vượt 10, ghi lúc đó là ghi một đoạn vi phạm. Co xong, cửa sổ hợp lệ trở lại và là đoạn dài nhất kết thúc ở `r`.
+</Quiz>
+
+<Quiz
+  question="Mảng có 1.000 số. Trong cả bài, mép trái dịch sang phải nhiều nhất bao nhiêu lần?"
+  options={['Khoảng 500.000 lần', '2.000 lần', '1.000 lần']}
+  answer={2}
+>
+  Mép trái không bao giờ lùi, nên mỗi ô chỉ bị bỏ một lần. Cộng với 1.000 bước của mép phải là nhiều nhất 2.000 bước.
+</Quiz>
+
+<Quiz
+  question="Mảng có thêm vài số 0, còn lại đều dương. Kỹ thuật này còn đúng không?"
+  options={[
+    'Còn, vì co lại vẫn không làm tổng tăng',
+    'Không, vì số 0 không làm tổng thay đổi',
+    'Chỉ đúng nếu các số 0 nằm ở cuối',
+  ]}
+  answer={0}
+>
+  Điều cần có là co lại không bao giờ làm tổng tăng. Bỏ số 0 thì tổng giữ nguyên, vẫn ổn. Chỉ số âm mới phá điều này.
+</Quiz>
