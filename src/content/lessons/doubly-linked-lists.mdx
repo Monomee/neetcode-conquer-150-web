@@ -1,0 +1,126 @@
+---
+description: Thêm một mũi tên lùi để xóa được một nút ngay lập tức khi cầm nó trong tay, và ghép với Dictionary để tra cứu.
+---
+
+## Vấn đề
+
+Trong danh sách liên kết đơn, bạn cầm sẵn một nút và muốn xóa nó. Mũi tên cần sửa lại nằm ở nút **đứng trước**, mà nút này không biết ai đứng trước mình. Đành đi lại từ đầu, tốn O(n).
+
+Trình duyệt cũng gặp chuyện tương tự: có nút Forward thì phải có nút Back. Chỉ có mũi tên một chiều thì đi được mà không về được.
+
+## Hình dung
+
+Mỗi nút có hai mũi tên. Bấm chèn rồi xóa, và đếm xem mỗi thao tác đổi bao nhiêu mũi tên.
+
+<Viz name="doubly-linked-lists" />
+
+## Cơ chế
+
+**Danh sách liên kết đôi** cho mỗi nút thêm mũi tên `prev`, trỏ về nút đứng trước. Hai nút kề nhau `a` và `b` luôn phải khớp: `a.next` là `b` **và** `b.prev` là `a`. Sửa một bên mà quên bên kia là danh sách hỏng, nhưng chỉ lộ ra khi đi ngược.
+
+**Xóa trong O(1).** Cầm nút trong tay là biết ngay hai hàng xóm. Cho chúng trỏ thẳng vào nhau, xong. Không cần biết nút đó nằm ở vị trí thứ mấy.
+
+**Hai nút canh.** Đặt sẵn một nút ở đầu và một nút ở cuối, không chứa dữ liệu và không bao giờ bị xóa. Nhờ đó nút thật nào cũng có đủ hai hàng xóm, và code không cần câu `if` nào cho đầu, cuối hay danh sách rỗng. Đây là ý của nút giả, dùng cho cả hai phía.
+
+**Ghép với Dictionary.** Mỗi thứ bù cho chỗ yếu của thứ kia:
+
+- `Dictionary` tìm một khóa trong O(1), nhưng không nhớ thứ tự.
+- Danh sách liên kết đôi giữ thứ tự và dời nút trong O(1), nhưng tìm thì O(n).
+
+Hãy cho Dictionary lưu khóa kèm **chính nút** trong danh sách. Tra khóa ra nút, rồi gỡ hoặc dời nút đó ngay. Cả hai bước đều O(1).
+
+## Code C#
+
+<div class="pair">
+
+**Hai thao tác gốc.** Mọi thứ khác đều ghép từ `Remove` và `InsertAfter`. Khi chèn, hai mũi tên của nút mới được đặt trước, vì nút mới chưa ai dùng nên không làm hỏng gì.
+
+<Sample file="doubly-linked-lists" region="links" />
+
+</div>
+
+**Lịch sử trình duyệt.** Ở đây các nút ngoài cùng có mũi tên là `null`, và ta dùng chính `null` để biết không đi tiếp được nữa.
+
+<Viz name="doubly-linked-lists-browser" code />
+
+Gán đè `current.next` trong `Visit` là đủ để bỏ mọi trang phía trước. Không cần xóa từng trang: không ai trỏ tới thì C# tự dọn.
+
+## Độ phức tạp
+
+| Thao tác | Liên kết đơn | Liên kết đôi |
+|---|---|---|
+| Xóa nút đang cầm | O(n): phải tìm nút đứng trước | O(1): sửa hai mũi tên |
+| Chèn cạnh nút đang cầm | O(1) ở phía sau | O(1) ở cả hai phía |
+| Tìm theo giá trị | O(n) | O(n), hoặc O(1) nếu ghép với `Dictionary` |
+| Visit, Back, Forward | Không lùi được | O(1) |
+
+Mỗi nút tốn thêm một mũi tên. Ghép với `Dictionary` thì tổng bộ nhớ vẫn là O(n).
+
+## Dấu hiệu nhận biết
+
+- Phải xóa một phần tử ở giữa mà đã biết sẵn nó là nút nào.
+- Cần đi cả hai chiều: lùi và tiến, trước và sau.
+- Cần vừa tra nhanh theo khóa, vừa giữ thứ tự và đổi thứ tự liên tục.
+- Đề đòi mọi thao tác đều O(1).
+
+**Trông giống mà không cần:** chỉ thêm và bớt ở hai đầu. `Queue` hoặc `Stack` đã đủ, gọn hơn và nhanh hơn trong thực tế.
+
+## Lỗi hay gặp
+
+### Sửa hàng xóm trước khi nối nút mới
+
+Gán `at.next = node` sớm là mất đường tới phần phía sau. Hai dòng còn lại lấy nhầm `node` và nối nó với chính nó.
+
+<div class="pair">
+  <Sample file="doubly-linked-lists" region="order-wrong" label="Sai: node trỏ vào chính nó" />
+  <Sample file="doubly-linked-lists" region="order-right" label="Sửa: at.next đổi sau cùng" />
+</div>
+
+### Dùng LinkedList mà lại xóa theo giá trị
+
+C# có sẵn `LinkedList<T>`, là danh sách liên kết đôi. `Remove(giá trị)` phải dò từ đầu. `Remove(nút)` mới là O(1), nên hãy giữ lại `LinkedListNode<T>` mà `AddLast` trả về.
+
+<div class="pair">
+  <Sample file="doubly-linked-lists" region="remove-wrong" label="Chậm: O(n)" />
+  <Sample file="doubly-linked-lists" region="remove-right" label="Nhanh: O(1)" />
+</div>
+
+### Chỉ sửa một chiều
+
+Quên một mũi tên `prev` thì đọc xuôi vẫn đúng, và bài kiểm tra đơn giản vẫn qua. Khi gỡ lỗi, hãy in danh sách theo cả hai chiều: hai kết quả phải ngược nhau hoàn toàn.
+
+Đi phỏng vấn, bạn có thể được yêu cầu tự viết thay vì dùng `LinkedList<T>`. Hãy tự viết ít nhất một lần cho quen tay.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Vì sao danh sách liên kết đơn không xóa được nút đang cầm trong O(1) theo cách thông thường?"
+  options={[
+    'Vì phải dời các nút phía sau',
+    'Vì không biết nút đứng trước để sửa mũi tên của nó',
+    'Vì C# không cho xóa nút',
+  ]}
+  answer={1}
+>
+  Mũi tên cần sửa nằm trong nút đứng trước. Có `prev` thì tới được nó ngay.
+</Quiz>
+
+<Quiz
+  question="Có nút canh ở cả hai đầu. Danh sách rỗng trông thế nào?"
+  options={[
+    'Hai nút canh trỏ vào nhau',
+    'Cả hai nút canh đều là null',
+    'Chỉ còn nút canh đầu',
+  ]}
+  answer={0}
+>
+  Hai nút canh luôn tồn tại. Nhờ vậy chèn vào danh sách rỗng cũng giống hệt chèn vào giữa hai nút bất kỳ.
+</Quiz>
+
+<Quiz
+  question="Đang ở trang C với lịch sử A, B, C, D. Bấm Back một lần rồi Visit E. Lịch sử còn gì?"
+  options={['A, B, C, D, E', 'A, B, E', 'A, B, C, E']}
+  answer={1}
+>
+  Back đưa về B. Visit E gán đè mũi tên next của B, nên cả C và D đều bị bỏ.
+</Quiz>
