@@ -1,0 +1,122 @@
+---
+description: Đáp án của một đoạn ghép từ đáp án của các đoạn ngắn hơn bên trong. Mẹo nằm ở câu hỏi, bước cuối cùng là gì.
+---
+
+## Vấn đề
+
+Nhân ba ma trận: A cỡ 10 × 100, B cỡ 100 × 5, C cỡ 5 × 50. Nhân ma trận cỡ a × b với b × c tốn a × b × c phép nhân số.
+
+- (AB)C tốn 5.000 + 2.500 = **7.500** phép.
+- A(BC) tốn 25.000 + 50.000 = **75.000** phép.
+
+Cùng một kết quả, chỉ khác chỗ đặt ngoặc, mà chênh nhau **10 lần**. Với 16 ma trận thì có gần 10 triệu cách đặt ngoặc. Tìm cách rẻ nhất thế nào?
+
+## Hình dung
+
+Rê chuột vào từng ô. Ô xanh dương và ô xanh lá là hai đoạn con đã ghép lại thành ô đang xem.
+
+<Viz name="interval-dp" />
+
+## Cơ chế
+
+**Trạng thái là một đoạn.** `dp[l, r]` là chi phí ít nhất để nhân hết các ma trận từ l tới r. Đáp án là `dp[0, n - 1]`, ở **góc trên phải** của bảng.
+
+**Hỏi bước cuối cùng, đừng hỏi bước đầu tiên.** Đây là điều đáng nhớ nhất của bài.
+
+- **Hỏi bước đầu:** nhân B với C trước. Dãy còn lại là A, (BC), D, E... một dãy **mới** mà bảng không có ô nào mô tả. Các phần còn lại dính vào nhau.
+- **Hỏi bước cuối:** trước phép nhân cuối cùng chỉ còn đúng hai ma trận. Một cái ghép từ các ma trận bên trái nhát cắt, một cái từ bên phải. Hai bên **không ảnh hưởng gì tới nhau**, và mỗi bên là một đoạn liền, tức là một ô trong bảng.
+
+**Công thức.** Thử mọi nhát cắt `cut` từ l tới r - 1, lấy cái rẻ nhất:
+
+> chi phí = dp[l, cut] + dp[cut + 1, r] + giá của phép nhân cuối
+
+Giá của phép nhân cuối là số hàng của phần trái, nhân số cột của phần trái, nhân số cột của phần phải. Ba số này chỉ phụ thuộc vào l, cut, r, dù bên trong mỗi phần đặt ngoặc kiểu gì.
+
+**Thứ tự điền: đoạn ngắn trước.** Mỗi ô cần các ô có đoạn ngắn hơn. Vậy điền hết đoạn dài 1, rồi dài 2, rồi dài 3. Trên bảng, đó là đi theo từng **đường chéo**, từ đường chéo chính lên góc trên phải. Nửa dưới bỏ trống, vì đoạn không thể kết thúc trước khi bắt đầu.
+
+**Khi ý "bước cuối" chưa lộ ra,** thử các câu hỏi cùng kiểu: phần tử nào được xử lý **sau cùng** trong đoạn này? Nhát chia nào là nhát **ngoài cùng**? Câu nào khiến hai phần còn lại tách rời hẳn nhau là câu đúng.
+
+## Code C#
+
+**Nhân dãy ma trận.** Mảng `sizes` ghi các cỡ nối tiếp: ma trận thứ i có `sizes[i]` hàng và `sizes[i + 1]` cột. Bốn ma trận thì có năm số.
+
+<Viz name="interval-dp-run" code />
+
+Ba vòng lặp lồng nhau: độ dài, điểm đầu, nhát cắt. Khung này gần như không đổi giữa các bài DP trên đoạn. Thứ thay đổi là ý nghĩa của nhát cắt và giá của bước cuối.
+
+## Độ phức tạp
+
+| | Chi phí |
+|---|---|
+| Số ô | Khoảng n² ÷ 2 |
+| Việc ở mỗi ô | Tối đa n nhát cắt |
+| Thời gian | O(n³) |
+| Bộ nhớ | O(n²) |
+
+n bằng 500 thì khoảng 20 triệu lần thử, vẫn nhanh. n bằng 5.000 thì hơn 20 tỷ, quá chậm. Đề cho n cỡ vài trăm là một gợi ý cho O(n³).
+
+Bảng này **không nén được** còn một hàng như các bài trước: mỗi ô cần các ô ở nhiều hàng khác nhau.
+
+## Dấu hiệu nhận biết
+
+- Gộp, tách hoặc xóa dần các phần tử trong **một dãy**, và **thứ tự làm** ảnh hưởng tới chi phí.
+- Làm xong một bước thì những thứ **trước đây không cạnh nhau** trở thành cạnh nhau.
+- n nhỏ, cỡ vài trăm trở xuống.
+- Đặt ngoặc, ghép đống đá, chia đa giác thành tam giác.
+
+**Trông giống mà không cần:** chi phí **không phụ thuộc** thứ tự, ví dụ tính tổng một dãy. Hoặc chỉ cắt từ một đầu, lúc đó DP một chiều là đủ.
+
+## Lỗi hay gặp
+
+### Điền theo hàng từ trên xuống
+
+Quen tay từ các bài bảng khác. Ở đây ô `[l, r]` cần những ô ở hàng **dưới** nó, mà lúc đó còn chưa điền.
+
+<div class="pair">
+  <Sample file="interval-dp" region="order-wrong" label="Sai: cộng nhầm các số 0 chưa điền" />
+  <Sample file="interval-dp" region="order-right" label="Sửa: đi theo độ dài" />
+</div>
+
+Cho l chạy từ **dưới lên** và r từ trái sang cũng đúng. Nhưng đi theo độ dài thì dễ tin hơn.
+
+### Lệch một ở hai đầu
+
+Nhát cắt chạy từ l tới r - 1, vì phần phải bắt đầu ở `cut + 1` và phải có ít nhất một ma trận. Cho cut chạy tới r thì đọc ô `[r + 1, r]`, một đoạn không tồn tại.
+
+### Quên đặt vô cực trước khi thử
+
+Ô mới có sẵn số 0. Lấy nhỏ nhất với 0 thì mãi là 0. Đặt `int.MaxValue` ngay trước vòng thử nhát cắt.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Ô dp[1, 4] cần những ô nào?"
+  options={[
+    'Chỉ dp[1, 3] và dp[2, 4]',
+    'dp[1, 1], dp[1, 2], dp[1, 3] và dp[2, 4], dp[3, 4], dp[4, 4]',
+    'Mọi ô ở trên và bên trái',
+  ]}
+  answer={1}
+>
+  Có ba nhát cắt, mỗi nhát cần hai ô: một ô cùng hàng ở bên trái, một ô cùng cột ở bên dưới.
+</Quiz>
+
+<Quiz
+  question="Vì sao hỏi phép nhân cuối cùng lại tốt hơn hỏi phép nhân đầu tiên?"
+  options={[
+    'Vì hai phần còn lại là hai đoạn liền, độc lập với nhau',
+    'Vì phép nhân cuối luôn đắt nhất',
+    'Vì phép nhân đầu tiên không quan trọng',
+  ]}
+  answer={0}
+>
+  Độc lập thì mới cộng được hai đáp án đã có sẵn trong bảng.
+</Quiz>
+
+<Quiz
+  question="Bốn ma trận. Có mấy ô phải thử nhát cắt, không kể đường chéo chính?"
+  options={['4', '6', '10']}
+  answer={1}
+>
+  3 đoạn dài 2, 2 đoạn dài 3, 1 đoạn dài 4. Tổng cộng 6 ô.
+</Quiz>
