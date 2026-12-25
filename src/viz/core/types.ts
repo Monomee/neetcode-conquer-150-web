@@ -11,6 +11,7 @@ export type ArrayRow = {
   id: string;
   label: string;
   cells: (Cell | null)[]; // null là ô trống
+  indexes?: string[]; // chữ dưới mỗi ô, mặc định là 0, 1, 2...
   shift?: number; // lệch sang phải bao nhiêu ô, để xếp hai hàng so le
   pointers?: { index: number; label: string }[]; // có mặt ở mọi khung nếu hàng có con trỏ
   window?: { from: number; to: number; mark?: Mark }; // khung bao một đoạn, tính cả hai mép
@@ -119,6 +120,8 @@ export type DirectViz = {
   presets: { label: string; values: Values }[];
   range?: { row: string; start: Input; end: Input; size(values: Values): number };
   sliders?: { id: string; label: string; stops: number[] }[];
+  /** Bấm vào ô hay nút có khóa `key` trên hình. Trả về giá trị mới, hoặc undefined nếu ô đó không bấm được. */
+  pick?(values: Values, key: string): Values | undefined;
   show(values: Values): Frame;
 };
 

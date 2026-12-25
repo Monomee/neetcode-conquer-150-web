@@ -61,7 +61,16 @@ class LessonViz extends HTMLElement {
     );
 
     if (this.viz.kind === 'direct') {
-      const { range, sliders = [] } = this.viz;
+      const { range, sliders = [], pick } = this.viz;
+      if (pick) {
+        this.find('svg').addEventListener('click', ({ target }) => {
+          const key = (target as Element).closest<SVGGElement>('g.token')?.dataset.key;
+          const values = key && pick(this.values, key);
+          if (!values) return;
+          this.fillForm(values);
+          this.use(values);
+        });
+      }
       if (range) this.listenRange(range);
       for (const { id, stops } of sliders) {
         this.find(`[data-slider="${id}"]`).addEventListener('input', ({ target }) =>
@@ -178,14 +187,18 @@ class LessonViz extends HTMLElement {
       this.ops = [...viz.presets[at]!.ops];
       this.setFrames(viz.frames(this.ops));
     } else {
-      const { values } = viz.presets[at]!;
-      for (const [name, value] of Object.entries(values)) {
-        const input = this.find<HTMLInputElement>(`form [name="${name}"]`);
-        if (input) input.value = value;
-      }
+      const values = { ...this.values, ...viz.presets[at]!.values };
+      this.fillForm(values);
       this.use(values);
     }
     if (viz.kind !== 'direct') this.play();
+  }
+
+  private fillForm(values: Values) {
+    for (const [name, value] of Object.entries(values)) {
+      const input = this.find<HTMLInputElement>(`form [name="${name}"]`);
+      if (input) input.value = value;
+    }
   }
 
   private act(op: string) {

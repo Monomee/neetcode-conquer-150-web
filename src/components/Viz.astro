@@ -54,7 +54,7 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
         ? 'Khung minh họa'
         : 'Khung minh họa: phím mũi tên để lùi hoặc tới một bước, phím cách để chạy hoặc dừng'}
     >
-      <svg class:list={{ draggable: viz.kind === 'direct' && viz.range }} aria-hidden="true"></svg>
+      <svg class:list={{ draggable: viz.kind === 'direct' && viz.range, pickable: viz.kind === 'direct' && viz.pick }} aria-hidden="true"></svg>
     </div>
     <noscript><p>Hình minh họa cần JavaScript để chạy.</p></noscript>
     {
@@ -268,6 +268,11 @@ const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
   .viz .draggable {
     cursor: ew-resize;
     touch-action: pan-y;
+    user-select: none;
+  }
+
+  .viz .pickable .token {
+    cursor: pointer;
     user-select: none;
   }
 

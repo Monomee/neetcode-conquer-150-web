@@ -1,0 +1,135 @@
+---
+description: Coi một số nguyên là một hàng công tắc, rồi bật, tắt, kiểm tra từng cái bằng một phép tính.
+---
+
+## Vấn đề
+
+Nhân vật trong game có 30 kỹ năng, mỗi cái đã học hoặc chưa. Lưu bằng `bool[30]` thì sao chép và so sánh phải đi qua từng phần tử. Hỏi "có chung kỹ năng nào với nhân vật kia không?" cũng phải chạy một vòng lặp.
+
+Một biến `int` có sẵn 32 bit, mỗi bit là 0 hoặc 1. Xếp 30 kỹ năng vừa khít trong một số, và nhiều câu hỏi chỉ còn là một phép tính.
+
+## Hình dung
+
+Bấm vào từng bit của `a` và `b` để đổi. Chọn phép toán và xem hàng kết quả. Số nhỏ bên dưới là thứ tự của bit, đếm từ **phải** sang, bắt đầu từ 0.
+
+<Viz name="bit-operations" />
+
+## Cơ chế
+
+**Nhị phân.** Bit thứ i có giá trị 2 mũ i. Số 12 là `1100`, vì 8 + 4 = 12.
+
+**Bốn phép trên từng bit:**
+
+- **AND** `a & b`: 1 khi cả hai là 1.
+- **OR** `a | b`: 1 khi có ít nhất một bên là 1.
+- **XOR** `a ^ b`: 1 khi hai bên **khác** nhau.
+- **NOT** `~a`: lật hết.
+
+**Dịch.** `1 << i` là số chỉ có bit i bật. Đây là viên gạch để làm mọi việc khác, gọi là **mask** (mặt nạ). Dịch trái một bậc là nhân 2, dịch phải một bậc là chia 2.
+
+**Ba điều về XOR.** `x ^ x` bằng 0. `x ^ 0` bằng x. Và thứ tự XOR không quan trọng, đổi chỗ thoải mái vẫn ra cùng kết quả.
+
+**Số âm: bù hai.** Trong `int`, bit cao nhất mang giá trị **âm**. Vì vậy số có 32 bit đều là 1 chính là -1. Hệ quả hay dùng: `-x` bằng `~x + 1`. Dòng "đọc theo kiểu có dấu" ở hình cho thấy điều này với 8 bit.
+
+**Xóa bit 1 thấp nhất.** Trừ 1 thì bit 1 thấp nhất thành 0, và mọi bit bên phải nó thành 1. Phần bên trái không đổi. Vậy `n & (n - 1)` giữ phần bên trái và xóa đúng một bit 1.
+
+## Code C#
+
+<div class="pair">
+
+**Đặt tên cho từng bit.** Dùng `enum` với `[Flags]` thì code đọc được, và in ra thấy `Jump, Fly` thay vì số 5.
+
+<Sample file="bit-operations" region="skill" />
+
+</div>
+
+**Bật, tắt, đảo và kiểm tra.** Mỗi việc là một phép tính với mask.
+
+<Viz name="bit-operations-mask" code />
+
+<div class="pair">
+
+**Kiểm tra lũy thừa của 2.** Lũy thừa của 2 có đúng một bit 1: `1`, `10`, `100`. Xóa bit đó đi thì còn lại 0. Số 0 không có bit 1 nào nên phải loại riêng.
+
+<Sample file="bit-operations" region="power-of-two" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Một phép trên bit, một phép dịch | O(1) | O(1) |
+| Kiểm tra lũy thừa của 2 | O(1): không cần vòng lặp | O(1) |
+| Đi qua từng bit của một `int` | O(1): luôn là 32 bước | O(1) |
+| Giữ 32 công tắc | | 4 byte, so với 32 byte của `bool[32]` |
+
+## Dấu hiệu nhận biết
+
+- Đề nói về nhị phân, số bit, hoặc cấm dùng `+` và `-`.
+- Đếm thứ gì đó theo chẵn lẻ.
+- Tập hợp nhỏ, dưới khoảng 30 phần tử, cần sao chép và so sánh nhanh.
+- Đề đòi O(1) bộ nhớ trong khi `HashSet` là cách tự nhiên.
+
+**Trông giống mà không dùng được:** tập hợp có hàng nghìn phần tử, hoặc khóa là chuỗi. Không đủ bit để chứa, hãy dùng `HashSet`.
+
+## Lỗi hay gặp
+
+### Quên ngoặc khi so sánh
+
+Trong C#, `==` được tính trước `&`. Viết `x & 1 == 0` thì máy hiểu là `x & (1 == 0)` và báo lỗi biên dịch, vì không AND được số với `bool`. Luôn viết `(x & 1) == 0`.
+
+### Dịch phải số âm
+
+`>>` giữ dấu: bên trái được lấp bằng bản sao của bit dấu. Vì vậy vòng lặp dịch phải một số âm cho tới khi bằng 0 sẽ chạy mãi, dừng lại ở -1. Dùng `>>>` (có từ C# 11) hoặc đổi sang `uint`.
+
+<div class="pair">
+  <Sample file="bit-operations" region="shift-wrong" label="Sai: muốn lấy bit cao nhất" />
+  <Sample file="bit-operations" region="shift-right" label="Sửa: dịch không giữ dấu" />
+</div>
+
+### Dịch quá số bit của kiểu
+
+Dịch `int` quá 31 bậc không báo lỗi. C# lấy phần dư khi chia cho 32, nên ra một số trông hợp lý mà sai.
+
+<div class="pair">
+  <Sample file="bit-operations" region="wide-wrong" label="Sai: ra 256" />
+  <Sample file="bit-operations" region="wide-right" label="Sửa: bắt đầu từ 1L" />
+</div>
+
+### Quên số 0 khi kiểm tra lũy thừa của 2
+
+<div class="pair">
+  <Sample file="bit-operations" region="zero-wrong" label="Sai: bảo 0 là lũy thừa của 2" />
+  <Sample file="bit-operations" region="zero-right" label="Sửa: kiểm tra dấu trước" />
+</div>
+
+## Trong Unity
+
+`LayerMask` chính là một `int` như trên. `1 << layer` tạo mask cho một layer, và dùng `|` để ghép nhiều layer lại. Lỗi hay gặp là truyền thẳng số layer vào `Physics.Raycast`: layer 8 phải là `1 << 8`, tức 256, chứ không phải 8.
+
+## Tự kiểm tra
+
+<Quiz
+  question="x là một số bất kỳ. x ^ 5 ^ x bằng bao nhiêu?"
+  options={['0', '5', 'Tùy vào x']}
+  answer={1}
+>
+  Đổi chỗ được nên đưa hai số x lại gần nhau: x ^ x bằng 0, rồi 0 ^ 5 bằng 5.
+</Quiz>
+
+<Quiz
+  question="Muốn tắt bit 3 mà không đụng tới bit khác. Chọn phép nào?"
+  options={['all & ~(1 << 3)', 'all ^ (1 << 3)', 'all & (1 << 3)']}
+  answer={0}
+>
+  XOR sẽ bật bit 3 lên nếu nó đang tắt. Còn AND với `1 << 3` thì xóa mọi bit khác, chỉ giữ bit 3.
+</Quiz>
+
+<Quiz
+  question="n = 40, viết nhị phân là 101000. n & (n - 1) bằng bao nhiêu?"
+  options={['32', '8', '39']}
+  answer={0}
+>
+  Bit 1 thấp nhất có giá trị 8. Xóa nó còn 100000, tức 32.
+</Quiz>

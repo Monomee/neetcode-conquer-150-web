@@ -28,7 +28,7 @@ export function arrayNodes(row: ArrayRow, cell: number): Block {
         kind: 'index',
         x: x(i) + cell / 2,
         y: LABEL + cell + INDEX / 2,
-        text: String(i),
+        text: row.indexes?.[i] ?? String(i),
       },
     ),
   );

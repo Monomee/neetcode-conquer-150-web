@@ -18,7 +18,7 @@ const PHONE = 296; // 360 px trừ lề trang và lề khung
 const framesOf = (viz: Viz): Frame[][] => {
   if (viz.kind === 'actions') return viz.presets.map(({ ops }) => viz.frames(ops));
   if (viz.kind === 'steps') return viz.presets.map(({ values }) => viz.frames(values));
-  return viz.presets.map(({ values }) => [viz.show(values)]);
+  return viz.presets.map(({ values }) => [viz.show({ ...viz.presets[0]!.values, ...values })]);
 };
 
 describe.each(Object.entries(modules))('%s', (_path, viz) => {

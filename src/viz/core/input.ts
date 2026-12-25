@@ -12,12 +12,12 @@ export class InputError extends Error {
 
 const LIMIT = 99;
 
-export function readInt(values: Values, field: string): number {
+export function readInt(values: Values, field: string, limit = LIMIT): number {
   const text = (values[field] ?? '').trim();
   if (!/^[+-]?\d+$/.test(text)) throw new InputError(field, `${field} phải là một số nguyên.`);
   const value = Number(text);
-  if (Math.abs(value) > LIMIT) {
-    throw new InputError(field, `Mỗi số nằm trong khoảng -${LIMIT} đến ${LIMIT} để hình đọc được.`);
+  if (Math.abs(value) > limit) {
+    throw new InputError(field, `Mỗi số nằm trong khoảng -${limit} đến ${limit} để hình đọc được.`);
   }
   return value;
 }

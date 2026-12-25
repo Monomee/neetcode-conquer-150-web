@@ -10,8 +10,9 @@ const make = (parent: Element, tag: string, className?: string) => {
   return parent.appendChild(element);
 };
 
-function create(svg: SVGSVGElement, { kind, w, row, d }: Node): SVGGElement {
+function create(svg: SVGSVGElement, { key, kind, w, row, d }: Node): SVGGElement {
   const g = make(svg, 'g', kind) as SVGGElement;
+  g.dataset.key = key;
   if (row) g.dataset.row = row;
   if (w !== undefined) make(g, 'rect');
   make(g, d === undefined ? 'text' : 'path');
