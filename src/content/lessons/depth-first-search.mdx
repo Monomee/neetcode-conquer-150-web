@@ -1,0 +1,130 @@
+---
+description: Đi hết một nhánh rồi mới sang nhánh khác. Chỗ đặt dòng xử lý quyết định thông tin chảy lên hay chảy xuống.
+---
+
+## Vấn đề
+
+Cây không có chỉ số để chạy vòng `for`. Đứng ở một nút, bạn thấy hai lối đi, mà chỉ đi được một. Đi lối này thì phải nhớ quay lại lối kia.
+
+**DFS** (depth-first search, duyệt theo chiều sâu) chọn cách đơn giản nhất: đi tới cùng một nhánh, hết đường thì lùi lại một bước rồi thử nhánh kia. Phần "nhớ để quay lại" đã có call stack lo.
+
+## Hình dung
+
+Đường đi quanh cây luôn giống nhau. Ba kiểu duyệt chỉ khác ở chỗ **lúc nào thì ghi**. Chạy cả ba trên cùng một cây rồi so hàng số bên dưới.
+
+<Viz name="depth-first-search" />
+
+## Cơ chế
+
+**Mỗi nút được ghé ba lần:** lúc mới tới, lúc xong bên trái, và lúc xong bên phải. Bạn chọn làm việc ở lần nào.
+
+<Sample file="depth-first-search" region="orders" />
+
+- **Duyệt trước** (preorder): cha trước, con sau. Hợp khi con cần thông tin từ cha.
+- **Duyệt giữa** (inorder): trái, cha, phải. Đặc biệt có ích với cây tìm kiếm, sẽ gặp ở bước sau.
+- **Duyệt sau** (postorder): con trước, cha sau. Hợp khi cha cần kết quả của con.
+
+**Thông tin chảy theo hai hướng:**
+
+- **Chảy xuống, qua tham số.** Cha biết điều gì đó và nói cho con: "từ gốc tới đây đã đi được bao nhiêu". Mỗi nhánh nhận bản riêng của mình, nên nhánh này không làm hỏng nhánh kia.
+- **Chảy lên, qua giá trị trả về.** Con tính xong rồi báo cho cha: "cây con của tôi có tổng là bao nhiêu".
+
+**Câu hỏi mẫu trước mỗi bài về cây.** Đứng ở một nút bất kỳ và trả lời:
+
+1. Tôi cần biết gì **từ cha**? Đó là tham số.
+2. Tôi cần biết gì **từ hai con**? Đó là giá trị trả về.
+3. Có hai thứ đó rồi, tôi tính phần của mình thế nào?
+
+**Khi đáp án khác với thứ trả về.** Có bài mà thứ cha cần từ con không phải là thứ đề hỏi. Đừng cố nhét cả hai vào một con số. Hãy để hàm trả về thứ cha cần, còn đáp án thì cập nhật vào một biến nằm ngoài hàm đệ quy.
+
+## Code C#
+
+**Có đường nào từ gốc tới lá với tổng bằng `target` không?** Phần còn thiếu chảy xuống qua tham số. Câu trả lời có hay không chảy lên qua giá trị trả về.
+
+<Viz name="depth-first-search-path" code />
+
+Toán tử `||` dừng ngay khi vế trái đúng. Nhờ vậy tìm được đường rồi thì nhánh phải không bị duyệt nữa.
+
+<div class="pair">
+
+**Tổng cả cây.** Bài này không cần gì từ cha, chỉ cần từ con. Vì vậy phần tính nằm **sau** hai lời gọi: đây là duyệt sau.
+
+<Sample file="depth-first-search" region="tree-sum" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Duyệt trước, giữa, sau | O(n): mỗi nút ghé đúng một lượt | O(h): call stack sâu bằng độ cao |
+| Tìm đường có tổng cho trước | O(n): xấu nhất đi hết cây | O(h) |
+
+h từ log n khi cây cân bằng tới n khi cây lệch hẳn. Nếu ở mỗi nút bạn lại gọi thêm một hàm duyệt cả cây con, thời gian có thể thành O(n²).
+
+## Dấu hiệu nhận biết
+
+- Câu hỏi nói về **đường đi** từ gốc xuống, hoặc về cả cây con.
+- Kết quả ở một nút phụ thuộc vào kết quả của hai con.
+- Phải ghé mọi nút, và thứ tự theo tầng không quan trọng.
+- Phải thử hết một nhánh mới biết nhánh đó được hay không.
+
+**Trông giống mà không hợp:** tìm lá **gần gốc nhất**. DFS có thể lao xuống một nhánh rất sâu trong khi lá cần tìm nằm ngay tầng hai. Duyệt theo tầng hợp hơn.
+
+## Lỗi hay gặp
+
+### Kết luận ở null thay vì ở lá
+
+Nút chỉ có một con thì phía bên kia là `null`, nhưng nút đó không phải lá. Kết luận ở `null` là chấp nhận một đường dừng giữa chừng. Với cây `[1, 2]` và `target` bằng 1, bản sai trả về `true`.
+
+<div class="pair">
+  <Sample file="depth-first-search" region="leaf-wrong" label="Sai: đường dừng giữa chừng" />
+  <Sample file="depth-first-search" region="leaf-right" label="Sửa: chỉ kết luận ở lá" />
+</div>
+
+### Để biến kết quả sống qua nhiều lần gọi
+
+Trang chấm bài gọi hàm của bạn nhiều lần. Biến `static` giữ luôn kết quả của lần trước. Hãy tạo biến trong hàm chính và viết phần đệ quy thành hàm bên trong nó.
+
+<div class="pair">
+  <Sample file="depth-first-search" region="shared-wrong" label="Sai: lần gọi thứ hai ra gấp đôi" />
+  <Sample file="depth-first-search" region="shared-right" label="Sửa: biến của riêng mỗi lần gọi" />
+</div>
+
+### Trộn hai hướng thông tin
+
+Vừa truyền xuống vừa trả lên cùng một thứ thì rất dễ đếm hai lần. Trước khi viết, ghi ra giấy một câu: "Hàm này trả về ... của cây con có gốc là node". Câu đó không viết được thì chưa nên code.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Muốn xóa mọi nút của cây, xóa con trước rồi mới xóa cha. Dùng kiểu duyệt nào?"
+  options={['Duyệt trước', 'Duyệt giữa', 'Duyệt sau']}
+  answer={2}
+>
+  Duyệt sau xử lý cả hai con rồi mới tới cha. Xóa cha trước thì mất đường tới các con.
+</Quiz>
+
+<Quiz
+  question="Cần in mỗi nút kèm độ sâu của nó. Độ sâu nên đi theo hướng nào?"
+  options={[
+    'Chảy xuống qua tham số, vì cha biết độ sâu của mình',
+    'Chảy lên qua giá trị trả về, vì con biết trước',
+    'Dùng một biến static tăng dần',
+  ]}
+  answer={0}
+>
+  Độ sâu tính từ gốc nên cha biết trước con: con sâu hơn cha 1. Vậy truyền `depth + 1` xuống.
+</Quiz>
+
+<Quiz
+  question="Duyệt trước một cây ra 5, 3, 8. Cây đó chắc chắn có dạng nào?"
+  options={[
+    '5 là gốc, 3 bên trái, 8 bên phải',
+    'Chưa chắc: chỉ biết 5 là gốc',
+    '5 là lá trái nhất',
+  ]}
+  answer={1}
+>
+  Gốc luôn đứng đầu khi duyệt trước. Nhưng 8 có thể là con phải của 5, cũng có thể là con của 3. Một thứ tự duyệt thôi chưa đủ để dựng lại cây.
+</Quiz>
