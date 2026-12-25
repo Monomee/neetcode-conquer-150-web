@@ -1,0 +1,127 @@
+---
+description: Vẽ hết một hình bằng một nét, không nhấc bút, không tô lại. Cứ đi tới khi kẹt, rồi ghi kết quả từ cuối về đầu.
+---
+
+## Vấn đề
+
+Trò chơi hồi nhỏ: vẽ phong bì mở nắp mà không nhấc bút và không tô lại cạnh nào. Có người vẽ được ngay, có người thử mãi vẫn kẹt.
+
+Hai câu hỏi: nhìn vào hình, làm sao biết có vẽ được không? Và nếu được, làm sao vẽ mà không phải thử đi thử lại?
+
+## Hình dung
+
+Tự vẽ thử. Bấm một đỉnh để đặt bút, rồi bấm các đỉnh kế tiếp. Thử bắt đầu từ đỉnh 0, sau đó bắt đầu từ đỉnh 4, xem khác nhau thế nào.
+
+<Viz name="hierholzer" />
+
+## Cơ chế
+
+**Đường đi Euler** qua mỗi **cạnh** đúng một lần. Đỉnh thì đi qua mấy lần cũng được. Nếu về lại chỗ xuất phát thì gọi là **chu trình Euler**.
+
+**Khi nào vẽ được?** Nhìn vào **bậc** (degree) của mỗi đỉnh, tức là số cạnh chạm vào nó. Mỗi lần đi ngang qua một đỉnh thì dùng hết hai cạnh: một để vào, một để ra. Vậy đỉnh nằm giữa đường phải có bậc **chẵn**. Chỉ điểm đầu và điểm cuối được phép lẻ.
+
+| Số đỉnh bậc lẻ | Kết luận |
+|---|---|
+| 0 | Vẽ được, bắt đầu ở đâu cũng được, và về lại chỗ cũ |
+| 2 | Vẽ được, phải bắt đầu ở một đỉnh lẻ, kết thúc ở đỉnh lẻ kia |
+| Nhiều hơn | Không vẽ được |
+
+Ngoài ra, hình phải liền một mảnh. Số đỉnh lẻ không bao giờ là 1, vì tổng các bậc luôn chẵn.
+
+**Biết là vẽ được, nhưng đi bừa vẫn kẹt.** Trên phong bì, đi 0, 1, 2, 0, 3, 1 là kẹt ở đỉnh 1, còn ba cạnh chưa vẽ.
+
+**Ý hay của Hierholzer: kẹt không phải là thất bại.**
+
+1. Cứ đi, vẽ tới đâu xóa cạnh tới đó, cho đến khi kẹt.
+2. Đỉnh bị kẹt đầu tiên chắc chắn là **điểm cuối** của cả đường. Ghi nó vào **cuối** kết quả.
+3. Lùi lại một đỉnh. Còn cạnh thì đi tiếp nhánh đó tới khi kẹt. Hết cạnh thì ghi đỉnh này vào trước đỉnh vừa ghi.
+4. Lùi về tới điểm đầu là xong.
+
+**Vì sao đúng?** Các cạnh còn sót luôn tạo thành những **vòng** gắn vào đường đã đi. Trên đường lùi, gặp đỉnh còn cạnh thì đi hết vòng đó rồi quay về đúng đỉnh ấy. Vì ta ghi **lúc lùi ra**, vòng mới tự chen vào đúng chỗ, không phải cắt ghép gì.
+
+Ghi lúc quay ra chính là **postorder** trong bài duyệt cây.
+
+## Code C#
+
+**Vẽ phong bì.** Xem hàng dưới cùng: kết quả đầy lên từ phải sang trái.
+
+<Viz name="hierholzer-run" code />
+
+Mỗi cạnh nằm trong hàng đợi của **cả hai** đầu, nên phải có `used` để không vẽ lại từ phía bên kia. Lấy cạnh ra khỏi hàng đợi thì lần sau quay lại đỉnh này khỏi xét lại từ đầu.
+
+<div class="pair">
+
+**Chọn chỗ đặt bút.** Đếm bậc trước khi vẽ. Có hai đỉnh lẻ mà bắt đầu ở đỉnh chẵn thì chắc chắn hỏng.
+
+<Sample file="hierholzer" region="start" />
+
+</div>
+
+**Đồ thị có hướng** cũng cùng một ý. Mỗi cạnh chỉ thuộc về đỉnh xuất phát. Thay vì chẵn lẻ, so **số cạnh ra** với **số cạnh vào**: bằng nhau ở mọi đỉnh, trừ điểm đầu dư một cạnh ra và điểm cuối dư một cạnh vào.
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Đếm bậc | O(V + E) | O(V) |
+| Vẽ | O(V + E) | O(V + E) |
+| Thử mọi đường, quay lui | Có thể tới cấp số mũ | O(E) |
+
+Mỗi cạnh được vẽ một lần và ghi một lần. Độ sâu đệ quy có thể bằng số cạnh, nên đồ thị vài chục nghìn cạnh thì phải đổi sang dùng stack của mình.
+
+## Dấu hiệu nhận biết
+
+- "Dùng **hết** mỗi cạnh, mỗi vé, mỗi con đường, đúng **một lần**."
+- Ghép các mảnh có đầu đuôi nối nhau thành một dãy dài.
+- Đề bảo đảm luôn có đáp án.
+
+**Trông giống mà khó hơn hẳn:** qua mỗi **đỉnh** đúng một lần. Đó là đường đi Hamilton, chưa ai biết cách giải nhanh cho mọi trường hợp. Đọc kỹ đề hỏi cạnh hay đỉnh.
+
+## Lỗi hay gặp
+
+### Ghi lúc đi vào
+
+Ghi ngay khi tới đỉnh thì những vòng đi sau bị nối vào đuôi, trong khi chúng phải nằm ở giữa.
+
+<div class="pair">
+  <Sample file="hierholzer" region="early-wrong" label="Sai: 3 1 4, mà 1-4 không có cạnh" />
+  <Sample file="hierholzer" region="early-right" label="Sửa: ghi lúc quay ra" />
+</div>
+
+### Quên lật ngược kết quả
+
+Các đỉnh được ghi từ cuối về đầu. Với hình vẽ hai chiều thì đọc ngược vẫn là một nét hợp lệ, nên không ai phát hiện. Với đồ thị có hướng thì mọi mũi tên đều ngược.
+
+### Đánh dấu đỉnh thay vì đánh dấu cạnh
+
+Thói quen từ DFS. Ở đây một đỉnh phải được đi qua nhiều lần, chỉ có cạnh là dùng một lần.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Hình có bậc các đỉnh là 2, 4, 3, 3, 2. Vẽ một nét được không?"
+  options={['Được, bắt đầu ở đâu cũng được', 'Được, phải bắt đầu ở một đỉnh bậc 3', 'Không']}
+  answer={1}
+>
+  Có đúng hai đỉnh lẻ. Một là điểm đầu, một là điểm cuối, với điều kiện hình liền một mảnh.
+</Quiz>
+
+<Quiz
+  question="Đi từ điểm đầu hợp lệ rồi kẹt sớm, còn nhiều cạnh chưa vẽ. Nghĩa là gì?"
+  options={[
+    'Đã chọn sai đường, phải làm lại từ đầu',
+    'Đỉnh bị kẹt là điểm cuối, các cạnh còn lại sẽ chen vào khi lùi',
+    'Hình này không vẽ được',
+  ]}
+  answer={1}
+>
+  Đó là lý do thuật toán không cần thử lại. Kẹt ở đâu thì ghi ở đó, rồi lùi.
+</Quiz>
+
+<Quiz
+  question="Hình vuông có hai đường chéo, không có mái. Vì sao không vẽ được một nét?"
+  options={['Vì hai đường chéo cắt nhau', 'Vì cả bốn đỉnh đều có bậc 3', 'Vì có số cạnh chẵn']}
+  answer={1}
+>
+  Bốn đỉnh lẻ, mà một nét chỉ có hai đầu. Thêm cái mái thì hai đỉnh trên thành bậc 4, và vẽ được.
+</Quiz>
