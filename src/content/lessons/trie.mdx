@@ -1,0 +1,135 @@
+---
+description: Cây mà mỗi cạnh là một ký tự. Các từ có chung phần đầu thì đi chung đường, nên hỏi theo tiền tố rất nhanh.
+---
+
+## Vấn đề
+
+Gõ "ba" vào ô tìm kiếm, và danh sách gợi ý hiện ra ngay. Từ điển có 100.000 từ. `HashSet` trả lời rất nhanh câu "có từ này không?", nhưng với câu "có từ nào **bắt đầu bằng** ba?" thì nó bó tay, phải dò hết 100.000 từ sau mỗi lần gõ.
+
+## Hình dung
+
+Thêm từng từ và xem chúng đi chung với nhau tới đâu. Sau đó gõ một tiền tố.
+
+<Viz name="trie" />
+
+## Cơ chế
+
+**Trie** (đọc là "trai"), còn gọi là **cây tiền tố**, cất các từ theo từng ký tự. **Tiền tố** là phần đầu của một từ: "b", "ba", "ban" đều là tiền tố của "ban".
+
+**Mỗi nút là một tiền tố.** Bản thân nút không cần lưu chữ. Đường đi từ gốc tới nó **chính là** chữ. Gốc ứng với chuỗi rỗng.
+
+**Một nút có hai thứ:**
+
+- Các con: mỗi ký tự dẫn tới một nút khác.
+- Một cờ: có từ nào **kết thúc đúng ở đây** không.
+
+**Vì sao cần cờ?** Từ điển có "bao" và "ba". Đường của "ba" nằm gọn trong đường của "bao". Không có cờ thì không phân biệt được "ba" là một từ, hay chỉ là một đoạn trên đường tới "bao".
+
+**Mọi thao tác đều là đi bộ trên cây.** Đứng ở gốc, đọc từng ký tự và bước sang con tương ứng. Các thao tác chỉ khác nhau ở hai chỗ:
+
+- Khi **không có** con đó thì làm gì: tạo mới, hay kết luận là không có?
+- Khi **đọc hết** ký tự thì làm gì: bật cờ, xem cờ, hay chỉ cần biết là đã tới được đây?
+
+Tự trả lời hai câu này cho từng thao tác là bạn viết được cả lớp.
+
+**Tốc độ.** Số bước đi bằng số ký tự của từ, **không** phụ thuộc vào số từ trong cây. Mười từ hay mười triệu từ cũng vậy.
+
+## Code C#
+
+**Gom gợi ý.** Đã đứng ở nút của tiền tố rồi, việc còn lại là DFS trên phần cây bên dưới. Gặp cờ thì ghi lại.
+
+<Viz name="trie-suggest" code />
+
+<div class="pair">
+
+**Cấu trúc nút.** Có hai cách giữ các con:
+
+- `Dictionary<char, TrieNode>`: chỉ tốn chỗ cho con có thật, dùng được với mọi ký tự.
+- `TrieNode[26]`: nhanh hơn, con của chữ c ở ô `c - 'a'`. Chỉ hợp khi đề hứa toàn chữ thường a tới z.
+
+<Sample file="trie" region="node" />
+
+</div>
+
+<div class="pair">
+
+**Đếm số từ có chung một tiền tố.** Giống đếm nút trên cây nhị phân, chỉ khác là mỗi nút có nhiều con.
+
+Nếu phải hỏi rất nhiều lần thì cất sẵn số đếm trong mỗi nút, tăng lên khi thêm từ. Lúc đó mỗi câu hỏi chỉ còn là đi bộ tới nút.
+
+<Sample file="trie" region="count" />
+
+</div>
+
+## Độ phức tạp
+
+L là độ dài của từ, n là số từ.
+
+| Việc | Trie | `HashSet<string>` |
+|---|---|---|
+| Thêm, tìm cả từ | O(L) | O(L), phải băm cả chuỗi |
+| Có từ nào bắt đầu bằng tiền tố này? | O(L) | O(n × L) |
+| Liệt kê các từ dưới một nút | O(số nút bên dưới) | O(n × L) |
+
+Bộ nhớ xấu nhất là O(tổng số ký tự), khi không từ nào chung đầu. Mỗi nút khá nặng, nên trie thường tốn bộ nhớ hơn `HashSet`.
+
+## Dấu hiệu nhận biết
+
+- Đề có chữ "prefix", "bắt đầu bằng", "tự động hoàn thành".
+- Có rất nhiều từ cần tìm cùng lúc, và nhiều từ chung phần đầu.
+- Tìm từng ký tự một, và muốn dừng ngay khi không còn từ nào khớp.
+
+**Trông giống mà không cần:** chỉ hỏi cả từ có trong từ điển hay không. `HashSet` gọn hơn và nhanh hơn trong thực tế.
+
+## Lỗi hay gặp
+
+### Đoán cuối từ bằng việc không có con
+
+Nút cuối của một từ vẫn có thể có con, khi có từ khác dài hơn đi qua nó.
+
+<div class="pair">
+  <Sample file="trie" region="end-wrong" label="Sai: có “anh” thì mất “an”" />
+  <Sample file="trie" region="end-right" label="Sửa: xem cờ" />
+</div>
+
+### Lẫn "tìm từ" với "có tiền tố"
+
+Hai việc đi y như nhau, chỉ khác câu hỏi ở bước cuối. Tìm từ thì phải xem cờ. Hỏi tiền tố thì chỉ cần tới được nút là đủ.
+
+### Bước vào con không có
+
+`node.Children[c]` ném `KeyNotFoundException` khi không có khóa `c`. Dùng `TryGetValue`, nó vừa hỏi vừa lấy trong một lần tra.
+
+## Trong Unity
+
+Console trong game có vài trăm lệnh, người chơi gõ "sp" thì hiện "spawn", "speed", "spectate". Trie làm được, và mỗi phím gõ chỉ cần bước thêm **một** nút từ chỗ đang đứng. Nhưng với vài trăm lệnh, duyệt cả danh sách bằng `StartsWith` cũng chưa tới một phần nghìn giây. Trie đáng dùng khi từ điển có hàng chục nghìn mục.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Thêm “cam” vào trie đang có “cat” và “cá”. Phải tạo thêm mấy nút?"
+  options={['1', '2', '3']}
+  answer={0}
+>
+  Đi chung "c" và "a" với "cat", chỉ thiếu nút "m". Chữ "á" là ký tự khác với "a" nên nằm ở nhánh khác.
+</Quiz>
+
+<Quiz
+  question="Trie có 1 triệu từ. Kiểm tra từ 6 chữ cần khoảng mấy bước?"
+  options={['Khoảng 20, như tìm nhị phân', '6', '1 triệu']}
+  answer={1}
+>
+  Mỗi ký tự một bước, không cần biết có bao nhiêu từ khác trong cây.
+</Quiz>
+
+<Quiz
+  question="Từ điển chỉ có “banana”. Hỏi “ban” có phải một từ không, trie trả lời thế nào?"
+  options={[
+    'Đi tới được nút, nên trả lời có',
+    'Đi tới được nút, nhưng cờ tắt nên trả lời không',
+    'Không đi tới được nút',
+  ]}
+  answer={1}
+>
+  "ban" là tiền tố của "banana" nên có đường đi. Nhưng chưa ai thêm từ "ban", nên cờ ở đó chưa bật.
+</Quiz>
