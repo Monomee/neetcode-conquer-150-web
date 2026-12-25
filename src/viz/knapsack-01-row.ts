@@ -33,7 +33,7 @@ function frames(values: Values): Frame[] {
       const before = dp[c]!;
       const take = dp[c - w]! + v;
       dp[c] = Math.max(before, take);
-      push(`Sức chứa ${c}: không lấy được ${before}, lấy được ${dp[c - w]} + ${v} = ${take}. Giữ ${dp[c]}.`, 'try', c, c - w, { w, v });
+      push(`Sức chứa ${c}: không lấy thì được ${before}, lấy thì được ${dp[c - w]} + ${v} = ${take}. Giữ ${dp[c]}.`, 'try', c, c - w, { w, v });
     }
   }
   at = items.length;
