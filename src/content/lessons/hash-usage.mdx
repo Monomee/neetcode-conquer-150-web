@@ -1,0 +1,128 @@
+---
+description: Dùng HashSet và Dictionary để nhớ những gì đã đi qua, thay vì quét lại từ đầu.
+---
+
+## Vấn đề
+
+Cho một chuỗi dài 100.000 ký tự. Tìm ký tự đầu tiên chỉ xuất hiện đúng một lần.
+
+Cách ngây thơ: cầm từng ký tự lên rồi quét lại cả chuỗi để đếm. Trường hợp xấu là 100.000 × 100.000, tức 10 tỷ phép so sánh. Phần lớn thời gian mất vào việc nhìn lại những thứ đã nhìn rồi. Vậy sao không ghi chúng lại ngay từ lần đầu?
+
+## Hình dung
+
+Mỗi ký tự đi qua đều được ghi vào một bảng tra. Để ý lúc gặp lại ký tự cũ: ô của nó nhấp nháy và tăng số, không ai phải nhìn lại phía sau.
+
+<Viz name="hash-usage" />
+
+## Cơ chế
+
+`Dictionary` giống một tủ có rất nhiều ngăn dán nhãn. Bạn đưa nhãn, gọi là **khóa** (key), nó tính ra ngay phải mở ngăn nào, không dò từng ngăn. Thứ nằm trong ngăn là **giá trị** (value). `HashSet` cũng là chiếc tủ đó nhưng chỉ có nhãn, dùng khi bạn chỉ cần biết có hay không.
+
+Vì vậy thêm hay tra một khóa trung bình chỉ tốn O(1), dù bảng có mười hay một triệu mục. Đổi lại, bạn tốn thêm bộ nhớ để giữ bảng. Bên trong nó tính ra ngăn bằng cách nào là chuyện của bài sau.
+
+Khi thấy mình sắp viết vòng lặp thứ hai chỉ để tìm, hãy tự hỏi: **mình đang tìm lại thứ gì đã đi qua?** Thứ đem đi tìm là khóa, thứ muốn nhận về là giá trị. Hầu hết đều rơi vào bốn kiểu:
+
+| Câu hỏi | Khóa | Giá trị | Ví dụ |
+|---|---|---|---|
+| Đã gặp chưa? | Thứ cần nhớ | Không cần, dùng `HashSet` | Người chơi đã mở rương này chưa |
+| Gặp mấy lần? | Thứ cần đếm | Số lần | Trong túi có mấy bình máu |
+| Nằm ở đâu? | Giá trị cần tìm | Vị trí | Từ tên người chơi ra số ghế |
+| Ai cùng nhóm? | Đặc điểm chung | Danh sách | Gom enemy theo khu vực |
+
+Ví dụ ở trên là kiểu thứ hai. Nó đi hai lượt vì ở lượt đầu, lúc vừa gặp một ký tự, ta chưa biết phía sau có gặp lại nó không. Phải đếm xong hết mới kết luận được.
+
+## Code C#
+
+<Viz name="hash-usage" code />
+
+`GetValueOrDefault(c)` trả về 0 khi khóa chưa có, nên lần đầu và những lần sau dùng chung một dòng.
+
+Ví dụ thứ hai dùng `HashSet`: tìm các số có mặt ở cả hai mảng, mỗi số chỉ lấy một lần.
+
+<Sample file="hash-usage" region="intersection" />
+
+## Độ phức tạp
+
+| Ví dụ | Thời gian | Bộ nhớ |
+|---|---|---|
+| Ký tự đầu tiên không lặp | O(n): hai lượt, mỗi bước tra O(1) | O(k), k là số ký tự khác nhau |
+| Giao của hai mảng | O(a + b): mỗi phần tử đụng tới một lần | O(a): giữ mảng đầu trong `HashSet` |
+
+Các con số này tính theo trung bình. Trường hợp xấu nhất, một lần tra có thể tốn O(n) khi quá nhiều khóa rơi vào cùng một ngăn. Bài sau sẽ cho thấy vì sao chuyện đó hiếm.
+
+## Dấu hiệu nhận biết
+
+- Đề có chữ "trùng", "lặp lại", "khác nhau", "xuất hiện bao nhiêu lần".
+- Bạn đang viết vòng lặp trong vòng lặp, và vòng trong chỉ để tìm một thứ.
+- Cần tra nhiều lần theo tên, id hoặc giá trị.
+- Cần gom những thứ có chung một đặc điểm.
+- Đề cho phép dùng thêm bộ nhớ O(n).
+
+**Trông giống mà không dùng được:** tìm số *gần* x nhất, hay số nhỏ nhất lớn hơn x. Hash chỉ trả lời được "có đúng khóa này không". Nó không biết khóa nào đứng cạnh khóa nào, nên câu hỏi về thứ tự cần dữ liệu đã sắp xếp.
+
+## Lỗi hay gặp
+
+### Dùng mảng làm khóa
+
+C# so hai mảng theo tham chiếu: có phải cùng một object không, chứ không nhìn vào nội dung. Bạn cất `[2, 3]` rồi tìm bằng một mảng `[2, 3]` khác thì sẽ không thấy.
+
+<div class="pair">
+  <Sample file="hash-usage" region="array-key-wrong" label="Sai: không bao giờ tìm lại được" />
+  <Sample file="hash-usage" region="array-key-right" label="Sửa: dùng tuple" />
+</div>
+
+Khi số phần tử của khóa thay đổi, tuple không hợp thì ghép thành chuỗi, ví dụ `string.Join(",", parts)`.
+
+### Đọc khóa chưa có
+
+`count[item]++` phải đọc giá trị cũ trước khi cộng. Lần đầu gặp thì chưa có gì để đọc.
+
+<div class="pair">
+  <Sample file="hash-usage" region="missing-key-wrong" label="Sai: KeyNotFoundException" />
+  <Sample file="hash-usage" region="missing-key-right" label="Sửa: mặc định là 0" />
+</div>
+
+Nếu cần phân biệt "chưa có" với "có, và bằng 0" thì dùng `TryGetValue`.
+
+### Dùng Contains của mảng hay List trong vòng lặp
+
+Dòng code trông y hệt, nhưng `Contains` của mảng và `List` phải dò từng phần tử. Đặt nó trong vòng lặp là thành O(n²).
+
+<div class="pair">
+  <Sample file="hash-usage" region="list-contains-wrong" label="Chậm: mỗi lần Contains là một lượt dò" />
+  <Sample file="hash-usage" region="intersection" label="Sửa: đưa vào HashSet trước" />
+</div>
+
+## Trong Unity
+
+Khi spawn liên tục, tra prefab bằng `Dictionary<string, GameObject>` theo id thay vì duyệt cả `List` mỗi lần. Dựng bảng một lần trong `Awake()` rồi dùng suốt màn chơi.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Bạn có danh sách quái gồm tên và lượng máu. Game liên tục hỏi: quái tên X còn bao nhiêu máu? Nên chọn khóa và giá trị thế nào?"
+  options={['Khóa là lượng máu, giá trị là tên', 'Khóa là tên, giá trị là lượng máu', 'Dùng `HashSet` chứa tên']}
+  answer={1}
+>
+  Khóa là thứ bạn cầm trong tay lúc hỏi, giá trị là thứ bạn muốn nhận về. `HashSet` chỉ trả lời được có quái tên X hay không.
+</Quiz>
+
+<Quiz
+  question="Trong ví dụ ký tự không lặp, vì sao lượt thứ hai đi theo chuỗi `s` mà không duyệt thẳng bảng `count`?"
+  options={[
+    'Vì `Dictionary` không cho duyệt',
+    'Vì duyệt `Dictionary` là O(n²)',
+    'Vì `Dictionary` không cam kết giữ thứ tự, mà đề hỏi ký tự đầu tiên',
+  ]}
+  answer={2}
+>
+  `Dictionary` duyệt được, nhưng C# không hứa trả các khóa theo thứ tự bạn đã thêm. Thứ tự đúng chỉ có ở chính chuỗi `s`.
+</Quiz>
+
+<Quiz
+  question="Cần nhớ những ô (hàng, cột) đã đi qua trên bản đồ. Kiểu khóa nào sẽ hỏng?"
+  options={['`(int, int)`', '`int[]`', '`string` dạng `"2,3"`']}
+  answer={1}
+>
+  Hai mảng khác nhau luôn được coi là hai khóa khác nhau, kể cả khi nội dung giống hệt. Tuple và string thì so theo giá trị.
+</Quiz>
