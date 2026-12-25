@@ -25,7 +25,15 @@ export type ChartRow = {
   yMax: number;
   curves: { key: string; label: string; points: [number, number][]; mark?: Mark }[];
 };
-export type ViewState = { rows: (ArrayRow | HashRow | ChartRow)[] };
+/** Bên trong bảng băm. `incoming` là khóa đang xét, chưa nằm trong ngăn nào. */
+export type BucketsRow = {
+  kind: 'buckets';
+  id: string;
+  label: string;
+  incoming?: Cell;
+  buckets: { name: string; mark?: Mark; chain: Cell[] }[];
+};
+export type ViewState = { rows: (ArrayRow | HashRow | ChartRow | BucketsRow)[] };
 
 export type Frame = {
   view: ViewState;

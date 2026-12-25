@@ -1,0 +1,124 @@
+---
+description: Dictionary tìm ra đúng ngăn bằng cách nào, chuyện gì xảy ra khi hai khóa trùng ngăn, và vì sao nó phải giãn ra.
+---
+
+## Vấn đề
+
+Mảng đọc phần tử thứ i chỉ trong một bước, vì i cho biết ngay phải nhìn vào đâu. Nhưng khóa của bạn là `"cat"`, không phải một con số. Dò từng khóa thì quay về O(n).
+
+Nếu có cách biến `"cat"` thành một con số, luôn ra cùng một kết quả, thì ta lại nhảy thẳng tới chỗ được. Đó là tất cả ý tưởng của `Dictionary`.
+
+## Hình dung
+
+Mỗi khóa đi qua một phép tính rồi rơi vào một ngăn. Để ý lúc `bee` rơi trúng ngăn của `cat`, và lúc bảng giãn từ 4 lên 8 ngăn. Bạn cũng có thể gõ khóa của mình.
+
+<Viz name="hash-implementation" />
+
+## Cơ chế
+
+**Từ khóa ra ngăn, hai bước.** Bước một, **hàm băm** (hash function) trộn các ký tự thành một số nguyên. Khóa giống nhau luôn ra số giống nhau. Bước hai, lấy số đó chia cho số ngăn, phần dư là vị trí ngăn. Ngăn còn gọi là **bucket**.
+
+**Va chạm** (collision) là khi hai khóa khác nhau rơi vào cùng một ngăn. Không tránh được, vì số khóa có thể có thì vô hạn mà số ngăn thì hữu hạn. Cách xử lý ở đây là **nối chuỗi** (chaining): mỗi ngăn giữ một danh sách, khóa tới sau nối vào cuối. Vì thế phải cất cả khóa chứ không chỉ giá trị, để lúc tra còn so xem đúng khóa mình cần không.
+
+**Giãn bảng.** Lấy số khóa chia cho số ngăn được **hệ số tải** (load factor), cũng là độ dài trung bình của một chuỗi. Khi nó vượt 1, ta cấp gấp đôi số ngăn. Số ngăn đổi thì phần dư cũng đổi, nên không thể bê nguyên từng ngăn sang. Phải xếp lại từng khóa, gọi là **băm lại** (rehash). Lần đó tốn O(n), nhưng hiếm, giống lúc `List<T>` hết chỗ.
+
+**Vì sao trung bình là O(1).** Hàm băm tốt rải khóa đều ra các ngăn. Hệ số tải lại không bao giờ quá 1. Vậy mỗi lần tra chỉ phải so với một, hai khóa, dù bảng có một nghìn hay một triệu mục.
+
+**Vì sao xấu nhất là O(n).** Nếu mọi khóa cùng ra một số, chúng nằm hết trong một chuỗi, và tra cứu thành dò danh sách. Chạy ca "bốn khóa cùng hash" để thấy: giãn bảng cũng không tách chúng ra được.
+
+## Code C#
+
+<Viz name="hash-implementation" code />
+
+<div class="pair">
+
+Nhân với 31 trước khi cộng giúp mỗi vị trí trong chuỗi có sức nặng riêng, nên các khóa na ná nhau vẫn ra những số khác hẳn. Hàm băm kém thì khóa dồn cục, bảng có giãn cũng vẫn chậm.
+
+`Dictionary` thật cũng dùng nối chuỗi, nhưng gói mọi mục vào chung một mảng cho nhanh. Số ngăn của nó là số nguyên tố: 3, 7, 17, 37... Trong .NET mới, hash của `string` còn đổi theo mỗi lần chạy chương trình, nên đừng lưu nó ra file.
+
+</div>
+
+## Độ phức tạp
+
+| Thao tác | Trung bình | Xấu nhất |
+|---|---|---|
+| `Put`, `TryGetValue`, `Remove` | O(1): chuỗi dài khoảng một khóa | O(n): mọi khóa chung một ngăn |
+| `Grow` | O(n): xếp lại từng khóa | O(n) |
+
+`Put` thỉnh thoảng phải gọi `Grow`, nhưng chia đều ra thì vẫn là O(1), như `Add` của `List<T>`.
+
+**Bộ nhớ:** O(n) cho các mục, cộng thêm mảng ngăn. Tính hash cho chuỗi dài m ký tự tốn O(m), nên khóa rất dài thì tra không còn rẻ.
+
+## Dấu hiệu nhận biết
+
+Lúc nào cần nghĩ tới phần bên trong này, thay vì chỉ dùng `Dictionary` cho xong:
+
+- Bạn dùng class hoặc struct tự viết làm khóa.
+- Đề yêu cầu tự cài một bảng tra, không dùng thư viện.
+- Tra cứu bỗng chậm bất thường: có thể hàm băm đang dồn khóa vào một chỗ.
+- Biết trước số lượng khóa: đặt sẵn sức chứa, `new Dictionary<int, int>(n)`, để khỏi giãn nhiều lần.
+
+**Trông giống mà không cần:** khóa là số nguyên nhỏ và nằm sát nhau, như 0 đến 25. Khi đó dùng thẳng mảng, khóa chính là chỉ số, không cần băm và không bao giờ va chạm.
+
+## Lỗi hay gặp
+
+### Ghi đè Equals mà quên GetHashCode
+
+`Dictionary` gọi `GetHashCode` để chọn ngăn trước, rồi mới gọi `Equals` để so. Thiếu `GetHashCode`, hai object có nội dung giống nhau vẫn ra hai số khác nhau. Nó nhìn sai chỗ và báo không có.
+
+<div class="pair">
+  <Sample file="hash-implementation" region="equals-wrong" label="Sai: tạo khóa giống hệt cũng không tìm ra" />
+  <Sample file="hash-implementation" region="equals-right" label="Sửa: bằng nhau thì phải cùng hash" />
+</div>
+
+### Dùng struct trơn làm khóa
+
+Code vẫn chạy đúng, nhưng mỗi lần so khóa, C# phải gói struct thành object. Việc đó gọi là **boxing**: chậm, và sinh rác cho GC. Cài `IEquatable<T>` thì so thẳng, không phải gói.
+
+<div class="pair">
+  <Sample file="hash-implementation" region="struct-wrong" label="Chậm: mỗi lần tra đều cấp phát" />
+  <Sample file="hash-implementation" region="struct-right" label="Sửa: không cấp phát gì" />
+</div>
+
+Không muốn viết dài thì dùng tuple `(int X, int Y)`, nó đã có sẵn những thứ này.
+
+### Sửa khóa khi nó đang nằm trong bảng
+
+Hash được tính lúc cất vào. Sửa khóa xong thì hash mới chỉ sang chỗ khác, còn mục cũ kẹt lại ở ngăn cũ.
+
+<div class="pair">
+  <Sample file="hash-implementation" region="change-key-wrong" label="Sai: khóa thành thất lạc" />
+  <Sample file="hash-implementation" region="change-key-right" label="Sửa: lấy ra trước khi sửa" />
+</div>
+
+Tốt nhất là dùng khóa không sửa được, như `string`, số hoặc tuple.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Bảng có 8 ngăn. Khóa băm ra số 35 thì vào ngăn nào?"
+  options={['Ngăn 3', 'Ngăn 4', 'Ngăn 8']}
+  answer={0}
+>
+  35 chia 8 được 4, dư 3. Phần dư luôn từ 0 đến 7, nên lúc nào cũng trúng một ngăn có thật. Ngăn 8 không tồn tại.
+</Quiz>
+
+<Quiz
+  question="Ai đó viết `GetHashCode` luôn trả về 1 cho mọi khóa, còn `Equals` thì đúng. Chuyện gì xảy ra?"
+  options={['Tra ra kết quả sai', 'Kết quả vẫn đúng, nhưng tra là O(n)', 'Ném lỗi khi thêm khóa thứ hai']}
+  answer={1}
+>
+  Mọi khóa vào chung một ngăn. `Equals` vẫn phân biệt được chúng nên kết quả đúng, nhưng phải dò cả chuỗi. Hash quyết định nhanh hay chậm, `Equals` quyết định đúng hay sai.
+</Quiz>
+
+<Quiz
+  question="Vì sao khi giãn từ 4 lên 8 ngăn không chép nguyên từng ngăn sang?"
+  options={[
+    'Vì các chuỗi đã quá dài',
+    'Vì chia cho 8 có thể ra số dư khác, tra sẽ nhìn nhầm ngăn',
+    'Vì hàm băm cho ra số khác sau khi giãn',
+  ]}
+  answer={1}
+>
+  Hash của khóa không đổi, chỉ có phép chia lấy dư là đổi. Ví dụ hash 6 nằm ở ngăn 2 khi có 4 ngăn, nhưng phải ở ngăn 6 khi có 8 ngăn.
+</Quiz>

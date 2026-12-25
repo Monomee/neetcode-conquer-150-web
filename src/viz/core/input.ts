@@ -34,6 +34,15 @@ export function readInts(values: Values, field: string, max: number): number[] {
   });
 }
 
+/** Các từ cách nhau bằng dấu phẩy hoặc dấu cách. */
+export function readWords(values: Values, field: string, max: number, length: number): string[] {
+  const words = (values[field] ?? '').split(/[\s,]+/).filter(Boolean);
+  if (words.length > max) {
+    throw new InputError(field, max === 1 ? 'Nhập đúng một khóa thôi.' : `Nhập tối đa ${max} khóa để hình đọc được.`);
+  }
+  return words.map((word) => readWord({ [field]: word }, field, length).join(''));
+}
+
 export function readWord(values: Values, field: string, max: number): string[] {
   const chars = [...(values[field] ?? '').trim().normalize('NFC')];
   if (chars.length > max) {

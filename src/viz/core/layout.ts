@@ -1,5 +1,6 @@
 import type { Frame, Mark, ViewState } from './types';
 import { arrayColumns, arrayNodes } from './views/array';
+import { bucketNodes } from './views/buckets';
 import { chartNodes } from './views/chart';
 import { hashNodes } from './views/hash';
 
@@ -35,6 +36,8 @@ function nodesOf(row: ViewState['rows'][number], width: number, cell: number): B
       return hashNodes(row, width);
     case 'chart':
       return chartNodes(row, width);
+    case 'buckets':
+      return bucketNodes(row, width);
   }
 }
 
