@@ -1,0 +1,132 @@
+---
+description: Biến danh sách cạnh thành danh sách hàng xóm của từng đỉnh, rồi duyệt bằng DFS hoặc BFS mà không đi lòng vòng.
+---
+
+## Vấn đề
+
+Đề cho các cạnh dạng `[[0,1],[0,2],[1,3]]`. Đang đứng ở đỉnh 1, đi tiếp được tới đâu? Với danh sách này, bạn phải dò **mọi** cạnh để tìm những cạnh có chữ số 1. Duyệt cả đồ thị thì phải dò như thế ở mỗi đỉnh: O(V × E).
+
+Nên việc đầu tiên trong gần như mọi bài đồ thị là xếp lại dữ liệu, sao cho hỏi hàng xóm của một đỉnh là có ngay.
+
+## Hình dung
+
+Trên là đồ thị, dưới là danh sách kề của nó. Bấm qua lại giữa BFS và DFS: cùng dữ liệu, cùng một luật đánh dấu, chỉ khác thứ tự.
+
+<Viz name="adjacency-list" />
+
+## Cơ chế
+
+**Danh sách kề** (adjacency list): mỗi đỉnh giữ một `List` các hàng xóm. Cạnh vô hướng a-b ghi hai lần: b vào danh sách của a, a vào danh sách của b.
+
+**Ma trận kề** (adjacency matrix): bảng V × V, ô `[a, b]` là `true` nếu có cạnh. Hỏi "a có nối với b không?" thì O(1), nhưng luôn tốn V² ô, và tìm hàng xóm phải quét cả hàng.
+
+| | Danh sách kề | Ma trận kề |
+|---|---|---|
+| Bộ nhớ | O(V + E) | O(V²) |
+| Duyệt hàng xóm của a | O(bậc của a) | O(V) |
+| a có nối với b không? | O(bậc của a) | O(1) |
+
+Mặc định chọn danh sách kề. Ma trận chỉ hợp khi V nhỏ (vài trăm) và đồ thị dày, hoặc khi đề đã cho sẵn ma trận.
+
+**Bắt buộc phải có `visited`.** Từ 0 sang 1, danh sách của 1 lại có 0. Không nhớ đã thăm thì hai đỉnh gọi nhau mãi. Trên cây không cần, vì cây không có đường quay lại.
+
+**DFS hay BFS?**
+
+- **Chỉ hỏi có tới được không, có mấy nhóm:** dùng cái nào cũng đúng. DFS thường ngắn hơn.
+- **Hỏi ít bước nhất:** BFS, vì nó ghé đỉnh gần trước, đỉnh xa sau.
+- **Đồ thị rất sâu** (đường thẳng 100.000 đỉnh): BFS, hoặc DFS với `Stack` tự giữ, để tránh tràn call stack.
+
+**Đồ thị có nhiều phần rời nhau** thì một lần duyệt chỉ phủ một phần. Muốn đi hết phải lặp qua mọi đỉnh, và khởi động lại từ đỉnh nào chưa thăm.
+
+## Code C#
+
+**Dựng danh sách kề.** Khi đỉnh đánh số từ 0 tới n - 1 thì dùng `List<int>[]`, nhanh và gọn. Khi đỉnh là chuỗi hay số bất kỳ thì dùng `Dictionary<string, List<string>>`.
+
+<Viz name="adjacency-list-build" code />
+
+<div class="pair">
+
+**Có đường từ a tới b không, bằng BFS.** Khuôn giống BFS trên cây, thêm `visited`.
+
+Để ý dòng `visited[next] = true` nằm **trước** `Enqueue`. Phần lỗi hay gặp sẽ nói vì sao.
+
+<Sample file="adjacency-list" region="bfs" />
+
+</div>
+
+<div class="pair">
+
+**Cùng câu hỏi, bằng DFS.** Ngắn hơn, nhờ call stack giữ đường về. `visited` truyền xuống để mọi lời gọi dùng chung một mảng.
+
+Không bỏ đánh dấu khi lùi lại. Ở đây ta hỏi "tới được không?", và một đỉnh đã thử rồi thì thử lại cũng không khác.
+
+<Sample file="adjacency-list" region="dfs" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Dựng danh sách kề | O(V + E) | O(V + E) |
+| BFS hoặc DFS | O(V + E): mỗi đỉnh vào một lần, mỗi cạnh nhìn hai lần | O(V) |
+
+Vì sao cộng mà không nhân? Vòng `foreach` nằm trong vòng `while`, nhưng cả đời nó chỉ đi qua mỗi ô trong các danh sách đúng một lần. Tổng số ô là 2 × E.
+
+## Dấu hiệu nhận biết
+
+- Đề cho `n` và `edges`: dựng danh sách kề trước, nghĩ tiếp sau.
+- "Có đi tới được không", "đếm số nhóm", "ai bị ảnh hưởng".
+- Cần chép, đếm hay kiểm tra mọi đỉnh có liên quan tới một đỉnh cho trước.
+
+**Trông giống mà không đủ:** tìm đường **rẻ** nhất khi mỗi cạnh có giá khác nhau. BFS đếm số cạnh, không đếm giá.
+
+## Lỗi hay gặp
+
+### Đánh dấu lúc lấy ra khỏi hàng đợi
+
+Ba đỉnh cùng nối tới 4. Nếu chờ lấy 4 ra mới đánh dấu thì cả ba đã kịp đẩy 4 vào. Đồ thị dày thì hàng đợi phình lên tới E phần tử, và những con số đếm theo lượt lấy ra đều sai.
+
+<div class="pair">
+  <Sample file="adjacency-list" region="mark-wrong" label="Sai: 5 đỉnh mà đẩy vào 7 lần" />
+  <Sample file="adjacency-list" region="mark-right" label="Sửa: mỗi đỉnh vào đúng một lần" />
+</div>
+
+### Mọi đỉnh dùng chung một List
+
+`Array.Fill` chép **tham chiếu**, không tạo `List` mới. Thêm hàng xóm cho đỉnh 0 là thêm cho tất cả.
+
+<div class="pair">
+  <Sample file="adjacency-list" region="share-wrong" label="Sai: n ô, một List" />
+  <Sample file="adjacency-list" region="share-right" label="Sửa: n ô, n List" />
+</div>
+
+### Để ô null
+
+`new List<int>[n]` chỉ tạo mảng, các ô vẫn là `null`. Quên vòng lặp tạo `List` thì lần `Add` đầu tiên ném `NullReferenceException`.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Đồ thị có 10.000 đỉnh và 20.000 cạnh. Ma trận kề có bao nhiêu ô?"
+  options={['20.000', '40.000', '100 triệu']}
+  answer={2}
+>
+  10.000 × 10.000. Danh sách kề chỉ cần 40.000 ô cho các hàng xóm. Đồ thị thưa thì chênh lệch là rất lớn.
+</Quiz>
+
+<Quiz
+  question="BFS từ đỉnh 0 xong mà visited[7] vẫn là false. Kết luận gì?"
+  options={['Không có đường từ 0 tới 7', 'BFS chạy sai', 'Đỉnh 7 không có cạnh nào']}
+  answer={0}
+>
+  Đỉnh 7 nằm ở phần khác. Nó vẫn có thể nối với đỉnh khác, chỉ là không nối về phía 0.
+</Quiz>
+
+<Quiz
+  question="Đồ thị vô hướng có 5 cạnh. Tổng độ dài mọi danh sách kề là mấy?"
+  options={['5', '10', '25']}
+  answer={1}
+>
+  Mỗi cạnh ghi ở cả hai đầu. Nếu tổng ra số lẻ thì chắc chắn đã quên một chiều.
+</Quiz>
