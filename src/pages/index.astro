@@ -1,7 +1,20 @@
 ---
+import Backup from '../components/Backup.astro';
+import Cells from '../components/Cells.astro';
 import Base from '../layouts/Base.astro';
+import { getProblem, problemAnchor, stages, stepAnchor, stepProblems, steps } from '../lib/roadmap';
 import { url } from '../lib/url';
-import roadmap from '../../data/roadmap.json';
+
+const items = steps.flatMap((step) =>
+  stepProblems(step).map((id) => ({
+    id,
+    name: getProblem(id).name,
+    step: `Bước ${step.id}: ${step.title}`,
+    href: url(`lo-trinh/#${problemAnchor(id)}`),
+    optional: step.light || step.hard.some((hard) => hard.problem === id),
+  })),
+);
+const first = items[0]!;
 ---
 
 <Base
@@ -9,12 +22,140 @@ import roadmap from '../../data/roadmap.json';
   description="Học cấu trúc dữ liệu và thuật toán bằng tiếng Việt, rồi tự làm NeetCode 150 bằng C#."
 >
   <h1>Học thuật toán theo NeetCode 150</h1>
-  <p>
-    Đọc bài kiến thức có hình minh họa chạy từng bước, rồi sang neetcode.io tự làm bài bằng C#. Lộ
-    trình có {roadmap.steps.length} bước, {roadmap.lessons.length} bài học và {
-      roadmap.problems.length
-    } bài tập.
+  <p>Đọc bài kiến thức có hình minh họa, rồi sang neetcode.io tự làm bài bằng C#.</p>
+
+  <p class="continue">
+    <a class="button" id="continue" href={first.href}>Học tiếp: {first.name}</a>
+    <span class="muted" id="continue-step">{first.step}</span>
   </p>
-  <p><a href={url('lo-trinh/')}>Xem lộ trình</a></p>
-  <p class="muted">Trang đang được xây dựng.</p>
+
+  <section aria-labelledby="on-tap">
+    <h2 id="on-tap">Ôn hôm nay</h2>
+    <p id="due-count">Chưa có bài nào đến hạn ôn.</p>
+    <ul id="due-list" hidden></ul>
+  </section>
+
+  <section aria-labelledby="tien-do">
+    <h2 id="tien-do">Tiến độ</h2>
+    <p class="legend muted">
+      Mỗi dãy là một bước, mỗi ô là một bài. ✓ là tự giải được, • là cần xem gợi ý, ô viền dày là
+      bài kế tiếp. Bấm vào dãy để mở bước đó.
+    </p>
+    {
+      stages.map((stage) => {
+        const own = steps.filter((step) => step.stage === stage.id);
+        return (
+          <div data-stage>
+            <h3>
+              {stage.title}{' '}
+              <span class="muted count">
+                <span data-done>0</span>/{own.flatMap(stepProblems).length} bài
+              </span>
+            </h3>
+            <ul class="steps">
+              {own.map((step) => (
+                <li>
+                  <a href={url(`lo-trinh/#${stepAnchor(step)}`)}>
+                    <span>
+                      <span class="sr-only">Bước </span>
+                      {step.id}
+                      <span class="sr-only">: {step.title}</span>
+                    </span>
+                    <Cells step={step} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })
+    }
+  </section>
+
+  <Backup />
+  <script type="application/json" id="items" set:html={JSON.stringify(items).replaceAll('<', '\\u003c')} />
 </Base>
+
+<style>
+  .continue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-block: 2rem;
+  }
+
+  h3 {
+    margin: 1.5rem 0 0.25rem;
+    font-size: 1.0625rem;
+  }
+
+  .count {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legend {
+    font-size: 0.9375rem;
+  }
+
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps a {
+    display: grid;
+    color: var(--muted);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .steps a:hover {
+    color: var(--link);
+  }
+</style>
+
+<script>
+  import { isDue, nextItem, onProgress, today } from '../lib/progress';
+  import { paintCells } from '../lib/cells';
+
+  type Item = { id: string; name: string; step: string; href: string; optional: boolean };
+  const byId = (id: string) => document.getElementById(id)!;
+  const items: Item[] = JSON.parse(byId('items').textContent!);
+  const button = byId('continue') as HTMLAnchorElement;
+  const dueList = byId('due-list');
+
+  onProgress((progress) => {
+    const next = nextItem(items, progress);
+    paintCells(progress, next?.id);
+    button.textContent = next ? `Học tiếp: ${next.name}` : 'Xem lại lộ trình';
+    button.href = next?.href ?? items[0]!.href;
+    byId('continue-step').textContent = next?.step ?? `Bạn đã làm đủ ${items.length} bài.`;
+
+    const now = today();
+    const due = items.filter(({ id }) => progress[id] && isDue(progress[id], now));
+    byId('due-count').textContent = due.length
+      ? `Có ${due.length} bài cần ôn.`
+      : 'Chưa có bài nào đến hạn ôn.';
+    dueList.hidden = due.length === 0;
+    dueList.replaceChildren(
+      ...due.map(({ name, href }) => {
+        const link = Object.assign(document.createElement('a'), { textContent: name, href });
+        const item = document.createElement('li');
+        item.append(link);
+        return item;
+      }),
+    );
+
+    for (const stage of document.querySelectorAll('[data-stage]')) {
+      stage.querySelector('[data-done]')!.textContent = String(
+        stage.querySelectorAll('[data-cell][data-status]').length,
+      );
+    }
+  });
+</script>

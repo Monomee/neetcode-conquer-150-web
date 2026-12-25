@@ -1,0 +1,53 @@
+---
+// Dãy ô tiến độ của một bước: mỗi bài tập một ô, màu và ký hiệu theo bảng màu của phần minh họa.
+import { stepProblems, type Step } from '../lib/roadmap';
+
+interface Props {
+  step: Step;
+}
+const ids = stepProblems(Astro.props.step);
+---
+
+<span class="cells" aria-hidden="true">{ids.map((id) => <i data-cell={id} />)}</span>
+
+<style>
+  .cells {
+    display: inline-flex;
+    flex-wrap: wrap;
+    padding: 0 1px 1px 0;
+  }
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0 -1px -1px 0;
+    border: 1px solid var(--cell-line);
+    font: 700 0.75rem/1 'Be Vietnam Pro', sans-serif;
+  }
+
+  i[data-status='solved'] {
+    background: var(--done-bg);
+    color: var(--done);
+  }
+
+  i[data-status='solved']::before {
+    content: '✓';
+  }
+
+  i[data-status='hint'] {
+    background: var(--held-bg);
+    color: var(--held);
+  }
+
+  i[data-status='hint']::before {
+    content: '•';
+  }
+
+  i[data-next] {
+    outline: 3px solid var(--now);
+    outline-offset: -2px;
+    z-index: 1;
+  }
+</style>

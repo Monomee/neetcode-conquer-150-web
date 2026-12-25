@@ -1,12 +1,220 @@
 ---
+import Cells from '../components/Cells.astro';
+import LessonRow from '../components/LessonRow.astro';
+import ProblemRow from '../components/ProblemRow.astro';
 import Base from '../layouts/Base.astro';
-import roadmap from '../../data/roadmap.json';
+import { stages, stepAnchor, stepProblems, steps } from '../lib/roadmap';
 ---
 
-<Base title="Lộ trình | NeetCode 150" description="Bốn chặng của lộ trình học NeetCode 150.">
+<Base
+  title="Lộ trình | NeetCode 150"
+  description="22 bước học thuật toán: học gì trước, làm bài nào sau, và khi nào quay lại bài khó."
+>
   <h1>Lộ trình</h1>
-  <ol>
-    {roadmap.stages.map((stage) => <li>{stage.title}</li>)}
-  </ol>
-  <p class="muted">Danh sách bài học và bài tập của từng bước sắp có.</p>
+  <p>
+    Đi lần lượt từng bước: học các bài của một cụm rồi làm ngay bài tập của cụm đó. Bước có nhãn
+    "ngày nhẹ" làm xen lúc nào cũng được. Link bài tập mở ở tab mới.
+  </p>
+  <p id="save-error" role="alert"></p>
+
+  {
+    stages.map((stage) => (
+      <section aria-labelledby={`chang-${stage.id}`}>
+        <h2 id={`chang-${stage.id}`}>
+          Chặng {stage.id}: {stage.title}
+        </h2>
+        {steps
+          .filter((step) => step.stage === stage.id)
+          .map((step) => (
+            <details class="step" id={stepAnchor(step)}>
+              <summary>
+                <h3>
+                  {step.id}. {step.title}
+                </h3>
+                {step.light && <span class="light">Ngày nhẹ</span>}
+                <span class="count muted">
+                  <span data-done>0</span>/{stepProblems(step).length}
+                </span>
+                <span class="strip">
+                  <Cells step={step} />
+                </span>
+              </summary>
+              <div class="body">
+                {step.blocks.map((block) => (
+                  <>
+                    <h4>Học</h4>
+                    {block.lessons.map((id) => (
+                      <LessonRow id={id} />
+                    ))}
+                    {block.problems.length > 0 && <h4>Làm</h4>}
+                    {block.problems.map((id) => (
+                      <ProblemRow id={id} />
+                    ))}
+                  </>
+                ))}
+                {step.hard.length > 0 && <h4>Quay lại (Hard)</h4>}
+                {step.hard.map((hard) => (
+                  <>
+                    {hard.lessons.map((id) => (
+                      <LessonRow id={id} />
+                    ))}
+                    <ProblemRow id={hard.problem} />
+                    <details class="why">
+                      <summary>Vì sao làm lúc này?</summary>
+                      <p>{hard.why}</p>
+                    </details>
+                  </>
+                ))}
+              </div>
+            </details>
+          ))}
+      </section>
+    ))
+  }
 </Base>
+
+<style>
+  h2 {
+    margin-top: 3rem;
+  }
+
+  h3,
+  h4 {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+
+  h4 {
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .step {
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+
+  .step > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    padding: 0.875rem 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .step > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .step > summary:hover h3 {
+    color: var(--link);
+  }
+
+  .step[open] > summary {
+    padding-bottom: 0;
+  }
+
+  .light {
+    border: 1px solid var(--cell-line);
+    padding: 0 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .count {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .strip {
+    flex-basis: 100%;
+    line-height: 0;
+  }
+
+  .body {
+    padding-bottom: 1.75rem;
+  }
+
+  .why {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .why summary {
+    width: fit-content;
+    cursor: pointer;
+  }
+
+  .why p {
+    margin: 0.25rem 0 0.75rem;
+  }
+
+  #save-error:empty {
+    display: none;
+  }
+
+  #save-error {
+    position: sticky;
+    z-index: 2;
+    top: 0.5rem;
+    border: 2px dashed var(--wrong);
+    background: var(--bg);
+    padding: 0.75rem 1rem;
+  }
+</style>
+
+<script>
+  import { paintCells } from '../lib/cells';
+  import { isDue, load, onProgress, save, today, type Entry } from '../lib/progress';
+
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-problem]')].map((row) => ({
+    id: row.dataset.problem!,
+    select: row.querySelector('select')!,
+    due: row.querySelector<HTMLElement>('[data-due]')!,
+  }));
+
+  const render = (progress = load()) => {
+    paintCells(progress);
+    const now = today();
+    for (const { id, select, due } of rows) {
+      const entry = progress[id];
+      select.value = select.dataset.status = entry?.status ?? '';
+      due.hidden = !entry || !isDue(entry, now);
+    }
+    for (const step of document.querySelectorAll('.step')) {
+      step.querySelector('[data-done]')!.textContent = String(
+        step.querySelectorAll('[data-cell][data-status]').length,
+      );
+    }
+  };
+  onProgress(render);
+
+  for (const { id, select } of rows) {
+    select.addEventListener('change', () => {
+      const progress = load(); // đọc lại để không ghi đè thay đổi từ tab khác
+      if (select.value) {
+        progress[id] = { status: select.value as Entry['status'], date: today() };
+      } else {
+        delete progress[id];
+      }
+      const saved = save(progress);
+      if (!saved) render();
+      document.getElementById('save-error')!.textContent = saved
+        ? ''
+        : 'Chưa lưu được: trình duyệt đang chặn trang lưu dữ liệu. Hãy tắt chế độ ẩn danh hoặc cho phép trang lưu dữ liệu.';
+    });
+  }
+
+  // Link tới một bài hay một bước: mở đúng bước chứa nó rồi cuộn tới.
+  const openTarget = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    const step = target?.closest<HTMLDetailsElement>('.step');
+    if (!step) return;
+    step.open = true;
+    target!.scrollIntoView();
+  };
+  openTarget();
+  addEventListener('hashchange', openTarget);
+</script>

@@ -16,7 +16,7 @@ npm run dev
 npm run check
 ```
 
-`npm run check` kiểm tra kiểu và build thử, nên chạy trước mỗi commit.
+`npm run check` kiểm tra kiểu, chạy test, build thử, rồi rà dữ liệu và link. Nên chạy trước mỗi commit.
 
 ## Tài liệu
 

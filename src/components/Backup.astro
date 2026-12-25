@@ -1,0 +1,54 @@
+<section aria-labelledby="sao-luu">
+  <h2 id="sao-luu">Sao lưu tiến độ</h2>
+  <p>
+    Tiến độ chỉ nằm trong trình duyệt này. Xuất ra file để giữ một bản hoặc chuyển sang máy khác.
+    Khi nhập, mỗi bài giữ lần đánh dấu mới hơn.
+  </p>
+  <div class="actions">
+    <button type="button" id="export">Xuất file</button>
+    <button type="button" id="import">Nhập file</button>
+    <input type="file" id="import-file" accept=".json,application/json" hidden />
+  </div>
+  <p id="backup-message" role="status"></p>
+</section>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>
+
+<script>
+  import { load, merge, parse, save, serialize, today } from '../lib/progress';
+
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const file = byId<HTMLInputElement>('import-file');
+  const message = byId('backup-message');
+
+  byId('export').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([serialize(load())], { type: 'application/json' }));
+    link.download = `neetcode-tien-do-${today()}.json`;
+    link.click();
+    // Thu hồi trễ, vì có trình duyệt chưa kịp đọc blob ngay sau click().
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    message.textContent = `Đã xuất ${link.download}.`;
+  });
+
+  byId('import').addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    const chosen = file.files?.[0];
+    if (!chosen) return;
+    try {
+      const incoming = parse(await chosen.text());
+      message.textContent = save(merge(load(), incoming))
+        ? `Đã nhập ${Object.keys(incoming).length} bài từ ${chosen.name}.`
+        : 'Trình duyệt không cho lưu nên chưa nhập được. Hãy tắt chế độ ẩn danh hoặc cho phép trang lưu dữ liệu.';
+    } catch (error) {
+      message.textContent = (error as Error).message;
+    }
+    file.value = ''; // để chọn lại đúng file đó vẫn nhận
+  });
+</script>

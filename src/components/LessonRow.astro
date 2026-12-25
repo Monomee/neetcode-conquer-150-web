@@ -1,0 +1,28 @@
+---
+import { getLesson, writtenLessons } from '../lib/roadmap';
+import { url } from '../lib/url';
+
+interface Props {
+  id: string;
+}
+const lesson = getLesson(Astro.props.id);
+---
+
+<p>
+  {
+    writtenLessons.has(lesson.id) ? (
+      <a href={url(`bai/${lesson.id}/`)}>{lesson.title}</a>
+    ) : (
+      <>
+        {lesson.title} <span class="muted">(sắp có)</span>
+      </>
+    )
+  }
+</p>
+
+<style>
+  p {
+    margin: 0;
+    padding: 0.25rem 0;
+  }
+</style>
