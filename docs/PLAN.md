@@ -36,7 +36,7 @@ src/
     core/views/              array, hash, chart, buckets, stack, bars, grid, line, graph (danh sách, cây, đồ thị), table, bits...
     <lesson-id>.ts           thuật toán → danh sách khung hình
   lib/roadmap.ts progress.ts url.ts
-  pages/index.astro  lo-trinh.astro  bai/[id].astro  on-tap.astro
+  pages/index.astro  lo-trinh.astro  bai/index.astro  bai/[id].astro  on-tap.astro
 .github/workflows/deploy.yml
 ```
 
@@ -46,9 +46,9 @@ src/
 
 **Lộ trình:** 4 chặng, 22 bước theo `roadmap.json`. Mỗi bước hiện theo cụm: học gì, rồi làm gì. Bài tập có link NeetCode, link LeetCode, độ khó và ba trạng thái: *chưa làm*, *tự giải được*, *cần xem gợi ý*. Mục **Quay lại (Hard)** tách riêng, phần `why` ẩn sau nút "Vì sao làm lúc này?" để không lộ hướng giải. Bước `light` có nhãn "ngày nhẹ". Bài học chưa viết hiện "sắp có", không để link chết. Trường `overlap` của bài học chỉ dùng cho người viết nội dung, không bao giờ hiện ra web.
 
-**Bài học:** xem mục 5.
+**Bài học:** `bai/` liệt kê 60 bài theo bước, có ô tìm theo tên và mô tả, gõ không dấu cũng ra. Từng bài thì xem mục 5.
 
-**Ôn tập:** các bài đến hạn. *Cần xem gợi ý* thì ôn sau 3, 7, 21 ngày; *tự giải được* thì ôn sau 30 ngày. Ôn mà vẫn phải xem gợi ý thì quay về mốc 3 ngày.
+**Ôn tập:** các bài đến hạn. *Cần xem gợi ý* thì ôn sau 3, 7, 21 ngày; *tự giải được* thì ôn sau 30 ngày. Ôn mà vẫn phải xem gợi ý thì quay về mốc 3 ngày. Qua đủ ba mốc 3, 7, 21 thì tính như bài tự giải được. Trang này không ghi bài thuộc bước nào, vì tên bước là tên kỹ thuật.
 
 ## 5. Khuôn một bài học
 

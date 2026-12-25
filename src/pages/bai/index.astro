@@ -1,0 +1,107 @@
+---
+import LessonRow from '../../components/LessonRow.astro';
+import Base from '../../layouts/Base.astro';
+import { getLesson, stepLessons, steps } from '../../lib/roadmap';
+
+const files = import.meta.glob<{ description: string }>('../../content/lessons/*.mdx', {
+  eager: true,
+  import: 'frontmatter',
+});
+const describe = (id: string) => files[`../../content/lessons/${id}.mdx`]?.description ?? '';
+---
+
+<Base
+  title="Bài học | NeetCode 150"
+  description="Toàn bộ bài học về cấu trúc dữ liệu và thuật toán, tìm được theo tên hoặc nội dung."
+>
+  <h1>Bài học</h1>
+  <p class="search">
+    <label for="query">Tìm bài học</label>
+    <input type="search" id="query" />
+    <span class="muted">Gõ không dấu cũng được, ví dụ "con tro" hay "heap".</span>
+  </p>
+  <p id="found" role="status"></p>
+
+  {
+    steps.map((step) => (
+      <section data-group>
+        <h2>
+          {step.id}. {step.title}
+        </h2>
+        <ul>
+          {stepLessons(step).map((id) => (
+            <li data-search={[id, getLesson(id).title, describe(id), step.title].join(' ')}>
+              <LessonRow id={id} />
+              <span class="muted">{describe(id)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .search {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 32rem;
+  }
+
+  .search label {
+    font-weight: 600;
+  }
+
+  .search span {
+    font-size: 0.9375rem;
+  }
+
+  h2 {
+    margin-bottom: 0.25rem;
+    font-size: 1.0625rem;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 0.75rem 3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li > span {
+    display: block;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+</style>
+
+<script>
+  import { matches } from '../../lib/search';
+
+  const input = document.querySelector<HTMLInputElement>('#query')!;
+  const found = document.querySelector('#found')!;
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')].map((group) => ({
+    group,
+    items: [...group.querySelectorAll<HTMLElement>('[data-search]')],
+  }));
+
+  function filter() {
+    let count = 0;
+    for (const { group, items } of groups) {
+      for (const item of items) item.hidden = !matches(item.dataset.search!, input.value);
+      const shown = items.filter((item) => !item.hidden).length;
+      group.hidden = shown === 0;
+      count += shown;
+    }
+    found.textContent = !input.value.trim()
+      ? ''
+      : count
+        ? `Có ${count} bài khớp.`
+        : 'Không có bài nào khớp. Thử bớt từ, hoặc gõ tên tiếng Anh của kỹ thuật.';
+  }
+  input.addEventListener('input', filter);
+  // Bấm nút quay lại thì trình duyệt điền lại ô tìm, lúc đó mới lọc được.
+  addEventListener('pageshow', filter);
+</script>

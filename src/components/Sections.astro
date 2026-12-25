@@ -1,4 +1,6 @@
 ---
+import { fold } from '../lib/search';
+
 // Bọc mỗi mục "## ..." của bài học thành một <section data-part="..."> để dàn cột trên màn rộng.
 // Ba mục đầu đứng chung nhóm: chữ bên trái, hình bên phải. Màn hẹp thì vẫn chảy theo thứ tự trong MDX.
 const html = await Astro.slots.render('default');
@@ -6,13 +8,7 @@ const parts = html.split(/(?=<h2[ >])/);
 const before = parts[0]!.startsWith('<h2') ? '' : parts.shift()!;
 
 const slug = (part: string) =>
-  part
-    .slice(0, part.indexOf('</h2>'))
-    .replace(/<[^>]+>/g, '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[đĐ]/g, 'd')
-    .toLowerCase()
+  fold(part.slice(0, part.indexOf('</h2>')).replace(/<[^>]+>/g, ''))
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
