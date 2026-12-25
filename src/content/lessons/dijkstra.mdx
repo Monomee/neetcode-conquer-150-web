@@ -1,0 +1,125 @@
+---
+description: Luôn chốt đỉnh gần nhất trong số chưa chốt. Một heap và một quy tắc là đủ để tìm đường rẻ nhất trên bản đồ có trọng số.
+---
+
+## Vấn đề
+
+BFS tìm được đường **ít cạnh nhất**. Nhưng trên bản đồ thật, mỗi con đường dài ngắn khác nhau. Đi thẳng một đoạn đèo 9 giờ, hay đi vòng ba đoạn cao tốc mỗi đoạn 1 giờ?
+
+BFS trả lời là đi đèo, vì chỉ có một cạnh. Ta cần đường có **tổng nhỏ nhất**, dù nó nhiều cạnh hơn.
+
+## Hình dung
+
+Số ở cạnh mỗi đỉnh là khoảng cách đang biết. Để ý đỉnh 1: lúc đầu ghi 4, sau đó giảm xuống 3. Rồi thử ca có cạnh âm.
+
+<Viz name="dijkstra" />
+
+## Cơ chế
+
+**Trọng số** (weight) là con số gắn vào cạnh: độ dài, thời gian, giá vé.
+
+**Ý chính:** trong các đỉnh chưa chốt, lấy đỉnh có tổng **nhỏ nhất** và **chốt** nó. Chốt nghĩa là con số đó không bao giờ đổi nữa. Rồi nhìn các cạnh đi ra từ nó, xem có giúp hàng xóm tới rẻ hơn không.
+
+**Nới cạnh** (relax) là phép thử ấy: `tổng tới đây + giá cạnh` có nhỏ hơn con số hàng xóm đang giữ không? Nhỏ hơn thì ghi lại.
+
+**Vì sao chốt được?** Giả sử đỉnh X đang nhỏ nhất với tổng 5. Một đường khác tới X phải đi qua một đỉnh chưa chốt nào đó, mà đỉnh ấy đã tốn ít nhất 5. Đi thêm nữa thì chỉ có tăng, hoặc giữ nguyên. Vậy không thể nào rẻ hơn 5.
+
+**Lập luận này gãy ngay khi có cạnh âm.** "Đi thêm thì chỉ có tăng" không còn đúng. Đỉnh đã chốt có thể còn đường rẻ hơn mà ta không quay lại sửa. Gặp cạnh âm thì dùng Bellman-Ford.
+
+**Lấy đỉnh nhỏ nhất bằng gì?** Bằng heap, với độ ưu tiên là tổng đường đi. Đặt cạnh BFS thì chỉ khác hai chỗ:
+
+| | BFS | Dijkstra |
+|---|---|---|
+| Hàng đợi | Queue, ai tới trước ra trước | Heap, ai rẻ nhất ra trước |
+| Chốt đỉnh | Lúc cho vào | Lúc lấy ra |
+
+**Bản cũ trong heap.** Đỉnh 1 vào heap với tổng 4, sau đó có đường tốn 3. `PriorityQueue` của C# không cho sửa độ ưu tiên của phần tử đang nằm trong đó. Cách làm: cứ **đẩy thêm** một bản mới. Lúc lấy ra, bản nào lớn hơn con số đã ghi là bản cũ, bỏ qua.
+
+**"Tổng" không nhất thiết là phép cộng.** Chỉ cần đi thêm một bước thì giá **không giảm** là lập luận trên vẫn đúng. Ví dụ dưới đây dùng số lớn nhất thay cho tổng.
+
+## Code C#
+
+**Đường tốn ít sức nhất.** Đi từ góc trên trái xuống góc dưới phải của một lưới độ cao. Sức của một đường là bước chênh độ cao **lớn nhất** trên đường đó. Tìm đường có con số này nhỏ nhất.
+
+<Viz name="dijkstra-effort" code />
+
+Mỗi ô là một đỉnh, có tối đa bốn hàng xóm. Phép cộng thành `Math.Max`, mọi thứ khác giữ nguyên. Lấy ra đúng ô đích là dừng được ngay, vì lúc đó nó đã chốt.
+
+## Độ phức tạp
+
+Đồ thị có V đỉnh và E cạnh.
+
+| Phần việc | Chi phí |
+|---|---|
+| Số lần đẩy vào heap | Tối đa E |
+| Mỗi lần đẩy hoặc lấy | O(log V) |
+| Cả bài | O(E log V) |
+| Bộ nhớ | O(V + E) |
+
+Heap có thể chứa tới E bản, nhưng log E không quá hai lần log V, nên vẫn viết là O(log V). Với lưới R hàng C cột thì thành O(RC log(RC)).
+
+## Dấu hiệu nhận biết
+
+- "Rẻ nhất", "nhanh nhất", "ngắn nhất", mà mỗi bước có giá **khác nhau**.
+- Mọi giá đều không âm.
+- Từ **một** điểm xuất phát tới một hoặc mọi điểm khác.
+- Giá của đường là tổng, số lớn nhất, hoặc thứ gì đó chỉ có thể tăng khi đi thêm.
+
+**Trông giống mà không cần:** mọi cạnh cùng giá. BFS cho cùng đáp án trong O(V + E), không cần heap.
+
+## Lỗi hay gặp
+
+### Chốt đỉnh lúc cho vào heap
+
+Thói quen từ BFS. Ở BFS, lần chạm đầu tiên luôn là ngắn nhất. Ở đây thì không: đường đầu tiên tới đỉnh có thể rất đắt.
+
+<div class="pair">
+  <Sample file="dijkstra" region="mark-wrong" label="Sai: giữ mãi đường đầu tiên" />
+  <Sample file="dijkstra" region="mark-right" label="Sửa: rẻ hơn thì ghi lại" />
+</div>
+
+### Quên bỏ qua bản cũ
+
+Đáp án vẫn đúng, nhưng mỗi bản cũ lại kéo theo một lượt duyệt mọi hàng xóm. Đồ thị dày thì chậm đi rất nhiều. Chỉ một dòng so sánh ngay sau khi lấy ra là xong.
+
+### Cộng vào vô cực
+
+Khởi đầu khoảng cách bằng `int.MaxValue` rồi lấy nó cộng thêm thì tràn thành số âm. Cách viết ở trên tránh được, vì chỉ cộng vào con số vừa lấy từ heap, tức là đỉnh đã tới được.
+
+## Trong Unity
+
+**A\*** là Dijkstra có thêm linh cảm về hướng đi. Độ ưu tiên thành `tổng đã đi + ước lượng còn lại`, nên heap ưu tiên các ô nằm về phía đích, và duyệt ít ô hơn hẳn.
+
+Điều kiện: ước lượng **không được lớn hơn** quãng đường thật. Trên lưới đi bốn hướng, mỗi bước giá 1, thì dùng số ô lệch ngang cộng số ô lệch dọc. Ước lượng luôn bằng 0 thì A\* chính là Dijkstra.
+
+Nhiều quái cùng đuổi một người chơi thì làm ngược lại: chạy Dijkstra **một lần** từ người chơi ra cả bản đồ, rồi mỗi con cứ bước sang ô bên cạnh có số nhỏ hơn.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Heap đang có B:7, C:4, D:9. Đỉnh nào chốt được ngay, khi mọi cạnh đều không âm?"
+  options={['Chỉ C', 'C và B', 'Chưa đỉnh nào']}
+  answer={0}
+>
+  Chỉ đỉnh nhỏ nhất là chắc chắn. B còn có thể rẻ hơn nhờ đi qua C, ví dụ khi cạnh từ C tới B có giá 1.
+</Quiz>
+
+<Quiz
+  question="Có cạnh giá -3. Cộng 3 vào mọi cạnh cho hết âm rồi chạy Dijkstra. Được không?"
+  options={['Được', 'Không, vì đường nhiều cạnh bị cộng thêm nhiều hơn', 'Được, nhưng chậm hơn']}
+  answer={1}
+>
+  Đường 5 cạnh bị cộng 15, đường 1 cạnh chỉ bị cộng 3. Thứ hạng giữa các đường đã đổi.
+</Quiz>
+
+<Quiz
+  question="Vì sao một đỉnh có thể nằm trong heap nhiều lần?"
+  options={[
+    'Vì mỗi lần tìm được đường rẻ hơn thì đẩy thêm bản mới, không sửa bản cũ',
+    'Vì đồ thị có chu trình',
+    'Vì heap không xếp đúng thứ tự',
+  ]}
+  answer={0}
+>
+  Bản rẻ nhất ra trước và được chốt. Các bản còn lại lấy ra sau đều lớn hơn con số đã ghi, nên bị bỏ qua.
+</Quiz>

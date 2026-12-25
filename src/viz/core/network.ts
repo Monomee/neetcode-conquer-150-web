@@ -105,3 +105,6 @@ export function togglePair(values: Values, field: string, key: string, directed 
   const next = links.some(same) ? links.filter((link) => !same(link)) : [...links, { from, to: name }];
   return { ...values, from: '', [field]: next.map((link) => `${link.from}-${link.to}`).join(', ') };
 }
+
+/** Sáu tòa nhà dùng chung cho Prim và Kruskal, để so kết quả. */
+export const BUILDINGS = '0-1:4, 0-2:3, 1-2:1, 1-3:2, 2-3:4, 3-4:2, 4-5:6, 2-5:5';
