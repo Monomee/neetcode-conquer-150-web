@@ -1,0 +1,129 @@
+---
+description: Không có mảng nào để tìm. Đoán thẳng đáp án, kiểm tra xem được không, rồi bỏ đi một nửa số đáp án còn lại.
+---
+
+## Vấn đề
+
+Tôi nghĩ một số từ 1 đến 100. Mỗi lần bạn đoán, tôi chỉ nói số của tôi có nhỏ hơn hoặc bằng số đó không. Bạn cần bao nhiêu lần?
+
+Đoán lần lượt 1, 2, 3 thì xấu nhất gần 100 lần. Đoán 50 trước thì dù trả lời thế nào cũng loại được một nửa. Ở đây không có mảng nào cả. Thứ được sắp xếp là **các đáp án có thể**.
+
+## Hình dung
+
+Thử ba kiểu đoán và so số lần. Vùng đỏ nét đứt là "không", vùng xanh lá là "được", phần giữa là chưa biết.
+
+<Viz name="search-range" />
+
+## Cơ chế
+
+**Đoán rồi kiểm tra.** Có những bài mà tính thẳng ra đáp án thì khó, nhưng cho sẵn một đáp án thì kiểm tra lại rất dễ. Khi đó hãy đoán.
+
+**Điều kiện để bỏ được một nửa.** Nếu x được thì x + 1 cũng phải được. Câu trả lời khi đi từ nhỏ tới lớn có dạng: không, không, không, được, được. Tính chất này gọi là **đơn điệu**. Việc còn lại là tìm **ranh giới**, tức là số đầu tiên "được".
+
+**Vẫn là mẫu cũ.** Đây đúng là bài tìm vị trí đầu tiên thỏa điều kiện trên mảng. Chỉ khác là `nums[mid] >= target` được thay bằng một hàm kiểm tra.
+
+**Ba câu hỏi trước khi viết code:**
+
+1. **Khoảng đáp án là gì?** Nhỏ nhất và lớn nhất có thể là bao nhiêu? Khoảng phải chắc chắn chứa đáp án. Rộng quá cũng không sao: rộng gấp đôi chỉ tốn thêm một lần đoán.
+2. **Hàm kiểm tra là gì?** Cho trước x, trả lời được hay không.
+3. **Có đơn điệu không?** Tự hỏi: tăng x lên thì có bao giờ đang "được" lại thành "không" không? Nếu có thì không dùng được cách này.
+
+**Tìm số lớn nhất thì sao?** Đôi khi thứ tự ngược lại: được, được, không, không, và bạn cần số cuối cùng còn "được". Hãy tìm số đầu tiên "không", rồi lùi lại một. Khỏi cần nhớ mẫu thứ hai.
+
+## Code C#
+
+<div class="pair">
+
+**Mẫu chung.** `ok` là hàm kiểm tra, viết riêng cho từng bài. Trò đoán số chỉ là một dòng gọi hàm này.
+
+<div>
+  <Sample file="search-range" region="first-true" />
+  <Sample file="search-range" region="guess" />
+</div>
+
+</div>
+
+**Căn bậc hai nguyên:** số lớn nhất có bình phương không quá n. Tìm số đầu tiên có bình phương **vượt** n rồi lùi lại một.
+
+<Viz name="search-range-sqrt" code />
+
+## Độ phức tạp
+
+| Bài | Số lần đoán | Mỗi lần kiểm tra | Tổng |
+|---|---|---|---|
+| Đoán số từ 1 đến M | O(log M) | O(1) | O(log M) |
+| Căn bậc hai của n | O(log n) | O(1): một phép nhân | O(log n) |
+| Hàm kiểm tra phải duyệt n phần tử | O(log M) | O(n) | O(n log M) |
+
+Bộ nhớ phụ là O(1), cộng với phần hàm kiểm tra cần. M là độ rộng của khoảng đáp án, không phải độ dài mảng.
+
+## Dấu hiệu nhận biết
+
+- Đề hỏi "nhỏ nhất sao cho...", "lớn nhất mà vẫn...", và đáp án là một con số.
+- Kiểm tra một đáp án cho trước dễ hơn nhiều so với tính ra đáp án.
+- Khoảng đáp án rất rộng, tới hàng tỷ, nên không thử lần lượt được.
+- Đổi đáp án theo một chiều thì điều kiện chỉ dễ hơn, không bao giờ khó hơn.
+
+**Trông giống mà không dùng được:** tìm số nhỏ nhất **chia hết** cho 7 trong một khoảng. Số 7 được, số 8 thì không, rồi 14 lại được. Câu trả lời đổi qua đổi lại nên không biết bỏ nửa nào.
+
+## Lỗi hay gặp
+
+### Phép nhân bị tràn
+
+Khoảng đáp án thường rộng, nên `mid` lớn. Nhân hai số `int` cho ra `int`, vượt quá thì thành số âm mà không báo lỗi.
+
+<div class="pair">
+  <Sample file="search-range" region="multiply-wrong" label="Sai: so sánh với số đã tràn" />
+  <Sample file="search-range" region="multiply-right" label="Sửa: nhân bằng long" />
+</div>
+
+### Khoảng đáp án quá hẹp
+
+Đáp án nằm ngoài `[l, r]` thì vòng lặp vẫn chạy xong và trả về một số sai, không báo gì. Hãy thử với n nhỏ nhất: 0 và 1.
+
+<div class="pair">
+  <Sample file="search-range" region="end-wrong" label="Sai: căn của 1 ra 0" />
+  <Sample file="search-range" region="end-right" label="Sửa: mở rộng cho chắc" />
+</div>
+
+### Không kiểm tra tính đơn điệu
+
+Code chạy bình thường cả khi điều kiện không đơn điệu, chỉ là kết quả sai. Trước khi viết, hãy thử tay hàm kiểm tra với 5 giá trị liên tiếp và xem câu trả lời có đổi quá một lần không.
+
+## Trong Unity
+
+Tìm số enemy lớn nhất mà máy vẫn giữ 60 FPS: càng nhiều enemy thì càng chậm, nên điều kiện đơn điệu. Thử 500, còn mượt thì thử 750, giật thì thử 250. Khoảng 10 lần đo là xong khoảng 1.000. Nhớ đo mỗi mức vài giây, vì FPS dao động dễ làm câu trả lời sai lệch gần ranh giới.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Khoảng đáp án từ 1 đến 1 tỷ. Cần khoảng bao nhiêu lần đoán?"
+  options={['Khoảng 30', 'Khoảng 1.000', 'Khoảng 500 triệu']}
+  answer={0}
+>
+  2 mũ 30 hơn 1 tỷ một chút, nên chia đôi khoảng 30 lần là còn một số.
+</Quiz>
+
+<Quiz
+  question="Bài nào dưới đây không đoán đáp án bằng cách chia đôi được?"
+  options={[
+    'Số thùng ít nhất để chở hết hàng',
+    'Tìm một số nguyên tố trong khoảng cho trước',
+    'Cỡ chữ lớn nhất mà văn bản vẫn vừa khung',
+  ]}
+  answer={1}
+>
+  Biết 10 không phải số nguyên tố không cho biết gì về các số hai bên. Hai bài kia thì đơn điệu: thêm thùng càng dễ chở hết, giảm cỡ chữ càng dễ vừa khung.
+</Quiz>
+
+<Quiz
+  question="Không chắc đáp án lớn nhất là bao nhiêu. Nên chọn khoảng thế nào?"
+  options={[
+    'Chọn hẹp cho nhanh, sai thì sửa sau',
+    'Chọn rộng cho chắc, vì chỉ tốn thêm vài lần đoán',
+    'Bắt buộc phải tính đúng giới hạn trước',
+  ]}
+  answer={1}
+>
+  Khoảng rộng gấp 1.000 lần chỉ thêm khoảng 10 lần đoán. Khoảng hẹp quá thì kết quả sai. Chỉ cần để ý kiểu số đủ lớn, thường là `long`.
+</Quiz>
