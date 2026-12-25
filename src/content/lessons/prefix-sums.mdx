@@ -1,0 +1,121 @@
+---
+description: Cộng dồn trước một lần để trả lời mọi câu hỏi về tổng đoạn bằng một phép trừ.
+---
+
+## Vấn đề
+
+Game ghi lại số vàng nhặt được trong từng phút. Màn hình thống kê liên tục hỏi: từ phút `l` đến phút `r` nhặt được tổng cộng bao nhiêu?
+
+Cách ngây thơ là mỗi lần hỏi thì cộng lại từ `l` đến `r`. Với 100.000 phút và 100.000 câu hỏi, trường hợp xấu là 10 tỷ phép cộng. Các đoạn chồng lên nhau, nên ta cứ cộng đi cộng lại cùng những con số đó.
+
+## Hình dung
+
+Kéo ngang trên hàng `nums` để chọn một đoạn, hoặc dùng hai thanh trượt. Hàng `prefix` được vẽ so le: mỗi số đứng ở **vạch** giữa hai ô, và là tổng của mọi ô bên trái vạch đó.
+
+<Viz name="prefix-sums" />
+
+## Cơ chế
+
+Gọi `prefix[i]` là tổng của i số đầu tiên. Như vậy `prefix[0] = 0`, vì chưa cộng số nào. Muốn có mảng này chỉ cần đi một lượt, mỗi số cộng thêm vào tổng trước đó.
+
+Đoạn từ `l` đến `r` nằm giữa hai vạch: vạch `l` ở mép trái và vạch `r + 1` ở mép phải. Tổng tới mép phải gồm phần đứng trước đoạn và chính đoạn đó. Bỏ phần đứng trước đi là còn đúng đoạn cần tìm:
+
+Tổng đoạn = `prefix[r + 1] - prefix[l]`
+
+Đoạn dài mười ô hay mười vạn ô cũng chỉ một phép trừ.
+
+**Đi từ phải sang.** Cộng dồn từ cuối về đầu thì được mảng suffix: `suffix[i]` là tổng từ ô i đến hết mảng. Nó tiện khi câu hỏi nằm ở phần phía sau một vị trí.
+
+**Kết hợp với Dictionary.** Đổi câu hỏi: có bao nhiêu đoạn con liên tiếp có tổng bằng k? Giả sử đang đứng ở một vạch có tổng là `sum`. Đoạn kết thúc tại đây có tổng bằng k khi nó bắt đầu từ một vạch cũ có tổng đúng bằng `sum - k`. Vậy chỉ cần nhớ mỗi tổng đã gặp bao nhiêu lần, rồi tra bảng thay vì thử từng điểm bắt đầu.
+
+## Code C#
+
+Ví dụ thứ nhất: dựng một lần, sau đó hỏi tổng đoạn bao nhiêu lần cũng được.
+
+<Sample file="prefix-sums" region="range-sum" />
+
+Ví dụ thứ hai: đếm đoạn con có tổng bằng k. Ô có dấu tích là những vạch cũ khớp, mỗi vạch là điểm bắt đầu của một đoạn.
+
+<Viz name="prefix-sums-count" code />
+
+Hàm này không giữ cả mảng `prefix`, vì ở mỗi bước chỉ cần tổng hiện tại và bảng `seen`.
+
+Thứ tự hai dòng cuối trong vòng lặp có chủ ý: **tra trước, ghi sau**. Nếu ghi trước, với k = 0 mỗi vạch sẽ tự khớp với chính nó và đếm nhầm cả đoạn rỗng. Thử ca "toàn số 0" để thấy bảng thay đổi ra sao.
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ |
+|---|---|---|
+| Dựng `prefix` | O(n): đi một lượt | O(n): thêm một mảng dài n + 1 |
+| Hỏi một tổng đoạn | O(1): một phép trừ | Không tốn thêm |
+| Đếm đoạn con có tổng bằng k | O(n) trung bình: mỗi số một lần tra, một lần ghi | O(n): bảng có thể giữ n + 1 tổng khác nhau |
+
+Với n số và q câu hỏi, tổng cộng là O(n + q) thay vì O(n × q).
+
+## Dấu hiệu nhận biết
+
+- Hỏi tổng của nhiều đoạn trên cùng một mảng, và mảng không đổi.
+- Đếm hoặc tìm đoạn con **liên tiếp** có tổng bằng một số cho trước.
+- Cần so phần bên trái với phần bên phải của từng vị trí.
+- Bạn đang cộng lại cùng những con số trong hai vòng lặp lồng nhau.
+
+**Trông giống mà không dùng được:** hỏi số **lớn nhất** trong đoạn. Tổng thì trừ được, còn số lớn nhất thì không: biết số lớn nhất của 5 ô đầu và của 2 ô đầu vẫn không suy ra được ba ô ở giữa. Mảng bị sửa liên tục cũng không hợp, vì sửa một ô là phải tính lại mọi vạch phía sau.
+
+## Lỗi hay gặp
+
+### Không chừa số 0 ở đầu
+
+Để `prefix` dài đúng n thì công thức cần `prefix[l - 1]`, và hỏng ngay khi `l = 0`. Thêm một ô ở đầu là khỏi phải xét riêng.
+
+<div class="pair">
+  <Sample file="prefix-sums" region="no-zero-wrong" label="Sai: IndexOutOfRangeException khi l = 0" />
+  <Sample file="prefix-sums" region="range-sum" label="Sửa: dài n + 1, prefix[0] = 0" />
+</div>
+
+### Tổng tràn số int
+
+Từng số vừa trong `int` không có nghĩa là tổng của chúng cũng vừa. C# mặc định không báo lỗi khi tràn, kết quả lặng lẽ thành số âm.
+
+<div class="pair">
+  <Sample file="prefix-sums" region="overflow-wrong" label="Sai: int.MaxValue + 1 thành số âm" />
+  <Sample file="prefix-sums" region="overflow-right" label="Sửa: cộng dồn bằng long" />
+</div>
+
+### Quên ghi sẵn tổng 0
+
+Thiếu vạch 0 thì mọi đoạn bắt đầu từ ô đầu tiên bị bỏ sót. Với `3, 1, 2` và k = 3, bản sai chỉ đếm được đoạn `[1, 2]`, sót đoạn `[3]`.
+
+<div class="pair">
+  <Sample file="prefix-sums" region="empty-seen-wrong" label="Sai: đếm thiếu" />
+  <Sample file="prefix-sums" region="empty-seen-right" label="Sửa: vạch 0 đã gặp một lần" />
+</div>
+
+## Tự kiểm tra
+
+<Quiz
+  question="Cho `prefix = [0, 2, 5, 4, 8]`. Tổng đoạn [1, 2] của mảng gốc là bao nhiêu?"
+  options={['2', '3', '4']}
+  answer={0}
+>
+  Lấy `prefix[3] - prefix[1]` = 4 - 2 = 2. Nếu ra 3 thì bạn đã dùng `prefix[2]`, tức là bỏ quên ô `r`. Mảng gốc là `2, 3, -1, 4`, và 3 + (-1) đúng bằng 2.
+</Quiz>
+
+<Quiz
+  question="Vì sao bảng `seen` phải có sẵn tổng 0 với số lần là 1?"
+  options={[
+    'Để `Dictionary` không bị rỗng khi tra',
+    'Để đếm được những đoạn bắt đầu từ ô 0',
+    'Để xử lý các số âm',
+  ]}
+  answer={1}
+>
+  Đoạn bắt đầu từ ô 0 có mép trái là vạch 0, nơi chưa cộng số nào. Vạch đó cũng phải nằm trong bảng thì mới được tìm thấy. Tra một bảng rỗng thì không lỗi, `GetValueOrDefault` chỉ trả về 0.
+</Quiz>
+
+<Quiz
+  question="Muốn trả lời nhanh số lớn nhất trong đoạn `[l, r]`, có thể lưu số lớn nhất tính từ đầu mảng rồi trừ như tổng không?"
+  options={['Được, vì cũng là cộng dồn từ trái sang', 'Được, nếu mảng không có số âm', 'Không, vì không gỡ được phần đứng trước đoạn ra']}
+  answer={2}
+>
+  Với `9, 1, 2`, số lớn nhất tính từ đầu luôn là 9. Từ đó không cách nào biết đoạn `[1, 2]` có số lớn nhất là 2. Cộng dồn chỉ giúp được khi có phép ngược lại để bỏ phần thừa, như trừ là ngược của cộng.
+</Quiz>
