@@ -1,0 +1,113 @@
+---
+description: Xếp thứ tự khi việc này phải xong trước việc kia. Cứ làm việc nào không còn phải chờ ai, và biết ngay khi các việc chờ lẫn nhau.
+---
+
+## Vấn đề
+
+Phải đi tất trước khi đi giày. Phải mặc quần trước khi thắt nịt. Có mười món đồ và một đống luật như vậy, mặc theo thứ tự nào?
+
+Sắp xếp thông thường không giúp được. Tất và áo sơ mi chẳng món nào "nhỏ hơn" món nào, chúng không liên quan gì nhau. Ta chỉ có vài cặp trước-sau, không phải một thước đo chung.
+
+## Hình dung
+
+Mũi tên a → b nghĩa là a phải xong trước b. Số nhỏ cạnh mỗi việc là số việc còn chặn nó. Thử cả ca có vòng để thấy lúc kẹt.
+
+<Viz name="topological-sort" />
+
+## Cơ chế
+
+**Thứ tự topo** (topological order) là cách xếp mọi đỉnh thành một hàng sao cho mũi tên nào cũng chỉ về phía sau. Thường có nhiều đáp án đúng.
+
+**Khi nào không có đáp án?** Khi có **chu trình**: a chờ b, b chờ c, c chờ a. Không ai bắt đầu được. Đồ thị có hướng không chu trình có tên riêng là **DAG**, và DAG nào cũng xếp được.
+
+**Cách 1: gỡ dần** (thuật toán Kahn). Rất giống cách bạn tự làm ngoài đời:
+
+- Việc nào không phải chờ ai thì làm ngay được. Đó là đỉnh có **bậc vào** bằng 0.
+- Làm xong thì xóa nó, cùng mọi mũi tên đi ra từ nó. Có thể vài việc khác vừa hết phải chờ.
+- Lặp lại tới khi không còn việc nào làm được.
+
+Không cần xóa mũi tên thật. Chỉ cần giữ một con số cho mỗi đỉnh, đếm xem còn mấy việc chặn nó.
+
+**Phát hiện vòng gần như miễn phí.** Làm xong mà số việc đã lấy ra **ít hơn** tổng số việc thì phần còn lại đang chờ lẫn nhau.
+
+**Cách 2: DFS với ba trạng thái.** Với đồ thị có hướng, chỉ biết "đã thăm hay chưa" là không đủ. Phải phân biệt:
+
+- **Chưa thăm.**
+- **Đang thăm:** đã vào mà chưa ra, tức là còn nằm trong call stack.
+- **Đã xong:** mọi thứ phía sau nó đã xét hết.
+
+Gặp lại đỉnh **đang thăm** nghĩa là ta vừa đi thành vòng. Gặp lại đỉnh **đã xong** thì bình thường, chỉ là hai đường cùng dẫn tới một chỗ.
+
+## Code C#
+
+**Tìm các đỉnh an toàn.** Đỉnh an toàn là đỉnh mà đi kiểu gì từ đó cũng có lúc dừng lại, không bao giờ rơi vào vòng. Đây là DFS ba trạng thái, dùng ngay con số trong `state` làm câu trả lời.
+
+<Viz name="topological-sort-safe" code />
+
+Để ý dòng `return false` không đổi `state` về 0. Đỉnh đó giữ số 1 mãi, nên lần sau gặp lại sẽ biết ngay là không an toàn, khỏi đi lại.
+
+## Độ phức tạp
+
+| Cách | Thời gian | Bộ nhớ |
+|---|---|---|
+| Gỡ dần | O(V + E): mỗi đỉnh lấy ra một lần, mỗi mũi tên xóa một lần | O(V + E) |
+| DFS ba trạng thái | O(V + E) | O(V + E), call stack sâu tới O(V) |
+
+**Chọn cách nào?** Cần một thứ tự cụ thể thì gỡ dần dễ viết, và không lo tràn call stack. Cần biết đỉnh nào dính vào vòng thì DFS tiện hơn.
+
+## Dấu hiệu nhận biết
+
+- "Phải xong trước", "phụ thuộc vào", "cần có trước khi".
+- Hỏi có làm được hết không, tức là hỏi có chu trình không.
+- Có vài cặp so sánh rời rạc, và cần ghép thành một thứ tự chung.
+
+**Trông giống mà không cần:** mỗi việc có hạn chót, cần xếp theo hạn. Có thước đo chung rồi thì `Array.Sort` là đủ.
+
+## Lỗi hay gặp
+
+### Chỉ dùng hai trạng thái để tìm vòng
+
+Với 0 → 1 → 3 và 0 → 2 → 3, đỉnh 3 được gặp hai lần mà không hề có vòng. Mảng `bool` không phân biệt được "đang thăm" với "đã xong".
+
+<div class="pair">
+  <Sample file="topological-sort" region="state-wrong" label="Sai: báo vòng khi không có" />
+  <Sample file="topological-sort" region="state-right" label="Sửa: ba trạng thái" />
+</div>
+
+### Vẽ mũi tên ngược
+
+Đề ghi `[a, b]` nghĩa là "muốn làm a thì phải xong b", nên mũi tên đi từ **b** tới a. Đọc nhầm thì kết quả ra đúng thứ tự ngược. Hãy viết một ví dụ bằng lời trước khi dựng đồ thị.
+
+### Quên đỉnh không có mũi tên nào
+
+Đỉnh đứng một mình có bậc vào 0, và vẫn phải có mặt trong kết quả. Hãy tạo số đếm cho mọi đỉnh từ 0 tới n - 1, đừng chỉ tạo cho những đỉnh xuất hiện trong danh sách cạnh.
+
+## Trong Unity
+
+Cây công nghệ trong game chiến thuật là DAG: muốn mở pháo thì phải có thuốc súng và luyện kim. Kiểm tra chu trình ngay trong Editor sẽ cứu bạn khỏi một nhánh không bao giờ mở được. Khởi tạo hệ thống lúc vào game cũng vậy: âm thanh cần cấu hình, giao diện cần cả hai. Xếp topo một lần, thay cho việc đoán thứ tự `Awake`.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Có 6 việc, gỡ dần chỉ lấy ra được 4. Hai việc còn lại thế nào?"
+  options={['Không có mũi tên nào', 'Chờ lẫn nhau, hoặc chờ một vòng', 'Có thể làm bất cứ lúc nào']}
+  answer={1}
+>
+  Việc không có mũi tên nào thì đã được lấy ra đầu tiên. Còn sót lại nghĩa là số việc chặn nó không bao giờ về 0.
+</Quiz>
+
+<Quiz
+  question="Các việc a → b và c → d, không có luật nào khác. Có bao nhiêu thứ tự đúng?"
+  options={['1', '2', '6']}
+  answer={2}
+>
+  Chọn 2 trong 4 vị trí cho cặp a, b (a đứng trước), hai chỗ còn lại cho c, d: có 6 cách.
+</Quiz>
+
+<Quiz
+  question="DFS ba trạng thái gặp một đỉnh đã xong. Phải làm gì?"
+  options={['Báo có vòng', 'Bỏ qua, vì đã biết kết quả của nó', 'Thăm lại từ đầu']}
+  answer={1}
+>
+  Mọi thứ phía sau nó đã xét rồi. Thăm lại thì vẫn đúng, nhưng có thể chậm tới mức lũy thừa.
+</Quiz>
