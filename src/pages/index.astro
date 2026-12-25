@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+import roadmap from '../../data/roadmap.json';
+---
+
+<Base
+  title="Học thuật toán theo NeetCode 150"
+  description="Học cấu trúc dữ liệu và thuật toán bằng tiếng Việt, rồi tự làm NeetCode 150 bằng C#."
+>
+  <h1>Học thuật toán theo NeetCode 150</h1>
+  <p>
+    Đọc bài kiến thức có hình minh họa chạy từng bước, rồi sang neetcode.io tự làm bài bằng C#. Lộ
+    trình có {roadmap.steps.length} bước, {roadmap.lessons.length} bài học và {
+      roadmap.problems.length
+    } bài tập.
+  </p>
+  <p><a href={url('lo-trinh/')}>Xem lộ trình</a></p>
+  <p class="muted">Trang đang được xây dựng.</p>
+</Base>

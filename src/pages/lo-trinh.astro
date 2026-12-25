@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import roadmap from '../../data/roadmap.json';
+---
+
+<Base title="Lộ trình | NeetCode 150" description="Bốn chặng của lộ trình học NeetCode 150.">
+  <h1>Lộ trình</h1>
+  <ol>
+    {roadmap.stages.map((stage) => <li>{stage.title}</li>)}
+  </ol>
+  <p class="muted">Danh sách bài học và bài tập của từng bước sắp có.</p>
+</Base>

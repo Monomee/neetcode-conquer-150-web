@@ -1,0 +1,3048 @@
+{
+ "version": 1,
+ "source": "https://neetcode.io/practice/practice/neetcode150",
+ "stages": [
+  {
+   "id": 1,
+   "title": "Nền tảng tuyến tính"
+  },
+  {
+   "id": 2,
+   "title": "Đệ quy, cây và heap"
+  },
+  {
+   "id": 3,
+   "title": "Đồ thị, DP và tham lam"
+  },
+  {
+   "id": 4,
+   "title": "Nâng cao"
+  }
+ ],
+ "steps": [
+  {
+   "id": 1,
+   "title": "Arrays & Hashing",
+   "stage": 1,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "big-o",
+      "csharp-collections",
+      "dynamic-arrays"
+     ],
+     "problems": []
+    },
+    {
+     "lessons": [
+      "hash-usage",
+      "hash-implementation"
+     ],
+     "problems": [
+      "contains-duplicate",
+      "valid-anagram",
+      "two-sum",
+      "group-anagrams",
+      "top-k-frequent-elements",
+      "encode-and-decode-strings",
+      "valid-sudoku",
+      "longest-consecutive-sequence"
+     ]
+    },
+    {
+     "lessons": [
+      "prefix-sums"
+     ],
+     "problems": [
+      "product-of-array-except-self"
+     ]
+    }
+   ],
+   "hard": []
+  },
+  {
+   "id": 2,
+   "title": "Two Pointers",
+   "stage": 1,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "two-pointers"
+     ],
+     "problems": [
+      "valid-palindrome",
+      "two-sum-ii-input-array-is-sorted",
+      "3sum",
+      "container-with-most-water"
+     ]
+    }
+   ],
+   "hard": []
+  },
+  {
+   "id": 3,
+   "title": "Stack",
+   "stage": 1,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "stacks"
+     ],
+     "problems": [
+      "valid-parentheses",
+      "min-stack",
+      "evaluate-reverse-polish-notation"
+     ]
+    },
+    {
+     "lessons": [
+      "monotonic-stack"
+     ],
+     "problems": [
+      "daily-temperatures",
+      "car-fleet"
+     ]
+    }
+   ],
+   "hard": []
+  },
+  {
+   "id": 4,
+   "title": "Sliding Window",
+   "stage": 1,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "sliding-window-fixed"
+     ],
+     "problems": [
+      "best-time-to-buy-and-sell-stock",
+      "permutation-in-string"
+     ]
+    },
+    {
+     "lessons": [
+      "sliding-window-variable"
+     ],
+     "problems": [
+      "longest-substring-without-repeating-characters",
+      "longest-repeating-character-replacement"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "trapping-rain-water",
+     "why": "Đã có cả hai con trỏ, prefix và stack đơn điệu: thử được 3 cách."
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Ma trận",
+   "stage": 1,
+   "light": true,
+   "blocks": [
+    {
+     "lessons": [
+      "matrix-inplace"
+     ],
+     "problems": [
+      "set-matrix-zeroes",
+      "rotate-image",
+      "spiral-matrix"
+     ]
+    }
+   ],
+   "hard": []
+  },
+  {
+   "id": 6,
+   "title": "Binary Search",
+   "stage": 1,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "search-array"
+     ],
+     "problems": [
+      "binary-search",
+      "search-a-2d-matrix",
+      "time-based-key-value-store"
+     ]
+    },
+    {
+     "lessons": [
+      "search-range"
+     ],
+     "problems": [
+      "koko-eating-bananas"
+     ]
+    },
+    {
+     "lessons": [
+      "rotated-array"
+     ],
+     "problems": [
+      "find-minimum-in-rotated-sorted-array",
+      "search-in-rotated-sorted-array"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "largest-rectangle-in-histogram",
+     "why": "Ôn lại stack đơn điệu ở mức khó."
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "title": "Linked List",
+   "stage": 1,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "singly-linked-lists"
+     ],
+     "problems": [
+      "reverse-linked-list",
+      "merge-two-sorted-lists",
+      "add-two-numbers",
+      "copy-list-with-random-pointer"
+     ]
+    },
+    {
+     "lessons": [
+      "fast-slow-pointers"
+     ],
+     "problems": [
+      "linked-list-cycle",
+      "remove-nth-node-from-end-of-list",
+      "reorder-list",
+      "find-the-duplicate-number"
+     ]
+    },
+    {
+     "lessons": [
+      "doubly-linked-lists"
+     ],
+     "problems": [
+      "lru-cache"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "minimum-window-substring",
+     "why": "Ôn lại cửa sổ co giãn ở mức khó."
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "title": "Phép toán bit",
+   "stage": 2,
+   "light": true,
+   "blocks": [
+    {
+     "lessons": [
+      "bit-operations"
+     ],
+     "problems": [
+      "single-number",
+      "number-of-1-bits",
+      "counting-bits",
+      "reverse-bits",
+      "missing-number",
+      "sum-of-two-integers",
+      "reverse-integer"
+     ]
+    }
+   ],
+   "hard": []
+  },
+  {
+   "id": 9,
+   "title": "Trees 1: đệ quy và DFS",
+   "stage": 2,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "recursion",
+      "binary-tree-basics",
+      "depth-first-search"
+     ],
+     "problems": [
+      "invert-binary-tree",
+      "maximum-depth-of-binary-tree",
+      "same-tree",
+      "subtree-of-another-tree",
+      "balanced-binary-tree",
+      "diameter-of-binary-tree",
+      "count-good-nodes-in-binary-tree"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [
+      "monotonic-deque"
+     ],
+     "problem": "sliding-window-maximum",
+     "why": "Cần hàng đợi đơn điệu, học ngay trước khi làm."
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "title": "Trees 2: BFS và cây tìm kiếm",
+   "stage": 2,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "breadth-first-search"
+     ],
+     "problems": [
+      "binary-tree-level-order-traversal",
+      "binary-tree-right-side-view"
+     ]
+    },
+    {
+     "lessons": [
+      "bst-insert-remove",
+      "iterative-dfs"
+     ],
+     "problems": [
+      "lowest-common-ancestor-of-a-binary-search-tree",
+      "validate-binary-search-tree",
+      "kth-smallest-element-in-a-bst",
+      "construct-binary-tree-from-preorder-and-inorder-traversal"
+     ]
+    },
+    {
+     "lessons": [
+      "bst-sets-maps"
+     ],
+     "problems": []
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "reverse-nodes-in-k-group",
+     "why": "Ôn lại đảo danh sách; giờ còn làm được bằng đệ quy."
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "title": "Heap / Priority Queue",
+   "stage": 2,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "heap-properties",
+      "heap-push-pop"
+     ],
+     "problems": [
+      "kth-largest-element-in-a-stream",
+      "last-stone-weight",
+      "k-closest-points-to-origin"
+     ]
+    },
+    {
+     "lessons": [
+      "heapify",
+      "sorting"
+     ],
+     "problems": [
+      "kth-largest-element-in-an-array",
+      "task-scheduler",
+      "design-twitter"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "merge-k-sorted-lists",
+     "why": "Bài của Linked List nhưng có heap mới gọn."
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "title": "Số học",
+   "stage": 2,
+   "light": true,
+   "blocks": [
+    {
+     "lessons": [
+      "number-math"
+     ],
+     "problems": [
+      "plus-one",
+      "happy-number",
+      "powx-n",
+      "multiply-strings",
+      "detect-squares"
+     ]
+    }
+   ],
+   "hard": []
+  },
+  {
+   "id": 13,
+   "title": "Backtracking",
+   "stage": 2,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "tree-maze",
+      "subsets"
+     ],
+     "problems": [
+      "subsets",
+      "subsets-ii"
+     ]
+    },
+    {
+     "lessons": [
+      "combinations"
+     ],
+     "problems": [
+      "combination-sum",
+      "combination-sum-ii",
+      "letter-combinations-of-a-phone-number",
+      "generate-parentheses",
+      "palindrome-partitioning"
+     ]
+    },
+    {
+     "lessons": [
+      "permutations"
+     ],
+     "problems": [
+      "permutations",
+      "word-search"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "binary-tree-maximum-path-sum",
+     "why": "Ôn lại DFS trả giá trị từ dưới lên."
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "title": "Tries",
+   "stage": 2,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "trie"
+     ],
+     "problems": [
+      "implement-trie-prefix-tree",
+      "design-add-and-search-words-data-structure"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [
+      "two-heaps"
+     ],
+     "problem": "find-median-from-data-stream",
+     "why": "Ôn lại heap với kỹ thuật hai heap."
+    },
+    {
+     "lessons": [],
+     "problem": "serialize-and-deserialize-binary-tree",
+     "why": "Ôn lại DFS/BFS trên cây."
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "title": "Graphs 1: duyệt đồ thị và lưới",
+   "stage": 3,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "intro-to-graphs",
+      "adjacency-list"
+     ],
+     "problems": [
+      "clone-graph"
+     ]
+    },
+    {
+     "lessons": [
+      "matrix-dfs"
+     ],
+     "problems": [
+      "number-of-islands",
+      "max-area-of-island",
+      "surrounded-regions",
+      "pacific-atlantic-water-flow"
+     ]
+    },
+    {
+     "lessons": [
+      "matrix-bfs"
+     ],
+     "problems": [
+      "rotting-oranges",
+      "walls-and-gates"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "word-search-ii",
+     "why": "Cần đủ ba thứ: trie, quay lui và DFS trên lưới."
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "title": "Graphs 2: thứ tự và nhóm",
+   "stage": 3,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "topological-sort"
+     ],
+     "problems": [
+      "course-schedule",
+      "course-schedule-ii"
+     ]
+    },
+    {
+     "lessons": [
+      "union-find"
+     ],
+     "problems": [
+      "number-of-connected-components-in-an-undirected-graph",
+      "graph-valid-tree",
+      "redundant-connection"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "n-queens",
+     "why": "Ôn lại quay lui, kèm đường chéo r - c và r + c."
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "title": "1-D Dynamic Programming",
+   "stage": 3,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "dp-1d"
+     ],
+     "problems": [
+      "climbing-stairs",
+      "min-cost-climbing-stairs",
+      "house-robber",
+      "house-robber-ii",
+      "decode-ways",
+      "word-break",
+      "maximum-product-subarray",
+      "longest-increasing-subsequence"
+     ]
+    },
+    {
+     "lessons": [
+      "palindromes"
+     ],
+     "problems": [
+      "palindromic-substrings",
+      "longest-palindromic-substring"
+     ]
+    },
+    {
+     "lessons": [
+      "knapsack-unbounded"
+     ],
+     "problems": [
+      "coin-change"
+     ]
+    },
+    {
+     "lessons": [
+      "knapsack-01"
+     ],
+     "problems": [
+      "partition-equal-subset-sum"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "word-ladder",
+     "why": "Ôn lại BFS trên một đồ thị ẩn."
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "title": "Intervals",
+   "stage": 3,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "intervals"
+     ],
+     "problems": [
+      "meeting-rooms",
+      "merge-intervals",
+      "insert-interval",
+      "non-overlapping-intervals",
+      "meeting-rooms-ii"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "median-of-two-sorted-arrays",
+     "why": "Bài tìm nhị phân khó nhất, để đủ xa rồi quay lại."
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "title": "Greedy",
+   "stage": 3,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "kadane"
+     ],
+     "problems": [
+      "maximum-subarray"
+     ]
+    },
+    {
+     "lessons": [
+      "greedy"
+     ],
+     "problems": [
+      "jump-game",
+      "jump-game-ii",
+      "gas-station",
+      "hand-of-straights",
+      "merge-triplets-to-form-target-triplet",
+      "partition-labels",
+      "valid-parenthesis-string"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "minimum-interval-to-include-each-query",
+     "why": "Ghép đoạn thời gian với heap."
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "title": "Advanced Graphs",
+   "stage": 4,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "dijkstra"
+     ],
+     "problems": [
+      "network-delay-time"
+     ]
+    },
+    {
+     "lessons": [
+      "prim",
+      "kruskal"
+     ],
+     "problems": [
+      "min-cost-to-connect-all-points"
+     ]
+    },
+    {
+     "lessons": [
+      "bellman-ford"
+     ],
+     "problems": [
+      "cheapest-flights-within-k-stops"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "swim-in-rising-water",
+     "why": "Vận dụng Dijkstra trên lưới."
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "title": "2-D Dynamic Programming",
+   "stage": 4,
+   "light": false,
+   "blocks": [
+    {
+     "lessons": [
+      "dp-2d"
+     ],
+     "problems": [
+      "unique-paths",
+      "coin-change-ii",
+      "target-sum"
+     ]
+    },
+    {
+     "lessons": [
+      "lcs"
+     ],
+     "problems": [
+      "longest-common-subsequence",
+      "edit-distance",
+      "interleaving-string"
+     ]
+    },
+    {
+     "lessons": [
+      "dp-state-machine"
+     ],
+     "problems": [
+      "best-time-to-buy-and-sell-stock-with-cooldown"
+     ]
+    }
+   ],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "alien-dictionary",
+     "why": "Ôn lại sắp xếp topo."
+    },
+    {
+     "lessons": [
+      "hierholzer"
+     ],
+     "problem": "reconstruct-itinerary",
+     "why": "Cần đường đi Euler, học ngay trước khi làm."
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "title": "Chốt các bài DP khó",
+   "stage": 4,
+   "light": false,
+   "blocks": [],
+   "hard": [
+    {
+     "lessons": [],
+     "problem": "longest-increasing-path-in-a-matrix",
+     "why": "DFS trên lưới có ghi nhớ, dễ nhất trong bốn bài."
+    },
+    {
+     "lessons": [],
+     "problem": "distinct-subsequences",
+     "why": "Cùng họ với dãy con chung."
+    },
+    {
+     "lessons": [
+      "interval-dp"
+     ],
+     "problem": "burst-balloons",
+     "why": "Cần DP trên đoạn, học ngay trước khi làm."
+    },
+    {
+     "lessons": [],
+     "problem": "regular-expression-matching",
+     "why": "Để cuối cùng vì nhiều trường hợp nhất."
+    }
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "id": "big-o",
+   "title": "Big-O: đo độ tốn kém của thuật toán",
+   "topic": "Arrays & Hashing",
+   "source": "extra",
+   "step": 1,
+   "order": 1,
+   "overlap": []
+  },
+  {
+   "id": "csharp-collections",
+   "title": "Bộ đồ nghề C# để làm thuật toán",
+   "topic": "Arrays & Hashing",
+   "source": "extra",
+   "step": 1,
+   "order": 2,
+   "overlap": []
+  },
+  {
+   "id": "dynamic-arrays",
+   "title": "Mảng động: List<T> hoạt động thế nào",
+   "topic": "Arrays & Hashing",
+   "source": "neetcode",
+   "step": 1,
+   "order": 3,
+   "overlap": []
+  },
+  {
+   "id": "hash-usage",
+   "title": "Dùng hash: đổi bộ nhớ lấy tốc độ",
+   "topic": "Arrays & Hashing",
+   "source": "neetcode",
+   "step": 1,
+   "order": 4,
+   "overlap": [
+    "contains-duplicate",
+    "two-sum"
+   ]
+  },
+  {
+   "id": "hash-implementation",
+   "title": "Bên trong Dictionary",
+   "topic": "Arrays & Hashing",
+   "source": "neetcode",
+   "step": 1,
+   "order": 5,
+   "overlap": []
+  },
+  {
+   "id": "prefix-sums",
+   "title": "Mảng cộng dồn (prefix sum)",
+   "topic": "Arrays & Hashing",
+   "source": "neetcode",
+   "step": 1,
+   "order": 6,
+   "overlap": []
+  },
+  {
+   "id": "two-pointers",
+   "title": "Hai con trỏ",
+   "topic": "Two Pointers",
+   "source": "neetcode",
+   "step": 2,
+   "order": 7,
+   "overlap": [
+    "valid-palindrome",
+    "two-sum-ii-input-array-is-sorted"
+   ]
+  },
+  {
+   "id": "stacks",
+   "title": "Stack: vào sau ra trước",
+   "topic": "Stack",
+   "source": "neetcode",
+   "step": 3,
+   "order": 8,
+   "overlap": []
+  },
+  {
+   "id": "monotonic-stack",
+   "title": "Stack đơn điệu",
+   "topic": "Stack",
+   "source": "extra",
+   "step": 3,
+   "order": 9,
+   "overlap": [
+    "daily-temperatures"
+   ]
+  },
+  {
+   "id": "sliding-window-fixed",
+   "title": "Cửa sổ trượt độ dài cố định",
+   "topic": "Sliding Window",
+   "source": "neetcode",
+   "step": 4,
+   "order": 10,
+   "overlap": []
+  },
+  {
+   "id": "sliding-window-variable",
+   "title": "Cửa sổ trượt co giãn",
+   "topic": "Sliding Window",
+   "source": "neetcode",
+   "step": 4,
+   "order": 11,
+   "overlap": []
+  },
+  {
+   "id": "matrix-inplace",
+   "title": "Ma trận: tọa độ, lớp và biến đổi tại chỗ",
+   "topic": "Math & Geometry",
+   "source": "extra",
+   "step": 5,
+   "order": 12,
+   "overlap": []
+  },
+  {
+   "id": "search-array",
+   "title": "Tìm nhị phân trên mảng",
+   "topic": "Binary Search",
+   "source": "neetcode",
+   "step": 6,
+   "order": 13,
+   "overlap": [
+    "binary-search"
+   ]
+  },
+  {
+   "id": "search-range",
+   "title": "Tìm nhị phân trên đáp án",
+   "topic": "Binary Search",
+   "source": "neetcode",
+   "step": 6,
+   "order": 14,
+   "overlap": []
+  },
+  {
+   "id": "rotated-array",
+   "title": "Mảng sắp xếp bị xoay",
+   "topic": "Binary Search",
+   "source": "extra",
+   "step": 6,
+   "order": 15,
+   "overlap": [
+    "find-minimum-in-rotated-sorted-array",
+    "search-in-rotated-sorted-array"
+   ]
+  },
+  {
+   "id": "singly-linked-lists",
+   "title": "Danh sách liên kết đơn",
+   "topic": "Linked List",
+   "source": "neetcode",
+   "step": 7,
+   "order": 16,
+   "overlap": []
+  },
+  {
+   "id": "fast-slow-pointers",
+   "title": "Con trỏ nhanh và chậm",
+   "topic": "Linked List",
+   "source": "neetcode",
+   "step": 7,
+   "order": 17,
+   "overlap": [
+    "linked-list-cycle",
+    "find-the-duplicate-number"
+   ]
+  },
+  {
+   "id": "doubly-linked-lists",
+   "title": "Danh sách liên kết đôi",
+   "topic": "Linked List",
+   "source": "neetcode",
+   "step": 7,
+   "order": 18,
+   "overlap": []
+  },
+  {
+   "id": "bit-operations",
+   "title": "Phép toán bit",
+   "topic": "Bit Manipulation",
+   "source": "neetcode",
+   "step": 8,
+   "order": 19,
+   "overlap": [
+    "number-of-1-bits"
+   ]
+  },
+  {
+   "id": "recursion",
+   "title": "Đệ quy và call stack",
+   "topic": "Trees",
+   "source": "extra",
+   "step": 9,
+   "order": 20,
+   "overlap": []
+  },
+  {
+   "id": "binary-tree-basics",
+   "title": "Cây nhị phân: từ vựng và cách biểu diễn",
+   "topic": "Trees",
+   "source": "extra",
+   "step": 9,
+   "order": 21,
+   "overlap": []
+  },
+  {
+   "id": "depth-first-search",
+   "title": "DFS trên cây: trước, giữa, sau",
+   "topic": "Trees",
+   "source": "neetcode",
+   "step": 9,
+   "order": 22,
+   "overlap": [
+    "maximum-depth-of-binary-tree"
+   ]
+  },
+  {
+   "id": "monotonic-deque",
+   "title": "Hàng đợi hai đầu đơn điệu",
+   "topic": "Sliding Window",
+   "source": "extra",
+   "step": 9,
+   "order": 23,
+   "overlap": [
+    "sliding-window-maximum"
+   ]
+  },
+  {
+   "id": "breadth-first-search",
+   "title": "BFS: duyệt theo tầng",
+   "topic": "Trees",
+   "source": "neetcode",
+   "step": 10,
+   "order": 24,
+   "overlap": [
+    "binary-tree-level-order-traversal"
+   ]
+  },
+  {
+   "id": "bst-insert-remove",
+   "title": "Cây tìm kiếm nhị phân: tìm, chèn, xóa",
+   "topic": "Trees",
+   "source": "neetcode",
+   "step": 10,
+   "order": 25,
+   "overlap": []
+  },
+  {
+   "id": "iterative-dfs",
+   "title": "DFS không đệ quy",
+   "topic": "Trees",
+   "source": "neetcode",
+   "step": 10,
+   "order": 26,
+   "overlap": []
+  },
+  {
+   "id": "bst-sets-maps",
+   "title": "Tập hợp và từ điển có thứ tự",
+   "topic": "Trees",
+   "source": "neetcode",
+   "step": 10,
+   "order": 27,
+   "overlap": []
+  },
+  {
+   "id": "heap-properties",
+   "title": "Heap là gì",
+   "topic": "Heap / Priority Queue",
+   "source": "neetcode",
+   "step": 11,
+   "order": 28,
+   "overlap": []
+  },
+  {
+   "id": "heap-push-pop",
+   "title": "Thêm và lấy khỏi heap",
+   "topic": "Heap / Priority Queue",
+   "source": "neetcode",
+   "step": 11,
+   "order": 29,
+   "overlap": []
+  },
+  {
+   "id": "heapify",
+   "title": "Dựng heap trong O(n) và heap sort",
+   "topic": "Heap / Priority Queue",
+   "source": "neetcode",
+   "step": 11,
+   "order": 30,
+   "overlap": []
+  },
+  {
+   "id": "sorting",
+   "title": "Sắp xếp: merge sort, quick sort và quickselect",
+   "topic": "Heap / Priority Queue",
+   "source": "extra",
+   "step": 11,
+   "order": 31,
+   "overlap": [
+    "kth-largest-element-in-an-array"
+   ]
+  },
+  {
+   "id": "number-math",
+   "title": "Số học cho thuật toán",
+   "topic": "Math & Geometry",
+   "source": "extra",
+   "step": 12,
+   "order": 32,
+   "overlap": []
+  },
+  {
+   "id": "tree-maze",
+   "title": "Quay lui: thử, đi tiếp, trả lại",
+   "topic": "Backtracking",
+   "source": "neetcode",
+   "step": 13,
+   "order": 33,
+   "overlap": []
+  },
+  {
+   "id": "subsets",
+   "title": "Cây quyết định: lấy hay không lấy",
+   "topic": "Backtracking",
+   "source": "neetcode",
+   "step": 13,
+   "order": 34,
+   "overlap": [
+    "subsets",
+    "subsets-ii"
+   ]
+  },
+  {
+   "id": "combinations",
+   "title": "Tổ hợp và cắt nhánh",
+   "topic": "Backtracking",
+   "source": "neetcode",
+   "step": 13,
+   "order": 35,
+   "overlap": []
+  },
+  {
+   "id": "permutations",
+   "title": "Hoán vị và đánh dấu đã dùng",
+   "topic": "Backtracking",
+   "source": "neetcode",
+   "step": 13,
+   "order": 36,
+   "overlap": [
+    "permutations"
+   ]
+  },
+  {
+   "id": "trie",
+   "title": "Trie: cây tiền tố",
+   "topic": "Tries",
+   "source": "neetcode",
+   "step": 14,
+   "order": 37,
+   "overlap": [
+    "implement-trie-prefix-tree"
+   ]
+  },
+  {
+   "id": "two-heaps",
+   "title": "Hai heap giữ hai nửa",
+   "topic": "Heap / Priority Queue",
+   "source": "neetcode",
+   "step": 14,
+   "order": 38,
+   "overlap": [
+    "find-median-from-data-stream"
+   ]
+  },
+  {
+   "id": "intro-to-graphs",
+   "title": "Đồ thị: đỉnh, cạnh và cách nhìn ra đồ thị",
+   "topic": "Graphs",
+   "source": "neetcode",
+   "step": 15,
+   "order": 39,
+   "overlap": []
+  },
+  {
+   "id": "adjacency-list",
+   "title": "Danh sách kề, DFS và BFS trên đồ thị",
+   "topic": "Graphs",
+   "source": "neetcode",
+   "step": 15,
+   "order": 40,
+   "overlap": []
+  },
+  {
+   "id": "matrix-dfs",
+   "title": "DFS trên lưới",
+   "topic": "Graphs",
+   "source": "neetcode",
+   "step": 15,
+   "order": 41,
+   "overlap": []
+  },
+  {
+   "id": "matrix-bfs",
+   "title": "BFS trên lưới và BFS nhiều nguồn",
+   "topic": "Graphs",
+   "source": "neetcode",
+   "step": 15,
+   "order": 42,
+   "overlap": []
+  },
+  {
+   "id": "topological-sort",
+   "title": "Sắp xếp topo",
+   "topic": "Graphs",
+   "source": "neetcode",
+   "step": 16,
+   "order": 43,
+   "overlap": [
+    "course-schedule",
+    "course-schedule-ii"
+   ]
+  },
+  {
+   "id": "union-find",
+   "title": "Union-Find: gộp nhóm",
+   "topic": "Graphs",
+   "source": "extra",
+   "step": 16,
+   "order": 44,
+   "overlap": []
+  },
+  {
+   "id": "dp-1d",
+   "title": "Quy hoạch động một chiều",
+   "topic": "1-D Dynamic Programming",
+   "source": "neetcode",
+   "step": 17,
+   "order": 45,
+   "overlap": []
+  },
+  {
+   "id": "palindromes",
+   "title": "Chuỗi đối xứng: nở từ tâm",
+   "topic": "1-D Dynamic Programming",
+   "source": "neetcode",
+   "step": 17,
+   "order": 46,
+   "overlap": [
+    "longest-palindromic-substring",
+    "palindromic-substrings"
+   ]
+  },
+  {
+   "id": "knapsack-unbounded",
+   "title": "Balo không giới hạn",
+   "topic": "1-D Dynamic Programming",
+   "source": "neetcode",
+   "step": 17,
+   "order": 47,
+   "overlap": []
+  },
+  {
+   "id": "knapsack-01",
+   "title": "Balo 0/1",
+   "topic": "1-D Dynamic Programming",
+   "source": "neetcode",
+   "step": 17,
+   "order": 48,
+   "overlap": []
+  },
+  {
+   "id": "intervals",
+   "title": "Làm việc với đoạn thời gian",
+   "topic": "Intervals",
+   "source": "extra",
+   "step": 18,
+   "order": 49,
+   "overlap": []
+  },
+  {
+   "id": "kadane",
+   "title": "Thuật toán Kadane",
+   "topic": "Greedy",
+   "source": "neetcode",
+   "step": 19,
+   "order": 50,
+   "overlap": [
+    "maximum-subarray"
+   ]
+  },
+  {
+   "id": "greedy",
+   "title": "Tư duy tham lam và cách kiểm chứng",
+   "topic": "Greedy",
+   "source": "extra",
+   "step": 19,
+   "order": 51,
+   "overlap": []
+  },
+  {
+   "id": "dijkstra",
+   "title": "Dijkstra: đường ngắn nhất có trọng số",
+   "topic": "Advanced Graphs",
+   "source": "neetcode",
+   "step": 20,
+   "order": 52,
+   "overlap": []
+  },
+  {
+   "id": "prim",
+   "title": "Prim: cây khung nhỏ nhất, mọc từ một đỉnh",
+   "topic": "Advanced Graphs",
+   "source": "neetcode",
+   "step": 20,
+   "order": 53,
+   "overlap": [
+    "min-cost-to-connect-all-points"
+   ]
+  },
+  {
+   "id": "kruskal",
+   "title": "Kruskal: cây khung nhỏ nhất bằng cách xếp cạnh",
+   "topic": "Advanced Graphs",
+   "source": "neetcode",
+   "step": 20,
+   "order": 54,
+   "overlap": []
+  },
+  {
+   "id": "bellman-ford",
+   "title": "Bellman-Ford: nới cạnh theo vòng",
+   "topic": "Advanced Graphs",
+   "source": "extra",
+   "step": 20,
+   "order": 55,
+   "overlap": [
+    "cheapest-flights-within-k-stops"
+   ]
+  },
+  {
+   "id": "dp-2d",
+   "title": "Quy hoạch động hai chiều",
+   "topic": "2-D Dynamic Programming",
+   "source": "neetcode",
+   "step": 21,
+   "order": 56,
+   "overlap": []
+  },
+  {
+   "id": "lcs",
+   "title": "Dãy con chung và họ hàng",
+   "topic": "2-D Dynamic Programming",
+   "source": "neetcode",
+   "step": 21,
+   "order": 57,
+   "overlap": [
+    "longest-common-subsequence"
+   ]
+  },
+  {
+   "id": "dp-state-machine",
+   "title": "DP theo trạng thái",
+   "topic": "2-D Dynamic Programming",
+   "source": "extra",
+   "step": 21,
+   "order": 58,
+   "overlap": []
+  },
+  {
+   "id": "hierholzer",
+   "title": "Đường đi Euler: qua mỗi cạnh đúng một lần",
+   "topic": "Advanced Graphs",
+   "source": "extra",
+   "step": 21,
+   "order": 59,
+   "overlap": [
+    "reconstruct-itinerary"
+   ]
+  },
+  {
+   "id": "interval-dp",
+   "title": "DP trên đoạn",
+   "topic": "2-D Dynamic Programming",
+   "source": "extra",
+   "step": 22,
+   "order": 60,
+   "overlap": []
+  }
+ ],
+ "problems": [
+  {
+   "id": "contains-duplicate",
+   "name": "Contains Duplicate",
+   "topic": "Arrays & Hashing",
+   "difficulty": "Easy",
+   "step": 1,
+   "order": 1,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/duplicate-integer/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/contains-duplicate/"
+  },
+  {
+   "id": "valid-anagram",
+   "name": "Valid Anagram",
+   "topic": "Arrays & Hashing",
+   "difficulty": "Easy",
+   "step": 1,
+   "order": 2,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/is-anagram/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/valid-anagram/"
+  },
+  {
+   "id": "two-sum",
+   "name": "Two Sum",
+   "topic": "Arrays & Hashing",
+   "difficulty": "Easy",
+   "step": 1,
+   "order": 3,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/two-integer-sum/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/two-sum/"
+  },
+  {
+   "id": "group-anagrams",
+   "name": "Group Anagrams",
+   "topic": "Arrays & Hashing",
+   "difficulty": "Medium",
+   "step": 1,
+   "order": 4,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/anagram-groups/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/group-anagrams/"
+  },
+  {
+   "id": "top-k-frequent-elements",
+   "name": "Top K Frequent Elements",
+   "topic": "Arrays & Hashing",
+   "difficulty": "Medium",
+   "step": 1,
+   "order": 5,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/top-k-elements-in-list/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/top-k-frequent-elements/"
+  },
+  {
+   "id": "encode-and-decode-strings",
+   "name": "Encode and Decode Strings",
+   "topic": "Arrays & Hashing",
+   "difficulty": "Medium",
+   "step": 1,
+   "order": 6,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/string-encode-and-decode/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/encode-and-decode-strings/"
+  },
+  {
+   "id": "valid-sudoku",
+   "name": "Valid Sudoku",
+   "topic": "Arrays & Hashing",
+   "difficulty": "Medium",
+   "step": 1,
+   "order": 7,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/valid-sudoku/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/valid-sudoku/"
+  },
+  {
+   "id": "longest-consecutive-sequence",
+   "name": "Longest Consecutive Sequence",
+   "topic": "Arrays & Hashing",
+   "difficulty": "Medium",
+   "step": 1,
+   "order": 8,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/longest-consecutive-sequence/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/longest-consecutive-sequence/"
+  },
+  {
+   "id": "product-of-array-except-self",
+   "name": "Product of Array Except Self",
+   "topic": "Arrays & Hashing",
+   "difficulty": "Medium",
+   "step": 1,
+   "order": 9,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/products-of-array-discluding-self/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/product-of-array-except-self/"
+  },
+  {
+   "id": "valid-palindrome",
+   "name": "Valid Palindrome",
+   "topic": "Two Pointers",
+   "difficulty": "Easy",
+   "step": 2,
+   "order": 10,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/is-palindrome/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/valid-palindrome/"
+  },
+  {
+   "id": "two-sum-ii-input-array-is-sorted",
+   "name": "Two Sum II Input Array Is Sorted",
+   "topic": "Two Pointers",
+   "difficulty": "Medium",
+   "step": 2,
+   "order": 11,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/two-integer-sum-ii/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
+  },
+  {
+   "id": "3sum",
+   "name": "3Sum",
+   "topic": "Two Pointers",
+   "difficulty": "Medium",
+   "step": 2,
+   "order": 12,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/three-integer-sum/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/3sum/"
+  },
+  {
+   "id": "container-with-most-water",
+   "name": "Container With Most Water",
+   "topic": "Two Pointers",
+   "difficulty": "Medium",
+   "step": 2,
+   "order": 13,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/max-water-container/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/container-with-most-water/"
+  },
+  {
+   "id": "valid-parentheses",
+   "name": "Valid Parentheses",
+   "topic": "Stack",
+   "difficulty": "Easy",
+   "step": 3,
+   "order": 14,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/validate-parentheses/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/valid-parentheses/"
+  },
+  {
+   "id": "min-stack",
+   "name": "Min Stack",
+   "topic": "Stack",
+   "difficulty": "Medium",
+   "step": 3,
+   "order": 15,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/minimum-stack/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/min-stack/"
+  },
+  {
+   "id": "evaluate-reverse-polish-notation",
+   "name": "Evaluate Reverse Polish Notation",
+   "topic": "Stack",
+   "difficulty": "Medium",
+   "step": 3,
+   "order": 16,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/evaluate-reverse-polish-notation/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/evaluate-reverse-polish-notation/"
+  },
+  {
+   "id": "daily-temperatures",
+   "name": "Daily Temperatures",
+   "topic": "Stack",
+   "difficulty": "Medium",
+   "step": 3,
+   "order": 17,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/daily-temperatures/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/daily-temperatures/"
+  },
+  {
+   "id": "car-fleet",
+   "name": "Car Fleet",
+   "topic": "Stack",
+   "difficulty": "Medium",
+   "step": 3,
+   "order": 18,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/car-fleet/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/car-fleet/"
+  },
+  {
+   "id": "best-time-to-buy-and-sell-stock",
+   "name": "Best Time to Buy and Sell Stock",
+   "topic": "Sliding Window",
+   "difficulty": "Easy",
+   "step": 4,
+   "order": 19,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/buy-and-sell-crypto/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+  },
+  {
+   "id": "permutation-in-string",
+   "name": "Permutation in String",
+   "topic": "Sliding Window",
+   "difficulty": "Medium",
+   "step": 4,
+   "order": 20,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/permutation-string/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/permutation-in-string/"
+  },
+  {
+   "id": "longest-substring-without-repeating-characters",
+   "name": "Longest Substring Without Repeating Characters",
+   "topic": "Sliding Window",
+   "difficulty": "Medium",
+   "step": 4,
+   "order": 21,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/longest-substring-without-duplicates/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+  },
+  {
+   "id": "longest-repeating-character-replacement",
+   "name": "Longest Repeating Character Replacement",
+   "topic": "Sliding Window",
+   "difficulty": "Medium",
+   "step": 4,
+   "order": 22,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/longest-repeating-substring-with-replacement/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/longest-repeating-character-replacement/"
+  },
+  {
+   "id": "trapping-rain-water",
+   "name": "Trapping Rain Water",
+   "topic": "Two Pointers",
+   "difficulty": "Hard",
+   "step": 4,
+   "order": 23,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/trapping-rain-water/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/trapping-rain-water/"
+  },
+  {
+   "id": "set-matrix-zeroes",
+   "name": "Set Matrix Zeroes",
+   "topic": "Math & Geometry",
+   "difficulty": "Medium",
+   "step": 5,
+   "order": 24,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/set-zeroes-in-matrix/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/set-matrix-zeroes/"
+  },
+  {
+   "id": "rotate-image",
+   "name": "Rotate Image",
+   "topic": "Math & Geometry",
+   "difficulty": "Medium",
+   "step": 5,
+   "order": 25,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/rotate-matrix/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/rotate-image/"
+  },
+  {
+   "id": "spiral-matrix",
+   "name": "Spiral Matrix",
+   "topic": "Math & Geometry",
+   "difficulty": "Medium",
+   "step": 5,
+   "order": 26,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/spiral-matrix/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/spiral-matrix/"
+  },
+  {
+   "id": "binary-search",
+   "name": "Binary Search",
+   "topic": "Binary Search",
+   "difficulty": "Easy",
+   "step": 6,
+   "order": 27,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/binary-search/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/binary-search/"
+  },
+  {
+   "id": "search-a-2d-matrix",
+   "name": "Search a 2D Matrix",
+   "topic": "Binary Search",
+   "difficulty": "Medium",
+   "step": 6,
+   "order": 28,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/search-2d-matrix/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/search-a-2d-matrix/"
+  },
+  {
+   "id": "time-based-key-value-store",
+   "name": "Time Based Key Value Store",
+   "topic": "Binary Search",
+   "difficulty": "Medium",
+   "step": 6,
+   "order": 29,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/time-based-key-value-store/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/time-based-key-value-store/"
+  },
+  {
+   "id": "koko-eating-bananas",
+   "name": "Koko Eating Bananas",
+   "topic": "Binary Search",
+   "difficulty": "Medium",
+   "step": 6,
+   "order": 30,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/eating-bananas/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/koko-eating-bananas/"
+  },
+  {
+   "id": "find-minimum-in-rotated-sorted-array",
+   "name": "Find Minimum in Rotated Sorted Array",
+   "topic": "Binary Search",
+   "difficulty": "Medium",
+   "step": 6,
+   "order": 31,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/find-minimum-in-rotated-sorted-array/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"
+  },
+  {
+   "id": "search-in-rotated-sorted-array",
+   "name": "Search in Rotated Sorted Array",
+   "topic": "Binary Search",
+   "difficulty": "Medium",
+   "step": 6,
+   "order": 32,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/find-target-in-rotated-sorted-array/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+  },
+  {
+   "id": "largest-rectangle-in-histogram",
+   "name": "Largest Rectangle in Histogram",
+   "topic": "Stack",
+   "difficulty": "Hard",
+   "step": 6,
+   "order": 33,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/largest-rectangle-in-histogram/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/largest-rectangle-in-histogram/"
+  },
+  {
+   "id": "reverse-linked-list",
+   "name": "Reverse Linked List",
+   "topic": "Linked List",
+   "difficulty": "Easy",
+   "step": 7,
+   "order": 34,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/reverse-a-linked-list/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/reverse-linked-list/"
+  },
+  {
+   "id": "merge-two-sorted-lists",
+   "name": "Merge Two Sorted Lists",
+   "topic": "Linked List",
+   "difficulty": "Easy",
+   "step": 7,
+   "order": 35,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/merge-two-sorted-linked-lists/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/merge-two-sorted-lists/"
+  },
+  {
+   "id": "add-two-numbers",
+   "name": "Add Two Numbers",
+   "topic": "Linked List",
+   "difficulty": "Medium",
+   "step": 7,
+   "order": 36,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/add-two-numbers/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/add-two-numbers/"
+  },
+  {
+   "id": "copy-list-with-random-pointer",
+   "name": "Copy List With Random Pointer",
+   "topic": "Linked List",
+   "difficulty": "Medium",
+   "step": 7,
+   "order": 37,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/copy-linked-list-with-random-pointer/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/copy-list-with-random-pointer/"
+  },
+  {
+   "id": "linked-list-cycle",
+   "name": "Linked List Cycle",
+   "topic": "Linked List",
+   "difficulty": "Easy",
+   "step": 7,
+   "order": 38,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/linked-list-cycle-detection/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/linked-list-cycle/"
+  },
+  {
+   "id": "remove-nth-node-from-end-of-list",
+   "name": "Remove Nth Node From End of List",
+   "topic": "Linked List",
+   "difficulty": "Medium",
+   "step": 7,
+   "order": 39,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/remove-node-from-end-of-linked-list/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
+  },
+  {
+   "id": "reorder-list",
+   "name": "Reorder List",
+   "topic": "Linked List",
+   "difficulty": "Medium",
+   "step": 7,
+   "order": 40,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/reorder-linked-list/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/reorder-list/"
+  },
+  {
+   "id": "find-the-duplicate-number",
+   "name": "Find the Duplicate Number",
+   "topic": "Linked List",
+   "difficulty": "Medium",
+   "step": 7,
+   "order": 41,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/find-duplicate-integer/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/find-the-duplicate-number/"
+  },
+  {
+   "id": "lru-cache",
+   "name": "LRU Cache",
+   "topic": "Linked List",
+   "difficulty": "Medium",
+   "step": 7,
+   "order": 42,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/lru-cache/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/lru-cache/"
+  },
+  {
+   "id": "minimum-window-substring",
+   "name": "Minimum Window Substring",
+   "topic": "Sliding Window",
+   "difficulty": "Hard",
+   "step": 7,
+   "order": 43,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/minimum-window-with-characters/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/minimum-window-substring/"
+  },
+  {
+   "id": "single-number",
+   "name": "Single Number",
+   "topic": "Bit Manipulation",
+   "difficulty": "Easy",
+   "step": 8,
+   "order": 44,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/single-number/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/single-number/"
+  },
+  {
+   "id": "number-of-1-bits",
+   "name": "Number of 1 Bits",
+   "topic": "Bit Manipulation",
+   "difficulty": "Easy",
+   "step": 8,
+   "order": 45,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/number-of-one-bits/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/number-of-1-bits/"
+  },
+  {
+   "id": "counting-bits",
+   "name": "Counting Bits",
+   "topic": "Bit Manipulation",
+   "difficulty": "Easy",
+   "step": 8,
+   "order": 46,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/counting-bits/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/counting-bits/"
+  },
+  {
+   "id": "reverse-bits",
+   "name": "Reverse Bits",
+   "topic": "Bit Manipulation",
+   "difficulty": "Easy",
+   "step": 8,
+   "order": 47,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/reverse-bits/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/reverse-bits/"
+  },
+  {
+   "id": "missing-number",
+   "name": "Missing Number",
+   "topic": "Bit Manipulation",
+   "difficulty": "Easy",
+   "step": 8,
+   "order": 48,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/missing-number/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/missing-number/"
+  },
+  {
+   "id": "sum-of-two-integers",
+   "name": "Sum of Two Integers",
+   "topic": "Bit Manipulation",
+   "difficulty": "Medium",
+   "step": 8,
+   "order": 49,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/sum-of-two-integers/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/sum-of-two-integers/"
+  },
+  {
+   "id": "reverse-integer",
+   "name": "Reverse Integer",
+   "topic": "Bit Manipulation",
+   "difficulty": "Medium",
+   "step": 8,
+   "order": 50,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/reverse-integer/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/reverse-integer/"
+  },
+  {
+   "id": "invert-binary-tree",
+   "name": "Invert Binary Tree",
+   "topic": "Trees",
+   "difficulty": "Easy",
+   "step": 9,
+   "order": 51,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/invert-a-binary-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/invert-binary-tree/"
+  },
+  {
+   "id": "maximum-depth-of-binary-tree",
+   "name": "Maximum Depth of Binary Tree",
+   "topic": "Trees",
+   "difficulty": "Easy",
+   "step": 9,
+   "order": 52,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/depth-of-binary-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/maximum-depth-of-binary-tree/"
+  },
+  {
+   "id": "same-tree",
+   "name": "Same Tree",
+   "topic": "Trees",
+   "difficulty": "Easy",
+   "step": 9,
+   "order": 53,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/same-binary-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/same-tree/"
+  },
+  {
+   "id": "subtree-of-another-tree",
+   "name": "Subtree of Another Tree",
+   "topic": "Trees",
+   "difficulty": "Easy",
+   "step": 9,
+   "order": 54,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/subtree-of-a-binary-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/subtree-of-another-tree/"
+  },
+  {
+   "id": "balanced-binary-tree",
+   "name": "Balanced Binary Tree",
+   "topic": "Trees",
+   "difficulty": "Easy",
+   "step": 9,
+   "order": 55,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/balanced-binary-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/balanced-binary-tree/"
+  },
+  {
+   "id": "diameter-of-binary-tree",
+   "name": "Diameter of Binary Tree",
+   "topic": "Trees",
+   "difficulty": "Easy",
+   "step": 9,
+   "order": 56,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/binary-tree-diameter/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/diameter-of-binary-tree/"
+  },
+  {
+   "id": "count-good-nodes-in-binary-tree",
+   "name": "Count Good Nodes in Binary Tree",
+   "topic": "Trees",
+   "difficulty": "Medium",
+   "step": 9,
+   "order": 57,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/count-good-nodes-in-binary-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/count-good-nodes-in-binary-tree/"
+  },
+  {
+   "id": "sliding-window-maximum",
+   "name": "Sliding Window Maximum",
+   "topic": "Sliding Window",
+   "difficulty": "Hard",
+   "step": 9,
+   "order": 58,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/sliding-window-maximum/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/sliding-window-maximum/"
+  },
+  {
+   "id": "binary-tree-level-order-traversal",
+   "name": "Binary Tree Level Order Traversal",
+   "topic": "Trees",
+   "difficulty": "Medium",
+   "step": 10,
+   "order": 59,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/level-order-traversal-of-binary-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/binary-tree-level-order-traversal/"
+  },
+  {
+   "id": "binary-tree-right-side-view",
+   "name": "Binary Tree Right Side View",
+   "topic": "Trees",
+   "difficulty": "Medium",
+   "step": 10,
+   "order": 60,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/binary-tree-right-side-view/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/binary-tree-right-side-view/"
+  },
+  {
+   "id": "lowest-common-ancestor-of-a-binary-search-tree",
+   "name": "Lowest Common Ancestor of a Binary Search Tree",
+   "topic": "Trees",
+   "difficulty": "Medium",
+   "step": 10,
+   "order": 61,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/lowest-common-ancestor-in-binary-search-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/"
+  },
+  {
+   "id": "validate-binary-search-tree",
+   "name": "Validate Binary Search Tree",
+   "topic": "Trees",
+   "difficulty": "Medium",
+   "step": 10,
+   "order": 62,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/valid-binary-search-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/validate-binary-search-tree/"
+  },
+  {
+   "id": "kth-smallest-element-in-a-bst",
+   "name": "Kth Smallest Element in a BST",
+   "topic": "Trees",
+   "difficulty": "Medium",
+   "step": 10,
+   "order": 63,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/kth-smallest-integer-in-bst/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/"
+  },
+  {
+   "id": "construct-binary-tree-from-preorder-and-inorder-traversal",
+   "name": "Construct Binary Tree from Preorder and Inorder Traversal",
+   "topic": "Trees",
+   "difficulty": "Medium",
+   "step": 10,
+   "order": 64,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/binary-tree-from-preorder-and-inorder-traversal/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/"
+  },
+  {
+   "id": "reverse-nodes-in-k-group",
+   "name": "Reverse Nodes in K Group",
+   "topic": "Linked List",
+   "difficulty": "Hard",
+   "step": 10,
+   "order": 65,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/reverse-nodes-in-k-group/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/reverse-nodes-in-k-group/"
+  },
+  {
+   "id": "kth-largest-element-in-a-stream",
+   "name": "Kth Largest Element in a Stream",
+   "topic": "Heap / Priority Queue",
+   "difficulty": "Easy",
+   "step": 11,
+   "order": 66,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/kth-largest-integer-in-a-stream/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
+  },
+  {
+   "id": "last-stone-weight",
+   "name": "Last Stone Weight",
+   "topic": "Heap / Priority Queue",
+   "difficulty": "Easy",
+   "step": 11,
+   "order": 67,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/last-stone-weight/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/last-stone-weight/"
+  },
+  {
+   "id": "k-closest-points-to-origin",
+   "name": "K Closest Points to Origin",
+   "topic": "Heap / Priority Queue",
+   "difficulty": "Medium",
+   "step": 11,
+   "order": 68,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/k-closest-points-to-origin/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/k-closest-points-to-origin/"
+  },
+  {
+   "id": "kth-largest-element-in-an-array",
+   "name": "Kth Largest Element in an Array",
+   "topic": "Heap / Priority Queue",
+   "difficulty": "Medium",
+   "step": 11,
+   "order": 69,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/kth-largest-element-in-an-array/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+  },
+  {
+   "id": "task-scheduler",
+   "name": "Task Scheduler",
+   "topic": "Heap / Priority Queue",
+   "difficulty": "Medium",
+   "step": 11,
+   "order": 70,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/task-scheduling/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/task-scheduler/"
+  },
+  {
+   "id": "design-twitter",
+   "name": "Design Twitter",
+   "topic": "Heap / Priority Queue",
+   "difficulty": "Medium",
+   "step": 11,
+   "order": 71,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/design-twitter-feed/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/design-twitter/"
+  },
+  {
+   "id": "merge-k-sorted-lists",
+   "name": "Merge K Sorted Lists",
+   "topic": "Linked List",
+   "difficulty": "Hard",
+   "step": 11,
+   "order": 72,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/merge-k-sorted-linked-lists/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/merge-k-sorted-lists/"
+  },
+  {
+   "id": "plus-one",
+   "name": "Plus One",
+   "topic": "Math & Geometry",
+   "difficulty": "Easy",
+   "step": 12,
+   "order": 73,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/plus-one/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/plus-one/"
+  },
+  {
+   "id": "happy-number",
+   "name": "Happy Number",
+   "topic": "Math & Geometry",
+   "difficulty": "Easy",
+   "step": 12,
+   "order": 74,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/non-cyclical-number/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/happy-number/"
+  },
+  {
+   "id": "powx-n",
+   "name": "Pow(x, n)",
+   "topic": "Math & Geometry",
+   "difficulty": "Medium",
+   "step": 12,
+   "order": 75,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/pow-x-n/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/powx-n/"
+  },
+  {
+   "id": "multiply-strings",
+   "name": "Multiply Strings",
+   "topic": "Math & Geometry",
+   "difficulty": "Medium",
+   "step": 12,
+   "order": 76,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/multiply-strings/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/multiply-strings/"
+  },
+  {
+   "id": "detect-squares",
+   "name": "Detect Squares",
+   "topic": "Math & Geometry",
+   "difficulty": "Medium",
+   "step": 12,
+   "order": 77,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/count-squares/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/detect-squares/"
+  },
+  {
+   "id": "subsets",
+   "name": "Subsets",
+   "topic": "Backtracking",
+   "difficulty": "Medium",
+   "step": 13,
+   "order": 78,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/subsets/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/subsets/"
+  },
+  {
+   "id": "subsets-ii",
+   "name": "Subsets II",
+   "topic": "Backtracking",
+   "difficulty": "Medium",
+   "step": 13,
+   "order": 79,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/subsets-ii/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/subsets-ii/"
+  },
+  {
+   "id": "combination-sum",
+   "name": "Combination Sum",
+   "topic": "Backtracking",
+   "difficulty": "Medium",
+   "step": 13,
+   "order": 80,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/combination-target-sum/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/combination-sum/"
+  },
+  {
+   "id": "combination-sum-ii",
+   "name": "Combination Sum II",
+   "topic": "Backtracking",
+   "difficulty": "Medium",
+   "step": 13,
+   "order": 81,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/combination-target-sum-ii/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/combination-sum-ii/"
+  },
+  {
+   "id": "letter-combinations-of-a-phone-number",
+   "name": "Letter Combinations of a Phone Number",
+   "topic": "Backtracking",
+   "difficulty": "Medium",
+   "step": 13,
+   "order": 82,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/combinations-of-a-phone-number/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+  },
+  {
+   "id": "generate-parentheses",
+   "name": "Generate Parentheses",
+   "topic": "Backtracking",
+   "difficulty": "Medium",
+   "step": 13,
+   "order": 83,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/generate-parentheses/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/generate-parentheses/"
+  },
+  {
+   "id": "palindrome-partitioning",
+   "name": "Palindrome Partitioning",
+   "topic": "Backtracking",
+   "difficulty": "Medium",
+   "step": 13,
+   "order": 84,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/palindrome-partitioning/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/palindrome-partitioning/"
+  },
+  {
+   "id": "permutations",
+   "name": "Permutations",
+   "topic": "Backtracking",
+   "difficulty": "Medium",
+   "step": 13,
+   "order": 85,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/permutations/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/permutations/"
+  },
+  {
+   "id": "word-search",
+   "name": "Word Search",
+   "topic": "Backtracking",
+   "difficulty": "Medium",
+   "step": 13,
+   "order": 86,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/search-for-word/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/word-search/"
+  },
+  {
+   "id": "binary-tree-maximum-path-sum",
+   "name": "Binary Tree Maximum Path Sum",
+   "topic": "Trees",
+   "difficulty": "Hard",
+   "step": 13,
+   "order": 87,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/binary-tree-maximum-path-sum/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
+  },
+  {
+   "id": "implement-trie-prefix-tree",
+   "name": "Implement Trie Prefix Tree",
+   "topic": "Tries",
+   "difficulty": "Medium",
+   "step": 14,
+   "order": 88,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/implement-prefix-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/implement-trie-prefix-tree/"
+  },
+  {
+   "id": "design-add-and-search-words-data-structure",
+   "name": "Design Add and Search Words Data Structure",
+   "topic": "Tries",
+   "difficulty": "Medium",
+   "step": 14,
+   "order": 89,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/design-word-search-data-structure/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/design-add-and-search-words-data-structure/"
+  },
+  {
+   "id": "find-median-from-data-stream",
+   "name": "Find Median From Data Stream",
+   "topic": "Heap / Priority Queue",
+   "difficulty": "Hard",
+   "step": 14,
+   "order": 90,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/find-median-in-a-data-stream/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/find-median-from-data-stream/"
+  },
+  {
+   "id": "serialize-and-deserialize-binary-tree",
+   "name": "Serialize and Deserialize Binary Tree",
+   "topic": "Trees",
+   "difficulty": "Hard",
+   "step": 14,
+   "order": 91,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/serialize-and-deserialize-binary-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"
+  },
+  {
+   "id": "clone-graph",
+   "name": "Clone Graph",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 15,
+   "order": 92,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/clone-graph/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/clone-graph/"
+  },
+  {
+   "id": "number-of-islands",
+   "name": "Number of Islands",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 15,
+   "order": 93,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/count-number-of-islands/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/number-of-islands/"
+  },
+  {
+   "id": "max-area-of-island",
+   "name": "Max Area of Island",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 15,
+   "order": 94,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/max-area-of-island/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/max-area-of-island/"
+  },
+  {
+   "id": "surrounded-regions",
+   "name": "Surrounded Regions",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 15,
+   "order": 95,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/surrounded-regions/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/surrounded-regions/"
+  },
+  {
+   "id": "pacific-atlantic-water-flow",
+   "name": "Pacific Atlantic Water Flow",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 15,
+   "order": 96,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/pacific-atlantic-water-flow/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/pacific-atlantic-water-flow/"
+  },
+  {
+   "id": "rotting-oranges",
+   "name": "Rotting Oranges",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 15,
+   "order": 97,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/rotting-fruit/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/rotting-oranges/"
+  },
+  {
+   "id": "walls-and-gates",
+   "name": "Walls and Gates",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 15,
+   "order": 98,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/islands-and-treasure/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/walls-and-gates/"
+  },
+  {
+   "id": "word-search-ii",
+   "name": "Word Search II",
+   "topic": "Tries",
+   "difficulty": "Hard",
+   "step": 15,
+   "order": 99,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/search-for-word-ii/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/word-search-ii/"
+  },
+  {
+   "id": "course-schedule",
+   "name": "Course Schedule",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 16,
+   "order": 100,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/course-schedule/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/course-schedule/"
+  },
+  {
+   "id": "course-schedule-ii",
+   "name": "Course Schedule II",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 16,
+   "order": 101,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/course-schedule-ii/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/course-schedule-ii/"
+  },
+  {
+   "id": "number-of-connected-components-in-an-undirected-graph",
+   "name": "Number of Connected Components in an Undirected Graph",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 16,
+   "order": 102,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/count-connected-components/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/"
+  },
+  {
+   "id": "graph-valid-tree",
+   "name": "Graph Valid Tree",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 16,
+   "order": 103,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/valid-tree/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/graph-valid-tree/"
+  },
+  {
+   "id": "redundant-connection",
+   "name": "Redundant Connection",
+   "topic": "Graphs",
+   "difficulty": "Medium",
+   "step": 16,
+   "order": 104,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/redundant-connection/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/redundant-connection/"
+  },
+  {
+   "id": "n-queens",
+   "name": "N Queens",
+   "topic": "Backtracking",
+   "difficulty": "Hard",
+   "step": 16,
+   "order": 105,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/n-queens/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/n-queens/"
+  },
+  {
+   "id": "climbing-stairs",
+   "name": "Climbing Stairs",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Easy",
+   "step": 17,
+   "order": 106,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/climbing-stairs/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/climbing-stairs/"
+  },
+  {
+   "id": "min-cost-climbing-stairs",
+   "name": "Min Cost Climbing Stairs",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Easy",
+   "step": 17,
+   "order": 107,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/min-cost-climbing-stairs/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/min-cost-climbing-stairs/"
+  },
+  {
+   "id": "house-robber",
+   "name": "House Robber",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 108,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/house-robber/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/house-robber/"
+  },
+  {
+   "id": "house-robber-ii",
+   "name": "House Robber II",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 109,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/house-robber-ii/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/house-robber-ii/"
+  },
+  {
+   "id": "decode-ways",
+   "name": "Decode Ways",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 110,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/decode-ways/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/decode-ways/"
+  },
+  {
+   "id": "word-break",
+   "name": "Word Break",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 111,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/word-break/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/word-break/"
+  },
+  {
+   "id": "maximum-product-subarray",
+   "name": "Maximum Product Subarray",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 112,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/maximum-product-subarray/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/maximum-product-subarray/"
+  },
+  {
+   "id": "longest-increasing-subsequence",
+   "name": "Longest Increasing Subsequence",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 113,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/longest-increasing-subsequence/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/longest-increasing-subsequence/"
+  },
+  {
+   "id": "palindromic-substrings",
+   "name": "Palindromic Substrings",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 114,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/palindromic-substrings/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/palindromic-substrings/"
+  },
+  {
+   "id": "longest-palindromic-substring",
+   "name": "Longest Palindromic Substring",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 115,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/longest-palindromic-substring/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/longest-palindromic-substring/"
+  },
+  {
+   "id": "coin-change",
+   "name": "Coin Change",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 116,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/coin-change/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/coin-change/"
+  },
+  {
+   "id": "partition-equal-subset-sum",
+   "name": "Partition Equal Subset Sum",
+   "topic": "1-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 17,
+   "order": 117,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/partition-equal-subset-sum/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/partition-equal-subset-sum/"
+  },
+  {
+   "id": "word-ladder",
+   "name": "Word Ladder",
+   "topic": "Graphs",
+   "difficulty": "Hard",
+   "step": 17,
+   "order": 118,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/word-ladder/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/word-ladder/"
+  },
+  {
+   "id": "meeting-rooms",
+   "name": "Meeting Rooms",
+   "topic": "Intervals",
+   "difficulty": "Easy",
+   "step": 18,
+   "order": 119,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/meeting-schedule/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/meeting-rooms/"
+  },
+  {
+   "id": "merge-intervals",
+   "name": "Merge Intervals",
+   "topic": "Intervals",
+   "difficulty": "Medium",
+   "step": 18,
+   "order": 120,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/merge-intervals/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/merge-intervals/"
+  },
+  {
+   "id": "insert-interval",
+   "name": "Insert Interval",
+   "topic": "Intervals",
+   "difficulty": "Medium",
+   "step": 18,
+   "order": 121,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/insert-new-interval/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/insert-interval/"
+  },
+  {
+   "id": "non-overlapping-intervals",
+   "name": "Non Overlapping Intervals",
+   "topic": "Intervals",
+   "difficulty": "Medium",
+   "step": 18,
+   "order": 122,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/non-overlapping-intervals/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/non-overlapping-intervals/"
+  },
+  {
+   "id": "meeting-rooms-ii",
+   "name": "Meeting Rooms II",
+   "topic": "Intervals",
+   "difficulty": "Medium",
+   "step": 18,
+   "order": 123,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/meeting-schedule-ii/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/meeting-rooms-ii/"
+  },
+  {
+   "id": "median-of-two-sorted-arrays",
+   "name": "Median of Two Sorted Arrays",
+   "topic": "Binary Search",
+   "difficulty": "Hard",
+   "step": 18,
+   "order": 124,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/median-of-two-sorted-arrays/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/median-of-two-sorted-arrays/"
+  },
+  {
+   "id": "maximum-subarray",
+   "name": "Maximum Subarray",
+   "topic": "Greedy",
+   "difficulty": "Medium",
+   "step": 19,
+   "order": 125,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/maximum-subarray/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/maximum-subarray/"
+  },
+  {
+   "id": "jump-game",
+   "name": "Jump Game",
+   "topic": "Greedy",
+   "difficulty": "Medium",
+   "step": 19,
+   "order": 126,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/jump-game/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/jump-game/"
+  },
+  {
+   "id": "jump-game-ii",
+   "name": "Jump Game II",
+   "topic": "Greedy",
+   "difficulty": "Medium",
+   "step": 19,
+   "order": 127,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/jump-game-ii/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/jump-game-ii/"
+  },
+  {
+   "id": "gas-station",
+   "name": "Gas Station",
+   "topic": "Greedy",
+   "difficulty": "Medium",
+   "step": 19,
+   "order": 128,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/gas-station/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/gas-station/"
+  },
+  {
+   "id": "hand-of-straights",
+   "name": "Hand of Straights",
+   "topic": "Greedy",
+   "difficulty": "Medium",
+   "step": 19,
+   "order": 129,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/hand-of-straights/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/hand-of-straights/"
+  },
+  {
+   "id": "merge-triplets-to-form-target-triplet",
+   "name": "Merge Triplets to Form Target Triplet",
+   "topic": "Greedy",
+   "difficulty": "Medium",
+   "step": 19,
+   "order": 130,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/merge-triplets-to-form-target/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/merge-triplets-to-form-target-triplet/"
+  },
+  {
+   "id": "partition-labels",
+   "name": "Partition Labels",
+   "topic": "Greedy",
+   "difficulty": "Medium",
+   "step": 19,
+   "order": 131,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/partition-labels/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/partition-labels/"
+  },
+  {
+   "id": "valid-parenthesis-string",
+   "name": "Valid Parenthesis String",
+   "topic": "Greedy",
+   "difficulty": "Medium",
+   "step": 19,
+   "order": 132,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/valid-parenthesis-string/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/valid-parenthesis-string/"
+  },
+  {
+   "id": "minimum-interval-to-include-each-query",
+   "name": "Minimum Interval to Include Each Query",
+   "topic": "Intervals",
+   "difficulty": "Hard",
+   "step": 19,
+   "order": 133,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/minimum-interval-including-query/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/minimum-interval-to-include-each-query/"
+  },
+  {
+   "id": "network-delay-time",
+   "name": "Network Delay Time",
+   "topic": "Advanced Graphs",
+   "difficulty": "Medium",
+   "step": 20,
+   "order": 134,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/network-delay-time/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/network-delay-time/"
+  },
+  {
+   "id": "min-cost-to-connect-all-points",
+   "name": "Min Cost to Connect All Points",
+   "topic": "Advanced Graphs",
+   "difficulty": "Medium",
+   "step": 20,
+   "order": 135,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/min-cost-to-connect-points/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/min-cost-to-connect-all-points/"
+  },
+  {
+   "id": "cheapest-flights-within-k-stops",
+   "name": "Cheapest Flights Within K Stops",
+   "topic": "Advanced Graphs",
+   "difficulty": "Medium",
+   "step": 20,
+   "order": 136,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/cheapest-flight-path/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+  },
+  {
+   "id": "swim-in-rising-water",
+   "name": "Swim in Rising Water",
+   "topic": "Advanced Graphs",
+   "difficulty": "Hard",
+   "step": 20,
+   "order": 137,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/swim-in-rising-water/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/swim-in-rising-water/"
+  },
+  {
+   "id": "unique-paths",
+   "name": "Unique Paths",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 21,
+   "order": 138,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/count-paths/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/unique-paths/"
+  },
+  {
+   "id": "coin-change-ii",
+   "name": "Coin Change II",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 21,
+   "order": 139,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/coin-change-ii/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/coin-change-ii/"
+  },
+  {
+   "id": "target-sum",
+   "name": "Target Sum",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 21,
+   "order": 140,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/target-sum/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/target-sum/"
+  },
+  {
+   "id": "longest-common-subsequence",
+   "name": "Longest Common Subsequence",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 21,
+   "order": 141,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/longest-common-subsequence/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/longest-common-subsequence/"
+  },
+  {
+   "id": "edit-distance",
+   "name": "Edit Distance",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 21,
+   "order": 142,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/edit-distance/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/edit-distance/"
+  },
+  {
+   "id": "interleaving-string",
+   "name": "Interleaving String",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 21,
+   "order": 143,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/interleaving-string/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/interleaving-string/"
+  },
+  {
+   "id": "best-time-to-buy-and-sell-stock-with-cooldown",
+   "name": "Best Time to Buy and Sell Stock with Cooldown",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Medium",
+   "step": 21,
+   "order": 144,
+   "returning": false,
+   "neetcode": "https://neetcode.io/problems/buy-and-sell-crypto-with-cooldown/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/"
+  },
+  {
+   "id": "alien-dictionary",
+   "name": "Alien Dictionary",
+   "topic": "Advanced Graphs",
+   "difficulty": "Hard",
+   "step": 21,
+   "order": 145,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/foreign-dictionary/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/alien-dictionary/"
+  },
+  {
+   "id": "reconstruct-itinerary",
+   "name": "Reconstruct Itinerary",
+   "topic": "Advanced Graphs",
+   "difficulty": "Hard",
+   "step": 21,
+   "order": 146,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/reconstruct-flight-path/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/reconstruct-itinerary/"
+  },
+  {
+   "id": "longest-increasing-path-in-a-matrix",
+   "name": "Longest Increasing Path in a Matrix",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Hard",
+   "step": 22,
+   "order": 147,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/longest-increasing-path-in-matrix/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/"
+  },
+  {
+   "id": "distinct-subsequences",
+   "name": "Distinct Subsequences",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Hard",
+   "step": 22,
+   "order": 148,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/count-subsequences/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/distinct-subsequences/"
+  },
+  {
+   "id": "burst-balloons",
+   "name": "Burst Balloons",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Hard",
+   "step": 22,
+   "order": 149,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/burst-balloons/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/burst-balloons/"
+  },
+  {
+   "id": "regular-expression-matching",
+   "name": "Regular Expression Matching",
+   "topic": "2-D Dynamic Programming",
+   "difficulty": "Hard",
+   "step": 22,
+   "order": 150,
+   "returning": true,
+   "neetcode": "https://neetcode.io/problems/regular-expression-matching/question?list=neetcode150",
+   "leetcode": "https://leetcode.com/problems/regular-expression-matching/"
+  }
+ ]
+}
