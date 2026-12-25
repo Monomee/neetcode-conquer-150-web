@@ -25,6 +25,47 @@ const problem = getProblem(Astro.props.id);
   </select>
 </div>
 
+<script>
+  import { isDue, load, onProgress, save, today, type Entry } from '../lib/progress';
+
+  const alert = document.createElement('p');
+  alert.className = 'save-error';
+  alert.setAttribute('role', 'alert');
+  document.body.append(alert);
+
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-problem]')].map((row) => ({
+    id: row.dataset.problem!,
+    select: row.querySelector('select')!,
+    due: row.querySelector<HTMLElement>('[data-due]')!,
+  }));
+
+  const render = (progress = load()) => {
+    const now = today();
+    for (const { id, select, due } of rows) {
+      const entry = progress[id];
+      select.value = select.dataset.status = entry?.status ?? '';
+      due.hidden = !entry || !isDue(entry, now);
+    }
+  };
+  onProgress(render);
+
+  for (const { id, select } of rows) {
+    select.addEventListener('change', () => {
+      const progress = load(); // đọc lại để không ghi đè thay đổi từ tab khác
+      if (select.value) {
+        progress[id] = { status: select.value as Entry['status'], date: today() };
+      } else {
+        delete progress[id];
+      }
+      const saved = save(progress);
+      if (!saved) render();
+      alert.textContent = saved
+        ? ''
+        : 'Chưa lưu được: trình duyệt đang chặn trang lưu dữ liệu. Hãy tắt chế độ ẩn danh hoặc cho phép trang lưu dữ liệu.';
+    });
+  }
+</script>
+
 <style>
   .row {
     display: grid;

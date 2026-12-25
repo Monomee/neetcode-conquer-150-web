@@ -9,11 +9,14 @@
   --text: light-dark(#1b2229, #e3e8ed);
   --muted: light-dark(#56626e, #9ba8b5);
   --line: light-dark(#d5dce3, #303941);
+  --panel: light-dark(#f3f6f9, #1a2027);
+  --code-bg: light-dark(#ffffff, #10141a);
   --cell-line: light-dark(#8593a1, #66727e);
   --link: light-dark(#1a5fb4, #8ab8f0);
 
   /* Bảng màu chung với phần minh họa, xem docs/PLAN.md mục 7. */
   --now: light-dark(#c47a00, #f0b24a);
+  --now-bg: light-dark(#fdeecb, #46340f);
   --held: light-dark(#1a5fb4, #8ab8f0);
   --held-bg: light-dark(#e0ecfa, #1d3450);
   --done: light-dark(#1b7341, #67cf93);
@@ -30,6 +33,12 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 400 1.0625rem/1.7 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+code,
+svg {
+  /* Người học phải thấy đúng ký tự cần gõ: >= và ++, không phải ký hiệu nối. */
+  font-variant-ligatures: none;
 }
 
 code {
@@ -91,6 +100,12 @@ main {
   padding-block: 2rem 4rem;
 }
 
+/* Trang bài học: hình và code được rộng hơn cột chữ. */
+.wide header nav,
+.wide main {
+  max-width: 64rem;
+}
+
 .muted {
   color: var(--muted);
 }
@@ -141,4 +156,23 @@ select {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.save-error {
+  position: fixed;
+  z-index: 2;
+  inset: auto 1rem 1rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  border: 2px dashed var(--wrong);
+  background: var(--bg);
+  padding: 0.75rem 1rem;
+}
+
+.save-error:empty {
+  display: none;
 }

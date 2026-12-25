@@ -15,7 +15,6 @@ import { stages, stepAnchor, stepProblems, steps } from '../lib/roadmap';
     Đi lần lượt từng bước: học các bài của một cụm rồi làm ngay bài tập của cụm đó. Bước có nhãn
     "ngày nhẹ" làm xen lúc nào cũng được. Link bài tập mở ở tab mới.
   </p>
-  <p id="save-error" role="alert"></p>
 
   {
     stages.map((stage) => (
@@ -150,62 +149,20 @@ import { stages, stepAnchor, stepProblems, steps } from '../lib/roadmap';
   .why p {
     margin: 0.25rem 0 0.75rem;
   }
-
-  #save-error:empty {
-    display: none;
-  }
-
-  #save-error {
-    position: sticky;
-    z-index: 2;
-    top: 0.5rem;
-    border: 2px dashed var(--wrong);
-    background: var(--bg);
-    padding: 0.75rem 1rem;
-  }
 </style>
 
 <script>
   import { paintCells } from '../lib/cells';
-  import { isDue, load, onProgress, save, today, type Entry } from '../lib/progress';
+  import { onProgress } from '../lib/progress';
 
-  const rows = [...document.querySelectorAll<HTMLElement>('[data-problem]')].map((row) => ({
-    id: row.dataset.problem!,
-    select: row.querySelector('select')!,
-    due: row.querySelector<HTMLElement>('[data-due]')!,
-  }));
-
-  const render = (progress = load()) => {
+  onProgress((progress) => {
     paintCells(progress);
-    const now = today();
-    for (const { id, select, due } of rows) {
-      const entry = progress[id];
-      select.value = select.dataset.status = entry?.status ?? '';
-      due.hidden = !entry || !isDue(entry, now);
-    }
     for (const step of document.querySelectorAll('.step')) {
       step.querySelector('[data-done]')!.textContent = String(
         step.querySelectorAll('[data-cell][data-status]').length,
       );
     }
-  };
-  onProgress(render);
-
-  for (const { id, select } of rows) {
-    select.addEventListener('change', () => {
-      const progress = load(); // đọc lại để không ghi đè thay đổi từ tab khác
-      if (select.value) {
-        progress[id] = { status: select.value as Entry['status'], date: today() };
-      } else {
-        delete progress[id];
-      }
-      const saved = save(progress);
-      if (!saved) render();
-      document.getElementById('save-error')!.textContent = saved
-        ? ''
-        : 'Chưa lưu được: trình duyệt đang chặn trang lưu dữ liệu. Hãy tắt chế độ ẩn danh hoặc cho phép trang lưu dữ liệu.';
-    });
-  }
+  });
 
   // Link tới một bài hay một bước: mở đúng bước chứa nó rồi cuộn tới.
   const openTarget = () => {

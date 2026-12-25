@@ -1,0 +1,83 @@
+---
+// Hiện một #region của samples/Lessons/<file>.cs. Không dán code C# vào MDX.
+import { Code } from 'astro:components';
+import { extract } from '../lib/sample';
+
+interface Props {
+  file: string;
+  region: string;
+  label?: string;
+}
+const { file, region, label } = Astro.props;
+const sources = import.meta.glob<string>('../../samples/Lessons/*.cs', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const { code, labels } = extract(sources[`../../samples/Lessons/${file}.cs`]!, region);
+const names = Object.entries(labels);
+---
+
+<figure class="sample">
+  {label && <figcaption>{label}</figcaption>}
+  <Code
+    code={code}
+    lang="csharp"
+    themes={{ light: 'github-light', dark: 'github-dark' }}
+    defaultColor={false}
+    transformers={[
+      {
+        line(node, number) {
+          const name = names.find(([, line]) => line === number)?.[0];
+          if (name) node.properties['data-line'] = name;
+        },
+      },
+    ]}
+  />
+</figure>
+
+<style is:global>
+  .sample {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .sample figcaption {
+    margin-bottom: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .sample pre {
+    margin: 0;
+    padding: 0.75rem 0;
+    overflow: auto;
+    border: 1px solid var(--line);
+    background: var(--code-bg);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    tab-size: 4;
+  }
+
+  .sample code {
+    display: grid;
+    width: max-content;
+    min-width: 100%;
+    font-size: inherit;
+  }
+
+  .sample .line {
+    min-height: 1lh;
+    padding: 0 1rem 0 0.75rem;
+    border-left: 4px solid transparent;
+  }
+
+  .sample .line.active {
+    border-color: var(--now);
+    background: var(--now-bg);
+  }
+
+  .sample pre span {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
+</style>

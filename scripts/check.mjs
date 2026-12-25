@@ -38,6 +38,7 @@ const spec = read('docs/LESSONS.md').split(/^### /m);
 for (const id of written) {
   expect(lessonIds.includes(id), `${id}.mdx không có trong roadmap.json`);
   expect(existsSync(`samples/Lessons/${id}.cs`), `${id}: thiếu samples/Lessons/${id}.cs`);
+  expect(!read(`${lessonsDir}/${id}.mdx`).includes('```'), `${id}.mdx: code phải nằm trong samples/, không dán vào MDX`);
   const page = `dist/bai/${id}/index.html`;
   if (!existsSync(page)) {
     errors.push(`${id}: chưa build ra ${page}`);

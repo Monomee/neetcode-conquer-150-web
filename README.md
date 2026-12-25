@@ -18,6 +18,8 @@ npm run check
 
 `npm run check` kiểm tra kiểu, chạy test, build thử, rồi rà dữ liệu và link. Nên chạy trước mỗi commit.
 
+Code C# mẫu nằm trong `samples/`, test bằng `dotnet test samples` (cần .NET SDK 11). GitHub Actions cũng chạy các test này nên máy không bắt buộc phải cài.
+
 ## Tài liệu
 
 - [Kế hoạch dựng web](docs/PLAN.md)

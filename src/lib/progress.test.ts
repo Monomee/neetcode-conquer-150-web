@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { isDue, load, merge, nextItem, parse, save, serialize, type Progress } from './progress';
+import { isDue, lessonKey, load, merge, nextItem, parse, save, serialize, type Progress } from './progress';
 
 const solved = (date: string) => ({ status: 'solved', date }) as const;
 const hint = (date: string) => ({ status: 'hint', date }) as const;
@@ -34,6 +34,15 @@ test('đã làm bài chính phía sau thì không kéo về bài tùy chọn đ�
 
 test('bài chính bị bỏ sót thì vẫn kéo về', () => {
   expect(nextItem(items, { b: solved('2026-12-01') })?.id).toBe('a');
+});
+
+test('bài học trùng id với bài tập thì vẫn đánh dấu riêng', () => {
+  const both = [
+    { id: lessonKey('subsets'), optional: true },
+    { id: 'subsets', optional: false },
+  ];
+  expect(nextItem(both, {})?.id).toBe(lessonKey('subsets'));
+  expect(nextItem(both, { [lessonKey('subsets')]: solved('2026-12-01') })?.id).toBe('subsets');
 });
 
 test('hết bài chính thì quay lại bài tùy chọn, hết sạch thì không còn bài nào', () => {

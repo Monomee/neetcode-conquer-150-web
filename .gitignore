@@ -3,6 +3,7 @@ dist/
 .astro/
 bin/
 obj/
+.nuget/
 .env*
 .DS_Store
 .claude/settings.local.json

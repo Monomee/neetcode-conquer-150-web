@@ -73,7 +73,7 @@ Mỗi bài có một hàm thuần nhận input, trả về danh sách khung hìn
 type Frame = {
   view: ViewState;      // trạng thái để vẽ
   note: string;         // một câu tiếng Việt: vừa làm gì, vì sao
-  line?: number;        // dòng trong code C# của ví dụ
+  line?: string;        // nhãn "//# ten" cuối dòng trong code C# của ví dụ
   vars?: Record<string, string | number>;
 };
 ```
@@ -87,6 +87,13 @@ Bộ điều khiển dùng chung cho bài chạy từng bước: chạy/dừng, 
 - Tôn trọng `prefers-reduced-motion`. Câu `note` nằm trong vùng `aria-live`.
 - Dùng được trên màn hình rộng 360 px.
 - Mỗi hàm có test: khung cuối phải khớp kết quả của một cách làm đơn giản trên input ngẫu nhiên, và ca rỗng không lỗi.
+
+### Thêm một bài học
+
+1. `samples/Lessons/<id>.cs`: mỗi đoạn code hiện trên web nằm trong một `#region ten`, kể cả code sai ở mục Lỗi hay gặp. Dòng cần sáng lên khi chạy hình thì thêm `//# nhan` ở cuối, web tự bỏ phần này. Dòng trong cặp Sai/Sửa nên dài tối đa khoảng 52 ký tự, chú thích dài thì để ở dòng trên.
+2. `samples/Tests/<id>.cs`: so với cách làm đơn giản trên input ngẫu nhiên, và chứng minh code sai thật sự sai.
+3. `src/viz/<id>.ts`: `kind` là `steps` (nhập dữ liệu rồi chạy), `actions` (bấm thao tác) hoặc `direct` (kéo đoạn, hình đổi ngay). Thêm `<id>.test.ts` so khung cuối với cách làm đơn giản. `viz.test.ts` tự kiểm tra các luật chung: vừa khung 360 px, có lời ở mọi bước, nhãn dòng code có thật.
+4. `src/content/lessons/<id>.mdx`: dùng `<Viz name code />`, `<Sample file region label />`, `<Quiz question options answer>`, và `<div class="pair">` cho cặp Sai/Sửa. Mục "Làm bài" do khuôn trang tự thêm.
 
 ## 7. Thiết kế
 

@@ -2,18 +2,48 @@
 import Backup from '../components/Backup.astro';
 import Cells from '../components/Cells.astro';
 import Base from '../layouts/Base.astro';
-import { getProblem, problemAnchor, stages, stepAnchor, stepProblems, steps } from '../lib/roadmap';
+import { lessonKey } from '../lib/progress';
+import {
+  getLesson,
+  getProblem,
+  problemAnchor,
+  stages,
+  stepAnchor,
+  stepProblems,
+  steps,
+  writtenLessons,
+} from '../lib/roadmap';
 import { url } from '../lib/url';
 
-const items = steps.flatMap((step) =>
-  stepProblems(step).map((id) => ({
+// Mọi thứ cần làm, đúng thứ tự lộ trình. Bài học luôn là tùy chọn: đã làm qua bài tập phía sau thì
+// không bị kéo về khi web có thêm bài học mới.
+const items = steps.flatMap((step) => {
+  const where = `Bước ${step.id}: ${step.title}`;
+  const lesson = (id: string) => ({
+    id: lessonKey(id),
+    lesson: true,
+    name: getLesson(id).title,
+    step: where,
+    href: url(`bai/${id}/`),
+    optional: true,
+  });
+  const problem = (id: string, optional: boolean) => ({
     id,
+    lesson: false,
     name: getProblem(id).name,
-    step: `Bước ${step.id}: ${step.title}`,
+    step: where,
     href: url(`lo-trinh/#${problemAnchor(id)}`),
-    optional: step.light || step.hard.some((hard) => hard.problem === id),
-  })),
-);
+    optional,
+  });
+  const written = (ids: string[]) => ids.filter((id) => writtenLessons.has(id)).map(lesson);
+  return [
+    ...step.blocks.flatMap((block) => [
+      ...written(block.lessons),
+      ...block.problems.map((id) => problem(id, step.light)),
+    ]),
+    ...step.hard.flatMap((hard) => [...written(hard.lessons), problem(hard.problem, true)]),
+  ];
+});
 const first = items[0]!;
 ---
 
@@ -124,21 +154,29 @@ const first = items[0]!;
   import { isDue, nextItem, onProgress, today } from '../lib/progress';
   import { paintCells } from '../lib/cells';
 
-  type Item = { id: string; name: string; step: string; href: string; optional: boolean };
+  type Item = {
+    id: string;
+    lesson: boolean;
+    name: string;
+    step: string;
+    href: string;
+    optional: boolean;
+  };
   const byId = (id: string) => document.getElementById(id)!;
   const items: Item[] = JSON.parse(byId('items').textContent!);
+  const problems = items.filter((item) => !item.lesson);
   const button = byId('continue') as HTMLAnchorElement;
   const dueList = byId('due-list');
 
   onProgress((progress) => {
     const next = nextItem(items, progress);
-    paintCells(progress, next?.id);
+    paintCells(progress, nextItem(problems, progress)?.id);
     button.textContent = next ? `Học tiếp: ${next.name}` : 'Xem lại lộ trình';
     button.href = next?.href ?? items[0]!.href;
-    byId('continue-step').textContent = next?.step ?? `Bạn đã làm đủ ${items.length} bài.`;
+    byId('continue-step').textContent = next?.step ?? `Bạn đã làm đủ ${problems.length} bài.`;
 
     const now = today();
-    const due = items.filter(({ id }) => progress[id] && isDue(progress[id], now));
+    const due = problems.filter(({ id }) => progress[id] && isDue(progress[id], now));
     byId('due-count').textContent = due.length
       ? `Có ${due.length} bài cần ôn.`
       : 'Chưa có bài nào đến hạn ôn.';

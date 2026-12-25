@@ -8,7 +8,7 @@ interface Props {
 const lesson = getLesson(Astro.props.id);
 ---
 
-<p>
+<p data-lesson={lesson.id}>
   {
     writtenLessons.has(lesson.id) ? (
       <a href={url(`bai/${lesson.id}/`)}>{lesson.title}</a>
@@ -18,11 +18,29 @@ const lesson = getLesson(Astro.props.id);
       </>
     )
   }
+  <span class="learned" hidden>✓ Đã học</span>
 </p>
+
+<script>
+  import { lessonKey, onProgress } from '../lib/progress';
+
+  onProgress((progress) => {
+    for (const row of document.querySelectorAll<HTMLElement>('[data-lesson]')) {
+      row.querySelector<HTMLElement>('.learned')!.hidden = !progress[lessonKey(row.dataset.lesson!)];
+    }
+  });
+</script>
 
 <style>
   p {
     margin: 0;
     padding: 0.25rem 0;
+  }
+
+  .learned {
+    margin-left: 0.5rem;
+    color: var(--done);
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 </style>

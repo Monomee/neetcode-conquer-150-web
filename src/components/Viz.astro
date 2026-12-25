@@ -1,0 +1,462 @@
+---
+// Khung minh họa. `code` thì đặt code mẫu bên cạnh và sáng dòng đang chạy.
+import Sample from './Sample.astro';
+import type { Viz } from '../viz/core/types';
+
+interface Props {
+  name: string;
+  code?: boolean;
+}
+const { name, code = false } = Astro.props;
+const modules = import.meta.glob<Viz>(['../viz/*.ts', '!../viz/*.test.ts'], {
+  eager: true,
+  import: 'default',
+});
+const viz = modules[`../viz/${name}.ts`];
+if (!viz) throw new Error(`Không có src/viz/${name}.ts`);
+if (code && viz.kind === 'direct') throw new Error(`${name}: hình thao tác trực tiếp không có code`);
+
+const id = `${name}${code ? '-code' : ''}`;
+const first = viz.kind === 'actions' ? {} : viz.presets[0]!.values;
+---
+
+<lesson-viz data-name={name} class="viz">
+  <div class:list={{ 'with-code': code }}>
+  <div class="panel">
+    <div class="presets">
+      {
+        viz.presets.map(({ label }, i) => (
+          <button type="button" data-preset={i}>
+            {label}
+          </button>
+        ))
+      }
+    </div>
+    {
+      viz.kind === 'actions' && (
+        <div class="actions">
+          {viz.actions.map(({ id: op, label }) => (
+            <button type="button" data-op={op}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+    {viz.kind === 'actions' && <p class="error" data-error role="alert" />}
+
+    <div
+      class="stage"
+      tabindex={viz.kind === 'direct' ? undefined : 0}
+      role="group"
+      aria-label={viz.kind === 'direct'
+        ? 'Khung minh họa'
+        : 'Khung minh họa: phím mũi tên để lùi hoặc tới một bước, phím cách để chạy hoặc dừng'}
+    >
+      <svg class:list={{ draggable: viz.kind === 'direct' }} aria-hidden="true"></svg>
+    </div>
+    <noscript><p>Hình minh họa cần JavaScript để chạy.</p></noscript>
+    {
+      viz.kind === 'direct' && (
+        <div class="edges">
+          {[viz.range.start, viz.range.end].map((edge) => (
+            <label>
+              <span>
+                {edge.label} <code>{edge.id}</code>
+              </span>
+              <input type="range" min="0" data-edge={edge.id} />
+              <output />
+            </label>
+          ))}
+        </div>
+      )
+    }
+    <p class="note" aria-live="polite"></p>
+    <dl class="vars"></dl>
+
+    {
+      viz.kind !== 'direct' && (
+        <div class="controls">
+          <button type="button" data-do="reset" aria-label="Về ban đầu" title="Về ban đầu">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h2v10H3zM13 3v10L6 8z" /></svg>
+          </button>
+          <button type="button" data-do="back" aria-label="Lùi một bước" title="Lùi một bước">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3v10L4 8z" /></svg>
+          </button>
+          <button type="button" data-do="play">Chạy</button>
+          <button type="button" data-do="next" aria-label="Tới một bước" title="Tới một bước">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l7-5z" /></svg>
+          </button>
+          <select data-speed aria-label="Tốc độ" autocomplete="off">
+            <option value="3500">Chậm</option>
+            <option value="2000" selected>Vừa</option>
+            <option value="900">Nhanh</option>
+          </select>
+          <input type="range" min="0" value="0" data-scrub aria-label="Bước" />
+          <span class="position" aria-hidden="true"></span>
+        </div>
+      )
+    }
+    {
+      viz.kind !== 'actions' && (
+        <form>
+          <p class="error" id={`${id}-error`} data-error role="alert" />
+          {viz.inputs.map(({ id: field, label, hint }) => (
+            <div>
+              <label for={`${id}-${field}`}>{label}</label>
+              <input
+                id={`${id}-${field}`}
+                name={field}
+                value={first[field]}
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby={`${id}-${field}-hint ${id}-error`}
+              />
+              <small id={`${id}-${field}-hint`}>{hint}</small>
+            </div>
+          ))}
+          <button>Dùng dữ liệu này</button>
+        </form>
+      )
+    }
+  </div>
+  {code && viz.kind !== 'direct' && <Sample {...viz.sample} />}
+  </div>
+</lesson-viz>
+
+<script>
+  import '../viz/core/player';
+</script>
+
+<style is:global>
+  .viz {
+    display: block;
+    container-type: inline-size;
+    margin-block: 1.5rem;
+  }
+
+  .viz .panel {
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 0.75rem;
+  }
+
+  .viz .presets,
+  .viz .actions,
+  .viz form,
+  .viz .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .viz button,
+  .viz select,
+  .viz input:not([type='range']) {
+    min-height: 2.75rem;
+    border: 1px solid var(--cell-line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: inherit;
+    padding: 0.25rem 0.75rem;
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+
+  .viz .presets button {
+    min-height: 2.25rem;
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  .viz button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .viz .actions {
+    margin-top: 0.75rem;
+  }
+
+  .viz form {
+    align-items: end;
+    margin-top: 1rem;
+    border-top: 1px solid var(--line);
+    padding-top: 0.75rem;
+  }
+
+  .viz form .error {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  .viz form div {
+    display: grid;
+    flex: 1 1 12rem;
+    max-width: 20rem;
+  }
+
+  .viz form label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .viz form small {
+    order: -1;
+    grid-row: 2;
+    color: var(--muted);
+  }
+
+  .viz form input {
+    grid-row: 3;
+    width: 100%;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  .viz [aria-invalid] {
+    border: 2px dashed var(--wrong) !important;
+  }
+
+  .viz .error {
+    margin: 0.5rem 0 0;
+    color: var(--wrong);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .viz .error:empty {
+    display: none;
+  }
+
+  .viz .stage {
+    margin-top: 1rem;
+    min-height: 9rem;
+  }
+
+  .viz .stage > svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .viz .draggable {
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .viz .note {
+    min-height: 5.1em;
+    margin: 0.75rem 0 0;
+    max-width: 38rem;
+  }
+
+  .viz .vars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    min-height: 1.7em;
+    margin: 0.25rem 0 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .viz .vars div {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .viz .vars dt {
+    color: var(--muted);
+  }
+
+  .viz .vars dt::after {
+    content: ':';
+  }
+
+  .viz .vars dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .viz .controls {
+    align-items: center;
+  }
+
+  .viz .controls svg {
+    display: block;
+    width: 1rem;
+    fill: currentColor;
+  }
+
+  .viz [data-do='play'] {
+    min-width: 5rem;
+    font-weight: 600;
+  }
+
+  .viz input[type='range'] {
+    accent-color: var(--link);
+    min-width: 0;
+  }
+
+  .viz [data-scrub] {
+    flex: 1 1 8rem;
+    height: 2.75rem;
+  }
+
+  .viz .position {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .viz .edges {
+    display: grid;
+    max-width: 30rem;
+    margin-top: 0.5rem;
+  }
+
+  .viz .edges label {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 1.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.5rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Hình */
+  .viz g {
+    transition: transform 0.45s ease;
+  }
+
+  .viz .still g {
+    transition: none;
+  }
+
+  .viz g text {
+    fill: var(--text);
+    font-size: 0.875rem;
+    dominant-baseline: central;
+  }
+
+  .viz g:is(.token, .name, .index, .pointer) text {
+    text-anchor: middle;
+  }
+
+  .viz g.label text,
+  .viz g.index text {
+    fill: var(--muted);
+  }
+
+  .viz g.index text {
+    font-size: 0.75rem;
+  }
+
+  .viz g:is(.token, .name, .pointer) text {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  .viz g rect {
+    fill: none;
+    stroke: var(--cell-line);
+  }
+
+  .viz g:is(.token, .name) rect {
+    fill: var(--bg);
+  }
+
+  .viz g.name rect {
+    fill: var(--code-bg);
+  }
+
+  .viz .tick,
+  .viz .slash {
+    display: none;
+    fill: none;
+    stroke-width: 2.5;
+  }
+
+  .viz g[data-mark='now'] rect {
+    fill: var(--now-bg);
+    stroke: var(--now);
+    stroke-width: 3.5;
+  }
+
+  .viz g[data-mark='held'] rect {
+    fill: var(--held-bg);
+    stroke: var(--held);
+  }
+
+  .viz g[data-mark='done'] rect {
+    fill: var(--done-bg);
+    stroke: var(--done);
+    stroke-width: 2;
+  }
+
+  .viz g[data-mark='done'] .tick {
+    display: inline;
+    stroke: var(--done);
+  }
+
+  .viz g[data-mark='out'] {
+    opacity: 0.55;
+  }
+
+  .viz g[data-mark='out'] .slash {
+    display: inline;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+  }
+
+  .viz g[data-mark='wrong'] rect {
+    stroke: var(--wrong);
+    stroke-width: 2.5;
+    stroke-dasharray: 5 4;
+  }
+
+  .viz .pulse rect {
+    animation: viz-pulse 0.45s ease 2;
+  }
+
+  @keyframes viz-pulse {
+    50% {
+      fill: var(--now);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .viz g {
+      transition: none;
+    }
+
+    .viz .pulse rect {
+      animation: none;
+    }
+  }
+
+  .with-code .sample pre {
+    max-height: 17rem;
+    border-top: 0;
+  }
+
+  @container (min-width: 50rem) {
+    .with-code {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .with-code .sample {
+      position: relative;
+    }
+
+    /* Code cao bằng khung hình bên cạnh, dài hơn thì cuộn bên trong. */
+    .with-code .sample pre {
+      position: absolute;
+      inset: 0;
+      max-height: none;
+      border-top: 1px solid var(--line);
+      border-left: 0;
+    }
+  }
+</style>

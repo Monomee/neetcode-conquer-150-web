@@ -1,0 +1,122 @@
+---
+description: Vì sao List<T> thêm phần tử nhanh dù mảng có độ dài cố định, và khi nào nó chậm.
+---
+
+## Vấn đề
+
+Mảng trong C# có độ dài cố định: đã cấp 2 ô thì mãi là 2 ô. Nhưng lúc viết game, bạn đâu biết trước sẽ có bao nhiêu viên đạn trên màn hình.
+
+Cách ngây thơ là mỗi lần thêm một viên thì cấp mảng mới dài hơn đúng một ô, rồi chép hết sang. Thêm 10.000 viên theo cách đó phải chép gần 50 triệu lần. `List<T>` làm cùng việc mà chỉ chép khoảng 16.000 lần.
+
+## Hình dung
+
+Bấm **Add** nhiều lần liên tiếp và nhìn "Số lần chép". Lúc nào nó tăng, lúc nào nó đứng yên? Sau đó thử **Insert vào đầu** và nhìn "Số lần dời".
+
+<Viz name="dynamic-arrays" />
+
+## Cơ chế
+
+**Vì sao không nối dài mảng được.** Các ô của mảng nằm liền nhau trong bộ nhớ. Nhờ vậy máy tính ra ngay địa chỉ của `items[i]`, đọc ô nào cũng nhanh như nhau. Cái giá phải trả là không thể nối thêm ô vào đuôi, vì chỗ ngay sau đó có thể đang chứa thứ khác.
+
+**Hai con số khác nhau.** `Count` là số phần tử đang có. `Capacity` là số ô đã giữ sẵn. Khi `Count` còn nhỏ hơn `Capacity`, `Add` chỉ là một phép ghi.
+
+**Vì sao phải gấp đôi.** Mỗi lần đầy, mảng mới dài gấp đôi, nên lần đầy tiếp theo lùi ra xa gấp đôi. Với n lần `Add`, lượt chép cuối tốn không quá n, lượt trước đó một nửa, trước nữa một phần tư… Cộng hết lại vẫn chưa tới 2n.
+
+Chia đều cho n lần `Add` thì mỗi lần chỉ gánh một số phép tính cố định. Cách tính chia đều như vậy gọi là **khấu hao** (amortized). Vài lần `Add` rất đắt, nhưng tính trung bình trên cả chuỗi thì `Add` là O(1).
+
+**Chèn và xóa ở giữa thì khác.** Mảng không được có lỗ, nên `Insert` phải đẩy mọi phần tử phía sau sang phải, còn `RemoveAt` kéo chúng về bên trái. Giữ sẵn bao nhiêu ô cũng không tránh được việc này.
+
+## Code C#
+
+Đây là một `List<T>` thu nhỏ. Chạy lại hình để thấy dòng nào đang làm việc.
+
+<Viz name="dynamic-arrays" code />
+
+`MyList` bắt đầu với 2 ô để bạn sớm thấy cảnh hết chỗ. `List<T>` thật bắt đầu từ 0 ô, lần `Add` đầu tiên lên 4, rồi cũng gấp đôi.
+
+Dòng `items[Count] = default!` trong `RemoveAt` xóa ô thừa ở cuối. Nếu bỏ dòng này, danh sách vẫn chạy đúng, nhưng còn giữ tham chiếu tới object đã xóa nên GC (bộ dọn rác) không thu hồi được.
+
+## Độ phức tạp
+
+| Thao tác | Thời gian | Vì sao |
+|---|---|---|
+| Đọc, ghi `list[i]` | O(1) | Tính thẳng ra địa chỉ |
+| `Add` | O(1) khấu hao, O(n) khi phải cấp lại | Tổng số lần chép của n lần `Add` chưa tới 2n |
+| `Insert`, `RemoveAt` | O(n) | Dời mọi phần tử phía sau |
+| `RemoveAt(Count - 1)` | O(1) | Phía sau không còn gì để dời |
+
+**Bộ nhớ:** O(n). Ngay sau khi gấp đôi, khoảng một nửa số ô đang để trống.
+
+## Dấu hiệu nhận biết
+
+- Chưa biết trước có bao nhiêu phần tử, và chủ yếu thêm vào cuối.
+- Cần nhảy tới phần tử thứ i bất kỳ.
+- Cần sắp xếp, hoặc duyệt đi duyệt lại từ đầu đến cuối.
+- Kết quả trả về là một danh sách dài ngắn tùy dữ liệu.
+
+**Trông giống mà không hợp:** hàng chờ, tức là thêm vào cuối và lấy ra ở đầu. Mỗi lần lấy, `List<T>` phải dời cả danh sách. Dùng `Queue<T>`, nó lấy ở đầu trong O(1).
+
+## Lỗi hay gặp
+
+### Lấy lần lượt bằng RemoveAt(0)
+
+Một vòng lặp trông như O(n) nhưng thật ra là O(n²), vì mỗi lần lấy đều dời phần còn lại.
+
+<div class="pair">
+  <Sample file="dynamic-arrays" region="drain-wrong" label="Sai: O(n²)" />
+  <Sample file="dynamic-arrays" region="drain-right" label="Sửa: đi bằng chỉ số, xong thì dọn một lần" />
+</div>
+
+### Vừa duyệt xuôi vừa xóa
+
+Xóa ô `i` thì phần tử kế tiếp dồn về đúng ô `i`, rồi `i++` nhảy qua nó. Với `5, -1, -2, 7`, bản sai để sót số -2.
+
+<div class="pair">
+  <Sample file="dynamic-arrays" region="remove-wrong" label="Sai: sót phần tử đứng cạnh nhau" />
+  <Sample file="dynamic-arrays" region="remove-right" label="Sửa: duyệt ngược" />
+</div>
+
+Duyệt ngược hết sót, nhưng mỗi lần xóa vẫn phải dời. Khi cần xóa nhiều, `RemoveAll` làm gọn trong một lượt O(n).
+
+### Nhầm Capacity với Count
+
+`new List<int>(n)` giữ sẵn n ô chứ không tạo ra n số 0. Lúc này `Count` vẫn là 0, nên chưa có `squares[0]` để ghi.
+
+<div class="pair">
+  <Sample file="dynamic-arrays" region="capacity-wrong" label="Sai: ArgumentOutOfRangeException" />
+  <Sample file="dynamic-arrays" region="capacity-right" label="Sửa: giữ sẵn chỗ rồi Add" />
+</div>
+
+## Trong Unity
+
+Mỗi lần `List<T>` cấp lại, mảng cũ thành rác, và GC dọn rác giữa trận có thể làm khựng khung hình. Với danh sách đạn hay enemy, hãy đặt sẵn sức chứa, ví dụ `new List<Bullet>(200)`, rồi dùng lại bằng `Clear()`. `Clear()` xóa phần tử nhưng giữ nguyên `Capacity`.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Tạo `new List<int>(8)` rồi `Add` đúng 8 số. Phải chép phần tử sang mảng mới bao nhiêu lần?"
+  options={['0 lần', '4 lần', '8 lần']}
+  answer={0}
+>
+  Đã giữ sẵn 8 ô nên cả 8 lần `Add` đều ghi thẳng. Tới số thứ 9 mới phải cấp mảng mới và chép 8 số sang.
+</Quiz>
+
+<Quiz
+  question="Nếu mỗi lần đầy chỉ nới thêm 10 ô thay vì gấp đôi thì sao?"
+  options={[
+    'Vẫn nhanh như gấp đôi, lại đỡ tốn bộ nhớ',
+    'Tổng số lần chép tăng theo n²',
+    'Thêm được nhiều nhất 10 phần tử',
+  ]}
+  answer={1}
+>
+  Cứ 10 lần `Add` lại chép toàn bộ một lần, dù danh sách đã dài tới đâu. Với 10.000 phần tử là gần 5 triệu lần chép, so với khoảng 16.000 khi gấp đôi.
+</Quiz>
+
+<Quiz
+  question="Danh sách đang có 1.000 số. Thao tác nào rẻ nhất?"
+  options={['`RemoveAt(0)`', '`Insert(500, x)`', '`RemoveAt(999)`']}
+  answer={2}
+>
+  Chi phí nằm ở số phần tử đứng phía sau. Sau vị trí 999 không còn ai nên không phải dời gì. `RemoveAt(0)` dời 999 số, `Insert(500, x)` dời 500 số.
+</Quiz>

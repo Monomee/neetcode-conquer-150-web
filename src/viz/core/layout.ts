@@ -1,0 +1,38 @@
+import type { Frame, Mark, ViewState } from './types';
+import { arrayColumns, arrayNodes } from './views/array';
+import { hashNodes } from './views/hash';
+
+/** Một phần tử SVG đã có tọa độ. Có `w` và `h` thì là một ô, không thì chỉ là chữ. */
+export type Node = {
+  key: string;
+  kind: 'label' | 'index' | 'pointer' | 'slot' | 'token' | 'name';
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  text?: string;
+  mark?: Mark;
+  from?: string;
+  pulse?: boolean;
+  row?: string;
+};
+export type Block = { nodes: Node[]; height: number };
+
+const MAX_CELL = 52;
+const ROW_GAP = 14;
+
+/** Số ô ngang nhiều nhất trong mọi khung, để cỡ ô không đổi khi đang chạy. */
+export const columnsOf = (frames: Frame[]) =>
+  Math.max(1, ...frames.flatMap(({ view }) => view.rows.map(arrayColumns)));
+
+export function layout(view: ViewState, width: number, columns: number): Block {
+  const cell = Math.min(MAX_CELL, width / columns);
+  const nodes: Node[] = [];
+  let height = 0;
+  for (const row of view.rows) {
+    const block = row.kind === 'array' ? arrayNodes(row, cell) : hashNodes(row, width);
+    nodes.push(...block.nodes.map((node) => ({ ...node, y: node.y + height })));
+    height += block.height + ROW_GAP;
+  }
+  return { nodes, height: height - ROW_GAP };
+}

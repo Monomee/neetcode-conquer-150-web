@@ -1,0 +1,46 @@
+import type { Values } from './types';
+
+/** Lỗi do người học nhập sai, hiện ngay cạnh ô `field`. */
+export class InputError extends Error {
+  constructor(
+    public field: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const LIMIT = 99;
+
+export function readInt(values: Values, field: string): number {
+  const text = (values[field] ?? '').trim();
+  if (!/^[+-]?\d+$/.test(text)) throw new InputError(field, `${field} phải là một số nguyên.`);
+  const value = Number(text);
+  if (Math.abs(value) > LIMIT) {
+    throw new InputError(field, `Mỗi số nằm trong khoảng -${LIMIT} đến ${LIMIT} để hình đọc được.`);
+  }
+  return value;
+}
+
+/** Các số nguyên cách nhau bằng dấu phẩy hoặc dấu cách. Để trống là mảng rỗng. */
+export function readInts(values: Values, field: string, max: number): number[] {
+  const parts = (values[field] ?? '').split(/[\s,]+/).filter(Boolean);
+  if (parts.length > max) throw new InputError(field, `Nhập tối đa ${max} số để hình đọc được.`);
+  return parts.map((part) => {
+    if (!/^[+-]?\d+$/.test(part)) {
+      throw new InputError(field, `"${part}" không phải số nguyên. Ví dụ đúng: 3, -1, 4.`);
+    }
+    return readInt({ [field]: part }, field);
+  });
+}
+
+export function readWord(values: Values, field: string, max: number): string[] {
+  const chars = [...(values[field] ?? '').trim().normalize('NFC')];
+  if (chars.length > max) {
+    throw new InputError(field, `Nhập tối đa ${max} ký tự để hình đọc được.`);
+  }
+  if (!chars.every((char) => /[\p{L}\p{N}]/u.test(char))) {
+    throw new InputError(field, 'Chỉ dùng chữ cái và chữ số, không có dấu cách.');
+  }
+  return chars;
+}

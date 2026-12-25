@@ -1,5 +1,9 @@
 export type Entry = { status: 'solved' | 'hint'; date: string }; // date: YYYY-MM-DD, giờ địa phương
+/** Khóa là id bài tập, hoặc `lessonKey(id)` cho bài học (đã học xong thì là 'solved'). */
 export type Progress = Record<string, Entry>;
+
+// Có tiền tố vì vài bài học trùng id với bài tập, ví dụ "subsets".
+export const lessonKey = (id: string) => `hoc/${id}`;
 
 // Trang GitHub Pages của cùng tài khoản dùng chung localStorage nên khóa cần tiền tố.
 const KEY = 'neetcode150:tien-do';

@@ -1,0 +1,60 @@
+/** Nghĩa của màu, giống nhau ở mọi bài (docs/PLAN.md mục 7). */
+export type Mark = 'now' | 'held' | 'done' | 'out' | 'wrong';
+
+/** `key` giữ nguyên giữa hai khung thì ô trượt sang chỗ mới. `from` là khóa của ô mà nó bay ra. */
+type Moving = { key: string; mark?: Mark; from?: string };
+export type Cell = Moving & { text: string };
+export type Entry = Moving & { name: string; value: string; pulse?: boolean };
+
+export type ArrayRow = {
+  kind: 'array';
+  id: string;
+  label: string;
+  cells: (Cell | null)[]; // null là ô trống
+  shift?: number; // lệch sang phải bao nhiêu ô, để xếp hai hàng so le
+  pointers?: { index: number; label: string }[]; // có mặt ở mọi khung nếu hàng có con trỏ
+};
+export type HashRow = { kind: 'hash'; id: string; label: string; entries: Entry[] };
+export type ViewState = { rows: (ArrayRow | HashRow)[] };
+
+export type Frame = {
+  view: ViewState;
+  note: string; // một câu tiếng Việt: vừa làm gì, vì sao
+  line?: string; // nhãn "//# ten" trong code mẫu
+  vars?: Record<string, string | number>;
+};
+
+export type Values = Record<string, string>;
+type Input = { id: string; label: string; hint: string };
+type Sample = { file: string; region: string };
+
+/** Nhập dữ liệu, thuật toán chạy ra danh sách khung. */
+export type StepsViz = {
+  kind: 'steps';
+  sample: Sample;
+  inputs: Input[];
+  presets: { label: string; values: Values }[];
+  frames(values: Values): Frame[];
+};
+
+/** Người học bấm thao tác, mỗi thao tác nối thêm khung vào cuối. */
+export type ActionsViz = {
+  kind: 'actions';
+  sample: Sample;
+  actions: { id: string; label: string }[];
+  presets: { label: string; ops: string[] }[];
+  blocked(ops: string[], id: string): string | undefined; // lý do không bấm được
+  frames(ops: string[]): Frame[];
+};
+
+/** Người học kéo hai mép của một đoạn, hình đổi ngay. `values` chứa cả hai mép. */
+export type DirectViz = {
+  kind: 'direct';
+  inputs: Input[];
+  presets: { label: string; values: Values }[];
+  range: { row: string; start: Input; end: Input };
+  size(values: Values): number;
+  show(values: Values): Frame;
+};
+
+export type Viz = StepsViz | ActionsViz | DirectViz;
