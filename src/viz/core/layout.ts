@@ -3,6 +3,7 @@ import { arrayColumns, arrayNodes } from './views/array';
 import { bucketNodes } from './views/buckets';
 import { chartNodes } from './views/chart';
 import { hashNodes } from './views/hash';
+import { stackNodes } from './views/stack';
 
 /** Một phần tử SVG đã có tọa độ. Có `w` và `h` thì là một ô, không thì chỉ là chữ. */
 export type Node = {
@@ -38,6 +39,8 @@ function nodesOf(row: ViewState['rows'][number], width: number, cell: number): B
       return chartNodes(row, width);
     case 'buckets':
       return bucketNodes(row, width);
+    case 'stack':
+      return stackNodes(row, width);
   }
 }
 

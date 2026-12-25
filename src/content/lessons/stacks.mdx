@@ -1,0 +1,135 @@
+---
+description: Chồng dữ liệu chỉ lấy được ở đỉnh, và vì sao giới hạn đó lại đúng thứ nhiều bài toán cần.
+---
+
+## Vấn đề
+
+Cho một chuỗi. Hễ có hai ký tự giống nhau đứng cạnh nhau thì xóa cả hai, lặp lại cho tới khi hết. Với `cabbad`: xóa `bb` còn `caad`, lúc này `aa` mới đứng cạnh nhau, xóa tiếp còn `cd`.
+
+Cách ngây thơ là xóa một cặp rồi quét lại từ đầu, xấu nhất tốn O(n²). Nhưng xóa xong một cặp, thứ duy nhất đổi là ký tự **ngay trước đó** lộ ra. Ta chỉ cần nhớ sao cho lấy lại được ký tự gần nhất thật nhanh.
+
+## Hình dung
+
+Đặt vài chiếc đĩa bằng **Push**, rồi lấy ra bằng **Pop**. So thứ tự ở hàng "Đã lấy ra" với thứ tự bạn đặt vào.
+
+<Viz name="stacks" />
+
+## Cơ chế
+
+**Stack** là chồng đĩa: chỉ đặt lên trên cùng và chỉ lấy từ trên cùng. Vì vậy cái vào sau ra trước, tiếng Anh viết tắt là LIFO (last in, first out).
+
+Ba thao tác, tất cả đều O(1):
+
+- `Push(x)`: đặt x lên đỉnh.
+- `Pop()`: lấy cái ở đỉnh ra và trả về nó.
+- `Peek()`: xem cái ở đỉnh, không lấy ra.
+
+**Vì sao nhanh.** Bên trong `Stack<T>` là một mảng, đỉnh nằm ở cuối. Thêm và bớt ở cuối thì không phải dời ai. Khi hết chỗ, nó cấp mảng dài gấp đôi như `List<T>`, nên `Push` là O(1) khấu hao.
+
+**Giới hạn chính là điểm mạnh.** Stack không cho nhìn vào giữa, nhưng nó luôn trả lời ngay được một câu: **cái gần nhất còn dang dở là gì?** Xong việc với cái đó thì Pop, và cái dang dở trước nó tự lộ ra. Bạn không phải tự nhớ đường quay lại.
+
+Bạn đã dùng stack mỗi ngày mà không để ý. Hàm A gọi hàm B, B gọi hàm C: C xong thì về B, B xong mới về A. C# giữ thứ tự đó trong một stack, gọi là **call stack**.
+
+## Code C#
+
+<div class="pair">
+
+**Ba thao tác cơ bản.** Sau đoạn này `top` và `gone` đều là 20, và trong stack còn lại một đĩa là 10.
+
+<Sample file="stacks" region="basics" />
+
+</div>
+
+Xóa các cặp ký tự giống nhau đứng cạnh. Mỗi ký tự mới chỉ cần so với đỉnh.
+
+<Viz name="stacks-pairs" code />
+
+<div class="pair">
+
+**Lịch sử Undo.** Mỗi lần sửa, cất bản cũ lên stack. Bấm Undo thì lấy bản trên cùng ra. Bấm nhiều lần thì lùi dần, đúng thứ tự ngược lại với lúc sửa. `TryPop` lo luôn trường hợp không còn gì để lùi.
+
+<Sample file="stacks" region="editor" />
+
+</div>
+
+## Độ phức tạp
+
+| Việc | Thời gian | Bộ nhớ phụ |
+|---|---|---|
+| `Push`, `Pop`, `Peek` | O(1), `Push` là khấu hao | Không thêm |
+| Xóa cặp đứng cạnh | O(n): mỗi ký tự vào một lần, ra nhiều nhất một lần | O(n): khi không có cặp nào |
+| Undo | O(1) cho mỗi lần lùi | Mỗi lần sửa giữ một bản |
+
+Tìm một phần tử nằm giữa stack vẫn là O(n). Cần tìm thì stack không phải lựa chọn đúng.
+
+## Dấu hiệu nhận biết
+
+- Thứ xuất hiện gần nhất phải được xử lý trước.
+- Cấu trúc lồng nhau: việc bắt đầu sau phải xong trước.
+- Cần quay lui đúng một bước, rồi một bước nữa.
+- Xử lý xong một phần tử thì phải xét lại phần tử ngay trước nó.
+
+**Trông giống mà không dùng được:** xử lý theo thứ tự đến, ai tới trước làm trước. Đó là `Queue`. Dùng stack ở đây thì người tới đầu tiên phải chờ lâu nhất.
+
+## Lỗi hay gặp
+
+### Pop khi stack rỗng
+
+`Pop` và `Peek` ném `InvalidOperationException` khi không còn gì. Hãy kiểm tra `Count > 0` trước, hoặc dùng `TryPop` và `TryPeek`.
+
+<div class="pair">
+  <Sample file="stacks" region="pop-empty-wrong" label="Sai: ném lỗi khi rỗng" />
+  <Sample file="stacks" region="pop-empty-right" label="Sửa: TryPop trả về true hoặc false" />
+</div>
+
+### Quên rằng stack đọc ra bị ngược
+
+`ToArray` và `foreach` trên stack đi từ đỉnh xuống đáy. Muốn thứ tự ban đầu thì phải đảo lại.
+
+<div class="pair">
+  <Sample file="stacks" region="order-wrong" label="Sai: kết quả bị ngược" />
+  <Sample file="stacks" region="order-right" label="Sửa: đảo lại trước khi dùng" />
+</div>
+
+### Pop trong lúc foreach
+
+`foreach` không cho sửa collection đang duyệt. Vòng lặp chạy tới lượt thứ hai thì ném lỗi.
+
+<div class="pair">
+  <Sample file="stacks" region="clear-wrong" label="Sai: InvalidOperationException" />
+  <Sample file="stacks" region="clear-right" label="Sửa: lặp tới khi hết" />
+</div>
+
+## Trong Unity
+
+Màn hình UI là một stack: mở popup thì Push, bấm Back thì Pop, và màn hình ngay bên dưới tự hiện lại. Nhờ vậy popup mở từ màn hình nào cũng quay về đúng chỗ đó mà không cần viết riêng từng trường hợp.
+
+## Tự kiểm tra
+
+<Quiz
+  question="Push 1, Push 2, Pop, Push 3, Pop, Pop. Các số được lấy ra theo thứ tự nào?"
+  options={['1, 2, 3', '2, 3, 1', '3, 2, 1']}
+  answer={1}
+>
+  Lần Pop đầu, đỉnh là 2. Sau đó 3 được đặt lên trên 1, nên lấy 3 rồi mới tới 1. Thứ tự ra phụ thuộc vào lúc nào bạn Pop, không phải lúc nào cũng là đảo ngược hoàn toàn.
+</Quiz>
+
+<Quiz
+  question="Trong bài xóa cặp, vì sao chỉ cần so ký tự mới với đỉnh stack mà không so với cả stack?"
+  options={[
+    'Vì so cả stack sẽ ném lỗi',
+    'Vì các ký tự trong stack luôn khác nhau',
+    'Vì đỉnh là ký tự duy nhất đang đứng ngay cạnh ký tự mới',
+  ]}
+  answer={2}
+>
+  Mọi cặp ở giữa đã bị xóa, nên ký tự còn sống ngay trước ký tự mới chính là đỉnh. Stack vẫn có thể chứa ký tự trùng nhau, miễn là chúng không đứng cạnh, ví dụ `aba`.
+</Quiz>
+
+<Quiz
+  question="Trò chơi cần cho người chơi vào phòng chờ được phục vụ theo thứ tự đến. Chọn gì?"
+  options={['`Stack<Player>`', '`Queue<Player>`', '`HashSet<Player>`']}
+  answer={1}
+>
+  Đến trước phục vụ trước là việc của `Queue`. Với stack, người mới đến lúc nào cũng chen lên đầu.
+</Quiz>

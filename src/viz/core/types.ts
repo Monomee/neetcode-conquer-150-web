@@ -33,7 +33,9 @@ export type BucketsRow = {
   incoming?: Cell;
   buckets: { name: string; mark?: Mark; chain: Cell[] }[];
 };
-export type ViewState = { rows: (ArrayRow | HashRow | ChartRow | BucketsRow)[] };
+/** Chồng đứng, phần tử cuối của `items` là đỉnh. `room` là số tầng chừa sẵn, bằng nhau ở mọi khung. */
+export type StackRow = { kind: 'stack'; id: string; label: string; room: number; items: Cell[] };
+export type ViewState = { rows: (ArrayRow | HashRow | ChartRow | BucketsRow | StackRow)[] };
 
 export type Frame = {
   view: ViewState;
